@@ -1,4 +1,4 @@
-# My FastAPI Web App
+# MCS Web App
 
 A simple web application built with [FastAPI](https://fastapi.tiangolo.com/) (Python), HTML, and CSS.
 
