@@ -16,3 +16,13 @@ async def index(request: Request):
         name="index.html",
         context={"title": "MCS"},
     )
+
+
+# Style guide page: a living demo of our shared design tokens.
+@app.get("/styleguide", response_class=HTMLResponse)
+async def styleguide(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="styleguide.html",
+        context={"title": "MCS Style Guide"},
+    )
