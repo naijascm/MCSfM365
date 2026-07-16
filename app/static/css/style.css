@@ -1,3 +1,10 @@
+/* =========================================================
+   style.css — Base styles + common components for the MCS app
+   Built entirely on the design tokens defined in theme.css.
+   Load order matters: theme.css first, then style.css.
+   ========================================================= */
+
+/* ---- Reset & base layer ---- */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -5,33 +12,537 @@
 }
 
 body {
-  font-family: system-ui, sans-serif;
-  line-height: 1.6;
-  color: #333;
-  background: #f5f5f5;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--color-text);
+  background: var(--color-bg-subtle);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-header {
-  background: #2563eb;
-  color: #fff;
-  padding: 1rem 2rem;
+h1, h2, h3, h4 {
+  color: var(--color-brand-navy);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
 }
 
-main {
-  flex: 1;
-  padding: 2rem;
-  max-width: 960px;
+h1 { font-size: var(--font-size-2xl); }
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-lg); }
+
+p { margin-bottom: var(--space-3); }
+
+a {
+  color: var(--color-brand-primary);
+  text-decoration: none;
+  font-weight: var(--font-weight-semibold);
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--color-brand-primary-hover);
+  text-decoration: underline;
+}
+
+code {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.85em;
+  background: var(--color-surface-accent);
+  color: var(--color-brand-secondary);
+  padding: 0.1em 0.4em;
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Layout helpers ---- */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
   margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.page {
+  flex: 1;
+  padding: var(--space-6) 0;
+}
+
+/* ---- Top navigation bar ---- */
+.topbar {
+  background: var(--color-nav-bg);
+  color: var(--color-text-inverse);
+}
+
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+
+.topbar__brand {
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-lg);
+}
+
+.topbar__brand:hover {
+  color: var(--color-text-inverse);
+  text-decoration: none;
+}
+
+.topbar__nav {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.topbar__nav a {
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-regular);
+  opacity: 0.85;
+}
+
+.topbar__nav a:hover {
+  opacity: 1;
+  text-decoration: none;
+}
+
+/* ---- Footer ---- */
+.site-footer {
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+/* ---- Card ---- */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+}
+
+.card__body { padding: 0 var(--space-5) var(--space-5); }
+
+.card__title { font-size: var(--font-size-xl); }
+
+.card__subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-1);
+  font-weight: var(--font-weight-regular);
+}
+
+.card__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-block;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn--primary {
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+
+.btn--primary:hover {
+  background: var(--color-brand-primary-hover);
+  text-decoration: none;
+  color: var(--color-text-inverse);
+}
+
+.btn--secondary {
+  background: transparent;
+  color: var(--color-brand-primary);
+  border-color: var(--color-border);
+}
+
+.btn--secondary:hover {
+  background: var(--color-surface-accent);
+  text-decoration: none;
+}
+
+.btn:disabled {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* ---- Status badges ---- */
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  border: 1px solid transparent;
+}
+
+.badge--open {
+  background: var(--color-surface-accent);
+  color: var(--color-brand-secondary);
+  border-color: var(--color-border);
+}
+
+.badge--success {
+  background: #e7f4ec;
+  color: var(--color-success);
+  border-color: #bfe3cd;
+}
+
+.badge--warning {
+  background: #fff8e6;
+  color: var(--color-warning);
+  border-color: #f2e3b8;
+}
+
+.badge--danger {
+  background: #fdeaea;
+  color: var(--color-danger);
+  border-color: #f5c6c7;
+}
+
+/* ---- Priority text ---- */
+.priority { font-weight: var(--font-weight-bold); }
+.priority--high { color: var(--color-danger); }
+.priority--medium { color: var(--color-warning); }
+.priority--low {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+/* ---- Alerts ---- */
+.alert {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-accent);
+  color: var(--color-brand-navy);
+}
+
+.alert--warning { background: #fff8e6; border-color: #f2e3b8; }
+.alert--danger { background: #fdeaea; border-color: #f5c6c7; }
+
+/* ---- Data table ---- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead th {
+  text-align: left;
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+}
+
+.table tbody td {
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td { border-bottom: none; }
+.table tbody tr:hover { background: var(--color-surface-accent); }
+
+.cell-id {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-brand-primary);
+}
+
+.cell-muted { color: var(--color-text-muted); }
+
+/* ---- Stat cards ---- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.stat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4);
+}
+
+.stat__label {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.stat__value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+  margin: var(--space-2) 0;
+}
+
+.stat__value--warning { color: var(--color-accent-yellow); }
+.stat__value--info    { color: var(--color-brand-primary); }
+.stat__value--danger  { color: var(--color-danger); }
+.stat__value--navy    { color: var(--color-brand-navy); }
+
+.stat__hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* ---- Form controls ---- */
+.field { margin-bottom: var(--space-4); }
+
+.field__label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-1);
+}
+
+.input {
+  width: 100%;
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.2);
+}
+
+/* ---- Color swatches (theme showcase) ---- */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-3);
   width: 100%;
 }
 
-footer {
-  background: #e5e7eb;
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.swatch__chip {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+/* ---- Trend bar chart (horizontal bars in a table, slide 16 style) ---- */
+.trend {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.trend thead th {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-brand-navy);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Colored column header dot + tinted column background */
+.trend th[data-series]::before,
+.trend .trend__legend::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  background: var(--series-color, var(--color-brand-primary));
+}
+
+.trend .col--incidents  { --series-color: var(--color-brand-primary); background: rgba(0, 120, 212, 0.06); }
+.trend .col--recurring  { --series-color: var(--color-danger);        background: rgba(209, 52, 56, 0.06); }
+.trend .col--health     { --series-color: var(--color-success);       background: rgba(16, 124, 65, 0.06); }
+.trend .col--resolution { --series-color: var(--color-purple);        background: rgba(134, 97, 197, 0.06); }
+
+.trend tbody td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.trend tbody tr:last-child td { border-bottom: none; }
+
+.trend__month {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+/* A single horizontal bar: track + fill + trailing value */
+.trend__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.trend__track {
+  flex: 1;
+  height: 14px;
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.trend__fill {
+  height: 100%;
+  /* width set inline per-cell as a percentage */
+  background: var(--series-color, var(--color-brand-primary));
+  border-radius: var(--radius-pill);
+}
+
+.trend__num {
+  min-width: 2.5em;
+  text-align: right;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--series-color, var(--color-brand-navy));
+}
+
+/* ---- Radial dial / gauge (conic-gradient ring, slide 13 style) ---- */
+.dial {
+  --dial-value: 66;                          /* percentage filled, set inline */
+  --dial-color: var(--color-brand-primary);  /* fill color, override inline */
+  --dial-size: 170px;
+  --dial-thickness: 14px;
+  width: var(--dial-size);
+  height: var(--dial-size);
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  background:
+    conic-gradient(
+      var(--dial-color) calc(var(--dial-value) * 1%),
+      var(--color-border) 0
+    );
+}
+
+.dial__hole {
+  width: calc(var(--dial-size) - var(--dial-thickness) * 2);
+  height: calc(var(--dial-size) - var(--dial-thickness) * 2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  display: grid;
+  place-items: center;
   text-align: center;
-  padding: 1rem;
-  font-size: 0.875rem;
-  color: #6b7280;
+}
+
+/* Big center number, e.g. "87" with "/ 100" underneath */
+.dial__value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-brand-navy);
+  line-height: 1;
+}
+
+.dial__scale {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+/* Card that frames the dial: uppercase caption above, status below */
+.dial-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.dial-card__caption {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dial-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-brand-primary);
+}
+
+.dial-card__status::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+
+/* ---- Section spacing ---- */
+.section + .section { margin-top: var(--space-5); }
+
+/* ---- Utilities ---- */
+.mb-3 { margin-bottom: var(--space-3); }
+.mb-4 { margin-bottom: var(--space-4); }
+.mb-5 { margin-bottom: var(--space-5); }
+.text-right { text-align: right; }
+.row {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
 }

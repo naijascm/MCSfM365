@@ -1,0 +1,73 @@
+/* =========================================================
+   theme.css — Design tokens for the MCS web app
+   Color scheme sourced from the Microsoft reference page:
+   navy #2A446F, MS blue #0078D4, light-blue #E6EFFD, yellow #FFB900.
+   Everything here is a CSS custom property so components in
+   style.css stay consistent. Change a value once, update it everywhere.
+   ========================================================= */
+:root {
+  /* ---- Brand colors ---- */
+  --color-brand-primary: #0078d4;        /* MS blue — primary actions & links */
+  --color-brand-primary-hover: #005a9e;  /* darker blue for hover/active */
+  --color-brand-secondary: #0072c6;      /* deeper blue accent */
+  --color-brand-navy: #2a446f;           /* dark navy — headings & emphasis */
+  --color-accent-yellow: #ffb900;        /* warm accent for highlights */
+
+  /* ---- Surfaces & backgrounds ---- */
+  --color-bg: #ffffff;             /* default page background */
+  --color-bg-subtle: #f4fafd;      /* light blue-tinted section background */
+  --color-surface: #fefefe;        /* cards / raised surfaces */
+  --color-surface-accent: #e6effd; /* light blue callout / hover surface */
+
+  /* ---- Text ---- */
+  --color-text: #2a446f;         /* primary body text */
+  --color-text-muted: #5b6b85;   /* secondary / supporting text */
+  --color-text-inverse: #ffffff; /* text on dark / brand backgrounds */
+
+  /* ---- Borders & lines ---- */
+  --color-border: #d9e3f4;        /* subtle light-blue dividers */
+  --color-border-strong: #2a446f; /* emphasized borders */
+
+  /* ---- Semantic status colors ---- */
+  --color-nav-bg: #1b2a44;   /* dark navy top navigation bar */
+  --color-success: #107c41;  /* positive / open */
+  --color-warning: #b8860b;  /* medium priority */
+  --color-danger: #d13438;   /* high priority / destructive */
+  --color-purple: #8661c5;   /* chart accent (avg resolution) */
+
+  /* ---- Typography ---- */
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-size-xs: 0.75rem;   /* 12px */
+  --font-size-sm: 0.875rem;  /* 14px */
+  --font-size-base: 1rem;    /* 16px */
+  --font-size-lg: 1.25rem;   /* 20px */
+  --font-size-xl: 1.75rem;   /* 28px */
+  --font-size-2xl: 2.5rem;   /* 40px */
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.2;
+  --line-height-base: 1.6;
+
+  /* ---- Spacing scale ---- */
+  --space-1: 0.25rem; /* 4px  */
+  --space-2: 0.5rem;  /* 8px  */
+  --space-3: 1rem;    /* 16px */
+  --space-4: 1.5rem;  /* 24px */
+  --space-5: 2rem;    /* 32px */
+  --space-6: 3rem;    /* 48px */
+
+  /* ---- Border radius ---- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --shadow-sm: 0 1px 2px rgba(42, 68, 111, 0.12);
+  --shadow-md: 0 4px 12px rgba(42, 68, 111, 0.15);
+  --shadow-lg: 0 8px 24px rgba(42, 68, 111, 0.18);
+
+  /* ---- Layout ---- */
+  --container-max: 1120px;
+}
