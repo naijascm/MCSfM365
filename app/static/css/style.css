@@ -943,6 +943,17 @@ code {
 .container--narrow { max-width: 680px; }
 .field__opt { color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
 .field__req { color: var(--color-danger); }
+
+/* ---- Form validation feedback ---- */
+.input--error { border-color: var(--color-danger); }
+.input--error:focus { outline-color: var(--color-danger); }
+.field__error {
+  display: none;
+  margin-top: var(--space-2);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+.field__error.is-visible { display: block; }
 .modal-card { padding: 0; overflow: hidden; }
 .modal-card__head {
   background: var(--color-brand-primary);
