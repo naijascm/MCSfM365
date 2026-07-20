@@ -1,0 +1,48 @@
+{% extends "portal_base.html" %}
+
+{% block content %}
+<div class="card mb-5">
+  <div class="card__header">
+    <div>
+      <h2 class="card__title">Cancel a Ticket</h2>
+      <p class="card__subtitle">Select a ticket below to cancel</p>
+    </div>
+    <a class="link-strong" href="/portal">&larr; My Tickets</a>
+  </div>
+
+  <form method="post" action="/portal/cancel">
+    <ul class="select-list">
+      {% for t in tickets %}
+      <li class="select-list__item">
+        <input type="radio" name="ticket" id="{{ t.id }}" value="{{ t.id }}" />
+        <label class="select-list__id" for="{{ t.id }}">{{ t.id }}</label>
+        <label for="{{ t.id }}">{{ t.subject }}</label>
+        <span class="select-list__date">{{ t.opened }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <div class="card__footer">
+      <button class="btn btn--primary" type="submit" disabled>Cancel Selected Ticket</button>
+    </div>
+  </form>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat__label">Cancellable Tickets</div>
+    <div class="stat__value stat__value--navy">{{ stats.cancellable }}</div>
+    <div class="stat__hint">Open or in-progress only</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">Cancelled This Month</div>
+    <div class="stat__value stat__value--danger">{{ stats.cancelled_month }}</div>
+    <div class="stat__hint">Previously cancelled</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">Avg. Time to Cancel</div>
+    <div class="stat__value stat__value--navy">{{ stats.avg_time }}</div>
+    <div class="stat__hint">From open to cancellation</div>
+  </div>
+</div>
+{% endblock %}

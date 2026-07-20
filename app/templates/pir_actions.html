@@ -1,0 +1,43 @@
+{% extends "pir_base.html" %}
+
+{% block section %}
+<section id="actions" class="card">
+  <div class="card__body">
+    <h2 class="card__title">Actions &amp; Prevention <span class="pir-section__count">4 / 4</span></h2>
+    <p class="pir-section__lead">Steps you can take to prevent a recurrence of this type of incident in your environment.</p>
+
+    <div class="pir-cols">
+      <div>
+        <h3 class="pir-colhead">Immediate actions to take</h3>
+        {% for item in immediate_actions %}
+        <div class="pir-item">
+          <div class="pir-item__title">{{ item.title }}</div>
+          <div class="pir-item__desc">{{ item.desc }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <div>
+        <h3 class="pir-colhead">Long-term prevention measures</h3>
+        {% for item in prevention %}
+        <div class="pir-item">
+          <div class="pir-item__title">{{ item.title }}</div>
+          <div class="pir-item__desc">{{ item.desc }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="pir-pager">
+      <a class="btn btn--ghost" href="/pir/detection">&#8592; Detection &amp; Root Cause</a>
+      <span></span>
+    </div>
+
+    <div class="row" aria-label="PIR sections">
+      <a class="btn btn--secondary" href="/pir">Overview</a>
+      <a class="btn btn--secondary" href="/pir/impact">Customer Impact</a>
+      <a class="btn btn--secondary" href="/pir/detection">Detection &amp; Root Cause</a>
+      <a class="btn btn--primary" href="/pir/actions">Actions &amp; Prevention</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

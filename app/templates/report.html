@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report System Issue — MCS</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="topbar__brand" href="/dashboard">Microsoft Critical Services 365</a>
+      <div class="portal-topbar__user">
+        <div class="avatar" aria-hidden="true">JS</div>
+        <div class="portal-topbar__meta"><div class="portal-topbar__name">John Smith</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container container--narrow">
+      <div class="card modal-card">
+        <div class="modal-card__head">
+          <h1 class="modal-card__title">&#9888; Report System Issue</h1>
+          <a class="modal-card__close" href="/dashboard" aria-label="Close">&times;</a>
+        </div>
+
+        <div class="modal-card__body">
+          <div class="alert alert--warning">
+            Use this form to report system-wide or infrastructure-level issues affecting
+            multiple users. For personal device issues, please use <strong>Report an Issue</strong> instead.
+          </div>
+
+          <form method="post" action="/report">
+            <div class="field">
+              <label class="field__label" for="issue-type">Issue Type <span class="field__opt">(optional)</span></label>
+              <select class="select" id="issue-type" name="issue_type">
+                <option value="">Select an issue type…</option>
+                <option>Service outage</option>
+                <option>Degraded performance</option>
+                <option>Authentication / sign-in</option>
+                <option>Data / sync error</option>
+                <option>Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <span class="field__label">Priority</span>
+              <div class="pillset">
+                <input type="radio" id="p-low" name="priority" value="low" />
+                <label for="p-low">Low</label>
+                <input type="radio" id="p-med" name="priority" value="medium" checked />
+                <label for="p-med">Medium</label>
+                <input type="radio" id="p-high" name="priority" value="high" />
+                <label for="p-high">High</label>
+                <input type="radio" id="p-crit" name="priority" value="critical" />
+                <label for="p-crit">Critical</label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="desc">Description <span class="field__req">*</span></label>
+              <textarea class="input textarea" id="desc" name="description"
+                placeholder="Describe the issue in detail — include when it started, how many users are affected, and any error messages seen…"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="email">Contact Email</label>
+              <input class="input" id="email" name="email" type="email" value="john.smith@contoso.com" />
+            </div>
+
+            <div class="modal-card__actions">
+              <a class="btn btn--ghost" href="/dashboard">Cancel</a>
+              <button class="btn btn--primary" type="submit">&#10148; Submit Report</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

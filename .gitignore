@@ -8,3 +8,6 @@ env/
 dist/
 build/
 *.egg-info/
+
+# Downloaded reference pages (design research, not project code)
+view-source_*.html

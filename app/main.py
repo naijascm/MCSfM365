@@ -1,7 +1,14 @@
+import io
+import textwrap
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+
+import io
+import textwrap
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
 
 app = FastAPI()
 
@@ -175,8 +182,8 @@ BENEFITS = [
 async def index(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+        name="index.html",
+        context={"title": "MCS"},
     )
 
 
@@ -277,20 +284,167 @@ async def report_post(request: Request):
     )
 
 
+def _pir_context(active: str, **extra):
+    context = {
+        "title": "MCS",
+        "incident": PIR_INCIDENT,
+        "active": active,
+    }
+    context.update(extra)
+    return context
+
+def build_pir_pdf() -> bytes:
+    sections = [
+        {
+            "title": "Incident Overview (1 / 4)",
+            "lead": "A plain-language summary of what happened and when.",
+            "items": [
+                "Incident ID: INC-2026-8714",
+                "Date & Time: 2026-07-10 14:03 UTC",
+                "Severity: SEV 2 - High",
+                "Affected Services: Azure API Gateway, Auth Service - East US region",
+                "Users affected: ~84,000 in East US",
+                "Duration: 41 minutes",
+                "Status: Resolved",
+            ],
+        },
+        {
+            "title": "Customer Impact (2 / 4)",
+            "lead": "What customers experienced and how long it lasted.",
+            "items": [
+                "Users in East US could not sign in and saw errors in Teams and OneDrive.",
+                "Customers affected: ~84,000 users in East US.",
+                "Impact window: 2:05 PM - 2:46 PM UTC (41 minutes).",
+                "Business effect: meeting and file-sync disruption; no data loss.",
+            ],
+        },
+        {
+            "title": "Detection and Root Cause (3 / 4)",
+            "lead": "How the team identified and resolved the issue.",
+            "items": [
+                "Automated monitoring detected elevated sign-in failures.",
+                "The faulty update was identified within 4 minutes.",
+                "Root cause: misconfigured gateway request-limit setting.",
+                "Mitigation: rollback completed and service restored by 2:46 PM UTC.",
+                "Contributing factors: no zero-value guardrail; test did not mirror production traffic.",
+            ],
+        },
+        {
+            "title": "Actions and Prevention (4 / 4)",
+            "lead": "Immediate and long-term recommendations.",
+            "items": [
+                "Immediate actions are listed below.",
+            ],
+            "include_actions": True,
+        },
+    ]
+
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=letter)
+    _width, height = letter
+    y = height - 56
+
+    def draw_line(text: str, size: int = 11, gap: int = 16):
+        nonlocal y
+        pdf.setFont("Helvetica", size)
+        pdf.drawString(54, y, text)
+        y -= gap
+
+    def draw_wrapped(text: str, size: int = 11, width_chars: int = 96, gap: int = 16):
+        nonlocal y
+        pdf.setFont("Helvetica", size)
+        for line in textwrap.wrap(text, width=width_chars):
+            if y < 72:
+                pdf.showPage()
+                y = height - 56
+                pdf.setFont("Helvetica", size)
+            pdf.drawString(54, y, line)
+            y -= gap
+
+    draw_line("Post-Incident Report", size=18, gap=24)
+    draw_line(f"Incident ID: {PIR_INCIDENT['id']}")
+    draw_line(f"Service: {PIR_INCIDENT['service']}")
+    draw_line(f"Date: {PIR_INCIDENT['date']}")
+
+    for index, section in enumerate(sections):
+        if index > 0:
+            pdf.showPage()
+            y = height - 56
+
+        y -= 6
+        draw_line(section["title"], size=13, gap=22)
+        draw_wrapped(section["lead"], size=11, gap=18)
+        y -= 4
+
+        for item in section["items"]:
+            draw_wrapped(f"- {item}")
+
+        if section.get("include_actions"):
+            y -= 8
+            draw_line("Immediate actions", size=12, gap=18)
+            for item in PIR_IMMEDIATE_ACTIONS:
+                draw_wrapped(f"- {item['title']}: {item['desc']}")
+            y -= 8
+            draw_line("Long-term prevention", size=12, gap=18)
+            for item in PIR_PREVENTION:
+                draw_wrapped(f"- {item['title']}: {item['desc']}")
+
+    pdf.showPage()
+    pdf.save()
+    buffer.seek(0)
+    return buffer.getvalue()
+
+
 @app.get("/pir", response_class=HTMLResponse)
-async def pir(request: Request):
+async def pir_overview(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="pir.html",
-        context={
-            "title": "MCS",
-            "incident": PIR_INCIDENT,
-            "immediate_actions": PIR_IMMEDIATE_ACTIONS,
-            "prevention": PIR_PREVENTION,
-        },
+        name="pir_overview.html",
+        context=_pir_context("overview"),
     )
 
 
+@app.get("/pir/impact", response_class=HTMLResponse)
+async def pir_impact(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="pir_impact.html",
+        context=_pir_context("impact"),
+    )
+
+
+@app.get("/pir/detection", response_class=HTMLResponse)
+async def pir_detection(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="pir_detection.html",
+        context=_pir_context("detection"),
+    )
+
+
+@app.get("/pir/actions", response_class=HTMLResponse)
+async def pir_actions(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="pir_actions.html",
+        context=_pir_context(
+            "actions",
+            immediate_actions=PIR_IMMEDIATE_ACTIONS,
+            prevention=PIR_PREVENTION,
+        ),
+    )
+
+
+
+@app.get("/pir/download")
+async def pir_download():
+    content = build_pir_pdf()
+    filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
+    return Response(
+        content=content,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 @app.get("/health", response_class=HTMLResponse)
 async def health(request: Request):
     return templates.TemplateResponse(
