@@ -383,6 +383,48 @@ async def report(request: Request):
     )
 
 
+FAQS = [
+    {
+        "q": "What is Microsoft Critical Services 365?",
+        "a": "Microsoft Critical Services 365 is a premium support offering that provides "
+             "proactive monitoring, rapid incident response, and dedicated engineering support "
+             "for your most business-critical Microsoft workloads.",
+    },
+    {
+        "q": "How do I report an issue?",
+        "a": "Select \"Report an Issue\" from the dashboard or the button below. Provide the "
+             "affected service, a description, and a severity so our team can triage it quickly.",
+    },
+    {
+        "q": "How do I request a priority escalation?",
+        "a": "Open the case in the Cases portal and choose \"Request Priority Escalation\". "
+             "An engineer will review the request and update the escalation status on the case.",
+    },
+    {
+        "q": "Where can I find a Post-Incident Report (PIR)?",
+        "a": "Completed PIRs are available from the PIR section in the top navigation. Each report "
+             "includes an overview, customer impact, detection timeline, and remediation actions.",
+    },
+    {
+        "q": "What is the Tenant Health Report?",
+        "a": "The Tenant Health Report gives an executive view of service health, case activity, "
+             "adoption metrics, historical trends, and the value delivered across your tenant.",
+    },
+    {
+        "q": "What are the standard response times?",
+        "a": "Response targets depend on severity: Sev A critical issues receive a response within "
+             "15 minutes, Sev B within 2 hours, and Sev C within one business day.",
+    },
+]
+
+
+@app.get("/faq", response_class=HTMLResponse)
+async def faq(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="faq.html", context={"title": "MCS", "faqs": FAQS},
+    )
+
+
 @app.post("/report", response_class=HTMLResponse)
 async def report_post(request: Request):
     return templates.TemplateResponse(

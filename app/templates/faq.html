@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ — Microsoft Critical Services 365</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  {% with active_nav = "FAQ" %}{% include "_app_header.html" %}{% endwith %}
+
+  <main class="page">
+    <div class="container container--narrow">
+      <div class="faq-head">
+        <h1 class="faq-title">Frequently Asked Questions</h1>
+        <p class="faq-sub">Quick answers to common questions about Microsoft Critical Services 365.</p>
+      </div>
+
+      <div class="faq-list">
+        {% for item in faqs %}
+        <details class="faq-item"{% if loop.first %} open{% endif %}>
+          <summary class="faq-item__q">{{ item.q }}</summary>
+          <div class="faq-item__a">{{ item.a }}</div>
+        </details>
+        {% endfor %}
+      </div>
+
+      <div class="faq-cta">
+        <span>Still need help?</span>
+        <a class="btn btn--primary" href="/report">Report an Issue</a>
+      </div>
+    </div>
+  </main>
+
+  {% include "_app_footer.html" %}
+  <script src="/static/js/user.js?v=1"></script>
+</body>
+</html>

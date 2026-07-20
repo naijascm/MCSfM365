@@ -663,6 +663,7 @@ code {
 }
 
 .trend__fill {
+  display: block;
   height: 100%;
   /* width set inline per-cell as a percentage */
   background: var(--series-color, var(--color-brand-primary));
@@ -675,6 +676,22 @@ code {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   color: var(--series-color, var(--color-brand-navy));
+}
+
+.trend-notes { margin: 0; padding: 0; list-style: none; }
+.trend-notes li {
+  position: relative;
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+  color: var(--color-brand-navy);
+  font-size: var(--font-size-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+.trend-notes li:last-child { border-bottom: none; }
+.trend-notes li::before {
+  content: "\2022";
+  position: absolute; left: 0;
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-bold);
 }
 
 /* ---- Radial dial / gauge (conic-gradient ring, slide 13 style) ---- */
@@ -1177,6 +1194,7 @@ code {
 .pir-subbar__value { font-weight: var(--font-weight-bold); }
 
 .pir-layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-5); padding: var(--space-5) 0; }
+.pir-layout .card__body { padding-top: var(--space-5); }
 @media (max-width: 860px) { .pir-layout { grid-template-columns: 1fr; } }
 
 .pir-nav {
@@ -1317,7 +1335,7 @@ code {
 .dash__live { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: rgba(255,255,255,0.85); }
 .dash__live::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-pill); background: #6bcf63; }
 .dash__tenant-pill { border: 1px solid rgba(255,255,255,0.25); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); font-size: var(--font-size-sm); font-family: monospace; }
-.dash__content { padding: var(--space-5); max-width: 1100px; }
+.dash__content { padding: var(--space-6) var(--space-5) var(--space-5); max-width: 1100px; }
 .dash__section { margin-bottom: var(--space-6); }
 .dash__h1 { font-size: var(--font-size-xl); color: var(--color-brand-navy); margin: 0 0 var(--space-4); }
 .dash__h2 { font-size: var(--font-size-lg); color: var(--color-brand-navy); margin: 0 0 var(--space-3); }
@@ -1467,3 +1485,43 @@ code {
   box-shadow: var(--shadow-lg);
 }
 body.modal-open { overflow: hidden; }
+
+/* ---- FAQ page ---- */
+.faq-head { margin: var(--space-5) 0 var(--space-4); }
+.faq-title { font-size: var(--font-size-2xl); color: var(--color-brand-navy); margin: 0 0 var(--space-2); }
+.faq-sub { color: var(--color-text-muted); margin: 0; }
+.faq-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.faq-item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.faq-item__q {
+  cursor: pointer;
+  list-style: none;
+  padding: var(--space-3) var(--space-4);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-brand-navy);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.faq-item__q::-webkit-details-marker { display: none; }
+.faq-item__q::after { content: "+"; color: var(--color-brand-primary); font-size: var(--font-size-lg); }
+.faq-item[open] .faq-item__q::after { content: "\2013"; }
+.faq-item[open] .faq-item__q { border-bottom: 1px solid var(--color-border); }
+.faq-item__a { padding: var(--space-3) var(--space-4); color: var(--color-text-muted); line-height: var(--line-height-base); }
+.faq-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-surface-accent);
+  border-radius: var(--radius-md);
+  color: var(--color-brand-navy);
+  font-weight: var(--font-weight-semibold);
+}
