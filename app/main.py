@@ -171,6 +171,14 @@ BENEFITS = [
 ]
 
 
+def _initials(email: str) -> str:
+    name = (email or "").split("@")[0]
+    letters = [c for c in name if c.isalpha()]
+    if not letters:
+        return "MCS"
+    return (letters[0] + (letters[1] if len(letters) > 1 else "")).upper()
+
+
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     return templates.TemplateResponse(
@@ -189,20 +197,26 @@ async def login(request: Request):
 
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request):
+    email = request.cookies.get("user_email", "")
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS,
+                 "user_email": email, "user_initials": _initials(email)},
     )
 
 
 @app.post("/dashboard", response_class=HTMLResponse)
-async def dashboard_post(request: Request):
-    return templates.TemplateResponse(
+async def dashboard_post(request: Request, email: str = Form("")):
+    response = templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS,
+                 "user_email": email, "user_initials": _initials(email)},
     )
+    if email:
+        response.set_cookie("user_email", email, httponly=False, samesite="lax")
+    return response
 
 
 def _case_context(escalated: bool = False):

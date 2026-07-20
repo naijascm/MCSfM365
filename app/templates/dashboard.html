@@ -12,8 +12,8 @@
     <div class="container topbar__inner">
       <a class="topbar__brand" href="/dashboard">Microsoft Critical Services 365</a>
       <div class="portal-topbar__user">
-        <div class="avatar" aria-hidden="true">JS</div>
-        <div class="portal-topbar__meta"><div class="portal-topbar__name">John Smith</div></div>
+        <div class="avatar" aria-hidden="true">{{ user_initials | default('JS', true) }}</div>
+        <div class="portal-topbar__meta"><div class="portal-topbar__name">{{ user_email | default('John Smith', true) }}</div></div>
       </div>
     </div>
   </header>
