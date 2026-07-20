@@ -12,6 +12,8 @@ from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse, Response, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
 
 app = FastAPI()
 
@@ -20,8 +22,15 @@ templates = Jinja2Templates(directory="app/templates")
 
 EDGE_CANDIDATES = [
     shutil.which("msedge"),
+    shutil.which("microsoft-edge"),
+    shutil.which("google-chrome"),
+    shutil.which("chrome"),
+    shutil.which("chromium"),
+    shutil.which("chromium-browser"),
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
 ]
 EDGE_PATH = next((path for path in EDGE_CANDIDATES if path and Path(path).exists()), None)
 
@@ -426,6 +435,51 @@ def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
         return pdf_path.read_bytes()
 
 
+def build_pir_pdf_fallback() -> bytes:
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=letter)
+    width, height = letter
+    y = height - 54
+
+    def line(text: str, gap: int = 14):
+        nonlocal y
+        if y <= 60:
+            pdf.showPage()
+            y = height - 54
+        pdf.drawString(54, y, text)
+        y -= gap
+
+    pdf.setTitle(f"PIR {PIR_INCIDENT['id']}")
+    pdf.setFont("Helvetica-Bold", 14)
+    line("Post-Incident Report", 20)
+
+    pdf.setFont("Helvetica", 11)
+    line(f"Service: {PIR_INCIDENT['service']}")
+    line(f"Incident ID: {PIR_INCIDENT['id']}")
+    line(f"Date: {PIR_INCIDENT['date']}", 22)
+
+    pdf.setFont("Helvetica-Bold", 12)
+    line("Immediate Actions", 18)
+    pdf.setFont("Helvetica", 10)
+    for item in PIR_IMMEDIATE_ACTIONS:
+        line(f"- {item['title']}", 13)
+        for wrapped in textwrap.wrap(item["desc"], width=90):
+            line(f"  {wrapped}", 12)
+        line("", 8)
+
+    pdf.setFont("Helvetica-Bold", 12)
+    line("Prevention", 18)
+    pdf.setFont("Helvetica", 10)
+    for item in PIR_PREVENTION:
+        line(f"- {item['title']}", 13)
+        for wrapped in textwrap.wrap(item["desc"], width=90):
+            line(f"  {wrapped}", 12)
+        line("", 8)
+
+    pdf.save()
+    return buffer.getvalue()
+
+
 @app.get("/pir", response_class=HTMLResponse)
 async def pir_overview(request: Request):
     return templates.TemplateResponse(
@@ -488,7 +542,15 @@ async def pir_print(request: Request):
 
 @app.get("/pir/download")
 def pir_download(request: Request):
-    content = build_pir_pdf_wysiwyg(str(request.base_url).rstrip("/") + "/pir/print")
+    source_url = str(request.base_url).rstrip("/") + "/pir/print"
+    try:
+        content = build_pir_pdf_wysiwyg(source_url)
+    except Exception:
+        try:
+            content = build_pir_pdf_fallback()
+        except Exception:
+            return RedirectResponse(url="/pir/print", status_code=307)
+
     filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
     return Response(
         content=content,
