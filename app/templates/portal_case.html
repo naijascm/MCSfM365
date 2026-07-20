@@ -1,5 +1,14 @@
 {% extends "portal_base.html" %}
 
+{# Case detail page uses the shared global header + footer. #}
+{% block topbar %}
+{% with active_nav = "Cases", header_user = "Jane Cooper", header_initials = "JC" %}{% include "_app_header.html" %}{% endwith %}
+{% endblock %}
+
+{% block footer %}
+{% include "_app_footer.html" %}
+{% endblock %}
+
 {% block content %}
 {% if escalated %}
 <div class="alert alert--success mb-4">
