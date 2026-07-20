@@ -8,8 +8,6 @@ import textwrap
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from threading import Lock
-
 from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse, Response, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -207,7 +205,7 @@ async def index(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
 
 

@@ -8,25 +8,13 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar__inner">
-      <a class="topbar__brand" href="/dashboard">Microsoft Critical Services 365</a>
-      <div class="portal-topbar__user">
-        <div class="avatar" aria-hidden="true">JS</div>
-        <div class="portal-topbar__meta"><div class="portal-topbar__name">John Smith</div></div>
-      </div>
-    </div>
-  </header>
+  {% include "_app_header.html" %}
 
   <section class="hero">
     <h1 class="hero__title">Welcome, how can we help you?</h1>
     <p class="hero__subtitle">Good morning, <strong>John Smith</strong></p>
     <a class="hero__report" href="/report" data-open-report>&#127903; Report a system issue &rarr;</a>
   </section>
-
-  <div class="crumbbar">
-    <div class="container">Home <span class="sep">&rsaquo;</span> Support Dashboard</div>
-  </div>
 
   <main class="page">
     <div class="container">
@@ -91,9 +79,7 @@
     </div>
   </main>
 
-  <footer class="site-footer">
-    <p>&copy; 2026 Microsoft Corporation &middot; Privacy &amp; Cookies &middot; Terms of Use &middot; Accessibility</p>
-  </footer>
+  {% include "_app_footer.html" %}
   <!-- Report a System Issue modal (opens from the "Report a system issue" link) -->
   <div class="modal-overlay" id="report-modal" hidden>
     <div class="card modal-card" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
@@ -104,8 +90,9 @@
 
       <div class="modal-card__body">
         <div class="alert alert--warning">
-          Use this form to report system-wide or infrastructure-level issues affecting
-          multiple users. For personal device issues, please <strong>create a ticket</strong> instead.
+          Use this form to report issues with the application itself.
+          For issues related to Microsoft 365 products or services, please
+          <strong>create a ticket</strong> instead.
         </div>
 
         <form method="post" action="/report">
@@ -113,11 +100,11 @@
             <label class="field__label" for="issue-type">Issue Type <span class="field__opt">(optional)</span></label>
             <select class="select" id="issue-type" name="issue_type">
               <option value="">Select an issue type…</option>
-              <option>Service outage</option>
-              <option>Degraded performance</option>
-              <option>Authentication / sign-in</option>
-              <option>Data / sync error</option>
-              <option>Other</option>
+              <option>Missing ticket</option>
+              <option>Ticket has not been resolved</option>
+              <option>Buttons are not redirecting correctly</option>
+              <option>Unable to download the PIR document</option>
+              <option>Health report is not displaying data</option>
             </select>
           </div>
 
@@ -136,9 +123,9 @@
           </div>
 
           <div class="field">
-            <label class="field__label" for="desc">Description <span class="field__req">*</span></label>
-            <textarea class="input textarea" id="desc" name="description" required
-              placeholder="Describe the issue in detail — include when it started, how many users are affected, and any error messages seen…"></textarea>
+            <label class="field__label" for="desc">Description <span class="field__opt">(optional)</span></label>
+            <textarea class="input textarea" id="desc" name="description"
+              placeholder="If your issue is not listed above, describe it here…"></textarea>
           </div>
 
           <div class="field">
@@ -151,6 +138,13 @@
             <button class="btn btn--primary" type="submit">&#10148; Submit Report</button>
           </div>
         </form>
+
+        <div id="report-success" hidden style="text-align:center; padding: var(--space-6) var(--space-4);">
+          <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">&#10003;</div>
+          <h2 style="margin: 0 0 var(--space-2);">Report Submitted</h2>
+          <p style="color: var(--color-text-muted); margin: 0 0 var(--space-5);">Your report has been successfully submitted. Our team will review it shortly and work to get it resolved as soon as possible.</p>
+          <button class="btn btn--primary" type="button" data-close-report>Close</button>
+        </div>
       </div>
     </div>
   </div>
@@ -193,6 +187,17 @@
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !modal.hidden) closeModal();
       });
+
+      // Intercept form submit and show success message.
+      var form = modal.querySelector("form");
+      var success = document.getElementById("report-success");
+      if (form && success) {
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          form.hidden = true;
+          success.hidden = false;
+        });
+      }
     })();
   </script>
 </body>
