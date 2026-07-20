@@ -1,0 +1,33 @@
+{#
+  Global app header — shared across all pages.
+
+  Include with:  {% include "_app_header.html" %}
+  Optional context variables (all have sensible defaults):
+    active_nav      : label of the current nav item to highlight (e.g. "Cases")
+    header_user     : display name shown on the right (e.g. "Jane Cooper")
+    header_initials : avatar initials (e.g. "JC")
+    nav_items       : list of {label, href} to override the default nav
+#}
+{% set nav_items = nav_items|default([
+  {"label": "Home", "href": "/"},
+  {"label": "Dashboard", "href": "/dashboard"},
+  {"label": "Cases", "href": "/portal"},
+  {"label": "Reports", "href": "/report"}
+], true) %}
+<header class="app-header">
+  <div class="container app-header__inner">
+    <a class="app-header__brand" href="/">
+      <span class="app-header__logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="app-header__wordmark">Microsoft Critical Services 365</span>
+    </a>
+    <nav class="app-header__nav">
+      {% for item in nav_items %}
+      <a href="{{ item.href }}" class="app-header__link{% if item.label == active_nav %} is-active{% endif %}">{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="app-header__user">
+      <span class="app-header__username">{{ header_user|default("Jane Cooper", true) }}</span>
+      <span class="avatar" aria-hidden="true">{{ header_initials|default("JC", true) }}</span>
+    </div>
+  </div>
+</header>

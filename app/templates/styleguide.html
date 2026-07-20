@@ -15,6 +15,13 @@
   </header>
 
   <main>
+    <!-- Global header (shared component) -->
+    <section>
+      <h2>Global header</h2>
+      <p class="type type--sm">The shared app header for every page. Include with <code>{% raw %}{% include "_app_header.html" %}{% endraw %}</code> and pass <code>active_nav</code>, <code>header_user</code>, <code>header_initials</code> to customize.</p>
+      {% with active_nav = "Home" %}{% include "_app_header.html" %}{% endwith %}
+    </section>
+
     <!-- Colors -->
     <section>
       <h2>Colors</h2>
