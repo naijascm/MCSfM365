@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} — Support Dashboard</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="topbar__brand" href="/dashboard">Microsoft Critical Services 365</a>
+      <div class="portal-topbar__user">
+        <div class="avatar" aria-hidden="true">JS</div>
+        <div class="portal-topbar__meta"><div class="portal-topbar__name">John Smith</div></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 class="hero__title">Welcome, how can we help you?</h1>
+    <p class="hero__subtitle">Good morning, <strong>John Smith</strong></p>
+  </section>
+
+  <div class="crumbbar">
+    <div class="container">Home <span class="sep">&rsaquo;</span> Support Dashboard</div>
+  </div>
+
+  <main class="page">
+    <div class="container">
+      <!-- Action tiles -->
+      <nav class="tiles">
+        <a class="tile" href="/portal/case">
+          <span class="tile__circle">&#128196;<span class="tile__badge">3</span></span>
+          <span>Ticket Details</span>
+        </a>
+        <a class="tile" href="/portal">
+          <span class="tile__circle">&#128197;</span>
+          <span>Ticket Timeline</span>
+        </a>
+        <a class="tile tile--primary" href="/report">
+          <span class="tile__circle">&#127903;</span>
+          <span>Report an Issue</span>
+        </a>
+        <a class="tile" href="/pir">
+          <span class="tile__circle">&#128203;</span>
+          <span>Post Incident Report</span>
+        </a>
+        <a class="tile" href="/health">
+          <span class="tile__circle">&#128147;</span>
+          <span>Health Report</span>
+        </a>
+      </nav>
+
+      <!-- What's New + FAQ -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel__head">&#10024; What's New</div>
+          <ul class="feed">
+            {% for n in news %}
+            <li class="feed__item">
+              <span class="feed__date">{{ n.date }}</span>
+              <span>
+                <span class="feed__title">{{ n.title }}</span>
+                <span class="tag tag--{{ n.tag_kind }}">{{ n.tag }}</span>
+              </span>
+              <span class="feed__chev">&rsaquo;</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head">&#63; Frequently Asked Questions</div>
+          <ul class="faq">
+            {% for q in faqs %}
+            <li class="faq__item">
+              <span class="faq__num">{{ loop.index }}</span>
+              <span class="faq__q">{{ q }}</span>
+              <span class="feed__chev">&or;</span>
+            </li>
+            {% endfor %}
+          </ul>
+          <div style="padding: var(--space-3) var(--space-4);">
+            <a href="/">Browse knowledge base &#8599;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Microsoft Corporation &middot; Privacy &amp; Cookies &middot; Terms of Use &middot; Accessibility</p>
+  </footer>
+</body>
+</html>

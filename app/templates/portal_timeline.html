@@ -1,0 +1,71 @@
+{% extends "portal_base.html" %}
+
+{% block content %}
+<div class="card mb-5">
+  <div class="card__header">
+    <div>
+      <h2 class="card__title">Active Tickets</h2>
+      <p class="card__subtitle">Showing {{ tickets|length }} open or in-progress tickets</p>
+    </div>
+    <a class="link-strong" href="/portal/history">History &rsaquo;</a>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Ticket ID</th>
+        <th>Subject</th>
+        <th>Status</th>
+        <th>Priority</th>
+        <th>Opened</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tickets %}
+      <tr>
+        <td class="cell-id">{{ t.id }}</td>
+        <td>{{ t.subject }}</td>
+        <td>
+          {% if t.status == "in_progress" %}
+            <span class="badge badge--open">In Progress</span>
+          {% else %}
+            <span class="badge badge--warning">Open</span>
+          {% endif %}
+        </td>
+        <td><span class="priority priority--{{ t.priority }}">{{ t.priority|capitalize }}</span></td>
+        <td class="cell-muted">{{ t.opened }}</td>
+        <td><a class="link-strong" href="/portal">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="card__footer">
+    <a class="link-strong link-danger" href="/portal/cancel">Cancel a ticket</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat__label">Total Open</div>
+    <div class="stat__value stat__value--warning">{{ stats.total_open }}</div>
+    <div class="stat__hint">Awaiting action</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">In Progress</div>
+    <div class="stat__value stat__value--info">{{ stats.in_progress }}</div>
+    <div class="stat__hint">Currently being worked</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">High Priority</div>
+    <div class="stat__value stat__value--danger">{{ stats.high_priority }}</div>
+    <div class="stat__hint">Needs urgent attention</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">Avg. Age</div>
+    <div class="stat__value stat__value--navy">{{ stats.avg_age }}</div>
+    <div class="stat__hint">Across all active tickets</div>
+  </div>
+</div>
+{% endblock %}
