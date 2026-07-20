@@ -192,7 +192,7 @@ async def index(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
 
 

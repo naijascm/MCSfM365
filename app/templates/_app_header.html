@@ -10,13 +10,15 @@
     header_action   : optional {label, href} action button on the right
                       (e.g. {"label": "Download PDF", "href": "/pir/report.pdf"})
 #}
-{% set nav_items = nav_items|default([
+{% if nav_items is not defined %}
+{% set nav_items = [
   {"label": "Dashboard", "href": "/dashboard"},
   {"label": "Cases", "href": "/portal"},
   {"label": "PIR", "href": "/pir"},
   {"label": "Reports", "href": "/report"},
   {"label": "FAQ", "href": "/faq"}
-], true) %}
+] %}
+{% endif %}
 <header class="app-header">
   <div class="container app-header__inner">
     <a class="app-header__brand" href="/dashboard">
