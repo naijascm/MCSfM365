@@ -1,5 +1,5 @@
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, Request, Form
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -77,6 +77,63 @@ ESCALATION = [
     {"kind": "current", "label": "In Progress", "time": "10:40 AM"},
     {"kind": "pending", "label": "Completed", "time": "—"},
 ]
+
+# Escalation lifecycle steps with their timestamps, in order.
+_ESCALATION_STEPS = [
+    ("Requested", "10:32 AM"),
+    ("Routed to Engineering", "10:35 AM"),
+    ("In Progress", "10:40 AM"),
+    ("Completed", "11:52 AM"),
+]
+
+# Highest escalation stage; at this stage the case is resolved.
+MAX_STAGE = 4
+
+
+# Build the escalation step markers (done/current/pending) for a given stage.
+def build_escalation(stage):
+    steps = []
+    for index, (label, time) in enumerate(_ESCALATION_STEPS, start=1):
+        if stage >= MAX_STAGE or stage > index:
+            kind = "done"
+        elif stage == index:
+            kind = "current"
+        else:
+            kind = "pending"
+        steps.append({"kind": kind, "label": label, "time": time if kind != "pending" else "—"})
+    return steps
+
+
+# Build the case timeline, appending escalation events based on the stage.
+def build_timeline(stage, impact):
+    timeline = list(CASE_TIMELINE)
+    if stage >= 1:
+        label = (impact or "critical").capitalize()
+        timeline.append({
+            "kind": "done", "title": "Escalation Requested", "time": "Jun 16, 2024 10:32 AM",
+            "desc": f"Escalation submitted to Engineering ({label} impact).",
+        })
+    if stage >= MAX_STAGE:
+        timeline.append({
+            "kind": "done", "title": "Issue Resolved", "time": "Jun 16, 2024 11:52 AM",
+            "desc": "Exchange connectivity restored; case resolution finalized.",
+        })
+    return timeline
+
+
+# Assemble the case dict for the current escalation stage (0 = not requested,
+# 1-3 = escalation in progress, 4 = resolved).
+def build_portal_case(stage=0, impact=None):
+    stage = max(0, min(stage, MAX_STAGE))
+    resolved = stage >= MAX_STAGE
+    case = dict(CASE)
+    case["status"] = "Resolved" if resolved else "In Progress"
+    case["resolved"] = resolved
+    case["requested"] = stage >= 1
+    case["stage"] = stage
+    case["max_stage"] = MAX_STAGE
+    case["impact"] = impact or ""
+    return case
 
 QUICK_INFO = {
     "Product": "Microsoft Exchange",
@@ -187,6 +244,16 @@ async def login(request: Request):
     )
 
 
+# Style guide page: a living demo of our shared design tokens.
+@app.get("/styleguide", response_class=HTMLResponse)
+async def styleguide(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="styleguide.html",
+        context={"title": "MCS Style Guide"},
+    )
+
+
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request):
     return templates.TemplateResponse(
@@ -206,19 +273,26 @@ async def dashboard_post(request: Request):
 
 
 @app.get("/portal/case", response_class=HTMLResponse)
-async def portal_case(request: Request):
+async def portal_case(request: Request, stage: int = 0, impact: str | None = None):
+    case = build_portal_case(stage, impact)
     return templates.TemplateResponse(
         request=request,
         name="portal_case.html",
         context={
             "title": "MCS",
             "breadcrumb": "Cases / EX-2024-0892",
-            "case": CASE,
-            "timeline": CASE_TIMELINE,
-            "escalation": ESCALATION,
+            "case": case,
+            "timeline": build_timeline(case["stage"], impact),
+            "escalation": build_escalation(case["stage"]) if case["requested"] else [],
             "quick_info": QUICK_INFO,
         },
     )
+
+
+# Submit an escalation request, then redirect into the in-progress flow (stage 1).
+@app.post("/portal/case/escalate")
+async def portal_case_escalate(request: Request, impact: str = Form("critical")):
+    return RedirectResponse(url=f"/portal/case?stage=1&impact={impact}", status_code=303)
 
 
 @app.get("/portal", response_class=HTMLResponse)
