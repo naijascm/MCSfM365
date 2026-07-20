@@ -1,0 +1,38 @@
+<section id="overview" class="card pir-print-section">
+  <div class="card__body">
+    <h2 class="card__title">Incident Overview <span class="pir-section__count">1 / 4</span></h2>
+    <p class="pir-section__lead">A plain-language summary of what happened and when.</p>
+
+    <div class="pir-summary">
+      <div><div class="pir-summary__label">Incident ID</div><div class="pir-summary__value">{{ incident.id }}</div></div>
+      <div><div class="pir-summary__label">Date &amp; Time</div><div class="pir-summary__value">{{ incident.date }}</div></div>
+      <div><div class="pir-summary__label">Severity</div><div class="pir-summary__value">&#128992; SEV 2 — High</div></div>
+      <div><div class="pir-summary__label">Affected Services</div><div class="pir-summary__value">Azure API Gateway, Auth Service — East US region</div></div>
+    </div>
+
+    <h3 class="pir-colhead">What happened</h3>
+    <p>On July 10th at around 2:03 PM, our team pushed a routine update to the Azure API
+      Gateway — the system that handles sign-ins. That update contained a small but critical
+      mistake: a setting that controls how many sign-in requests are allowed was accidentally
+      set to zero. In practice, that meant the door was shut for everyone trying to log in.</p>
+    <p>Within minutes, about 84,000 users in the East US region started seeing errors when
+      trying to access Microsoft services like Teams, OneDrive, and Outlook. Our monitoring
+      system caught the spike in failures at 2:05 PM and immediately paged the on-call
+      engineer. The root cause was identified by 2:09 PM, and the team began rolling back the
+      change right away. By 2:46 PM — 41 minutes after the first sign-in failures — everything
+      was fully restored. No data was lost, and users outside the East US region were not affected.</p>
+
+    <div class="stats stats--3">
+      <div class="stat"><div class="stat__label">Users Affected</div><div class="stat__value stat__value--navy">~84,000 — East US</div></div>
+      <div class="stat"><div class="stat__label">Duration</div><div class="stat__value stat__value--navy">41 minutes</div></div>
+      <div class="stat"><div class="stat__label">Current Status</div><div class="stat__value stat__value--success">&#9679; Resolved</div></div>
+    </div>
+
+    {% if show_pager %}
+    <div class="pir-pager">
+      <span></span>
+      <a class="btn btn--primary" href="/pir/impact">Customer Impact &#8594;</a>
+    </div>
+    {% endif %}
+  </div>
+</section>

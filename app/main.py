@@ -1,19 +1,27 @@
-import io
-import textwrap
+import shutil
+import subprocess
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-import io
-import textwrap
-from reportlab.lib.pagesizes import letter
-from reportlab.pdfgen import canvas
-
 app = FastAPI()
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
+
+EDGE_CANDIDATES = [
+    shutil.which("msedge"),
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+]
+EDGE_PATH = next((path for path in EDGE_CANDIDATES if path and Path(path).exists()), None)
 
 
 # ---- Sample data for the Support Portal screens ----
@@ -43,10 +51,10 @@ CANCEL_STATS = {"cancellable": 5, "cancelled_month": 1, "avg_time": "2d"}
 
 # ---- Support Dashboard (landing) data ----
 NEWS = [
-    {"date": "Jul 12", "title": "Ticket auto-routing engine updated — faster assignment to on-call teams", "tag": "Update", "tag_kind": "update"},
+    {"date": "Jul 12", "title": "Ticket auto-routing engine updated â€” faster assignment to on-call teams", "tag": "Update", "tag_kind": "update"},
     {"date": "Jul 9", "title": "New: Ticket Timeline view now shows real-time SLA countdown", "tag": "Feature", "tag_kind": "feature"},
     {"date": "Jul 3", "title": "Post Incident Report template redesigned with root cause analysis fields", "tag": "Feature", "tag_kind": "feature"},
-    {"date": "Jun 28", "title": "Planned maintenance: ticket portal downtime 02:00–04:00 UTC Jul 20", "tag": "Maintenance", "tag_kind": "maintenance"},
+    {"date": "Jun 28", "title": "Planned maintenance: ticket portal downtime 02:00â€“04:00 UTC Jul 20", "tag": "Maintenance", "tag_kind": "maintenance"},
     {"date": "Jun 21", "title": "P1 escalation notifications now sent via Teams in addition to email", "tag": "Update", "tag_kind": "update"},
 ]
 
@@ -82,7 +90,7 @@ ESCALATION = [
     {"kind": "done", "label": "Requested", "time": "10:32 AM"},
     {"kind": "done", "label": "Routed to Engineering", "time": "10:35 AM"},
     {"kind": "current", "label": "In Progress", "time": "10:40 AM"},
-    {"kind": "pending", "label": "Completed", "time": "—"},
+    {"kind": "pending", "label": "Completed", "time": "â€”"},
 ]
 
 QUICK_INFO = {
@@ -135,7 +143,7 @@ AVAILABILITY = [
 ]
 
 HEALTH_CASES = [
-    {"id": "CAS-18842", "title": "Data Sync Service outage — batch reconciliation blocked", "priority": "critical", "prio_kind": "high", "status": "Engineering Investigation", "status_kind": "open", "team": "Platform Reliability", "updated": "2h ago"},
+    {"id": "CAS-18842", "title": "Data Sync Service outage â€” batch reconciliation blocked", "priority": "critical", "prio_kind": "high", "status": "Engineering Investigation", "status_kind": "open", "team": "Platform Reliability", "updated": "2h ago"},
     {"id": "CAS-18819", "title": "Payment authorization intermittent 503 errors", "priority": "critical", "prio_kind": "high", "status": "Mitigation", "status_kind": "danger", "team": "Payments Engineering", "updated": "5h ago"},
     {"id": "CAS-18801", "title": "Reporting Engine slow query on large date-range exports", "priority": "high", "prio_kind": "medium", "status": "Routed to Designated Team", "status_kind": "danger", "team": "Data Platform", "updated": "1d ago"},
     {"id": "CAS-18790", "title": "Notification Gateway delivery delays exceeding 30 seconds", "priority": "high", "prio_kind": "medium", "status": "Triaged", "status_kind": "warning", "team": "Messaging Services", "updated": "2d ago"},
@@ -145,10 +153,10 @@ HEALTH_CASES = [
 ]
 
 JOURNEY = [
-    {"kind": "done", "name": "Issue Identified", "time": "Jul 11 · 14:22"},
-    {"kind": "done", "name": "Triaged", "time": "Jul 11 · 14:48"},
-    {"kind": "done", "name": "Routed to Designated Team", "time": "Jul 11 · 15:05"},
-    {"kind": "current", "name": "Engineering Investigation", "time": "Jul 11 · 17:30"},
+    {"kind": "done", "name": "Issue Identified", "time": "Jul 11 Â· 14:22"},
+    {"kind": "done", "name": "Triaged", "time": "Jul 11 Â· 14:48"},
+    {"kind": "done", "name": "Routed to Designated Team", "time": "Jul 11 Â· 15:05"},
+    {"kind": "current", "name": "Engineering Investigation", "time": "Jul 11 Â· 17:30"},
     {"kind": "pending", "name": "Mitigation", "time": "Pending"},
     {"kind": "pending", "name": "Case Resolved & Summary", "time": "Pending"},
 ]
@@ -293,106 +301,62 @@ def _pir_context(active: str, **extra):
     context.update(extra)
     return context
 
-def build_pir_pdf() -> bytes:
-    sections = [
-        {
-            "title": "Incident Overview (1 / 4)",
-            "lead": "A plain-language summary of what happened and when.",
-            "items": [
-                "Incident ID: INC-2026-8714",
-                "Date & Time: 2026-07-10 14:03 UTC",
-                "Severity: SEV 2 - High",
-                "Affected Services: Azure API Gateway, Auth Service - East US region",
-                "Users affected: ~84,000 in East US",
-                "Duration: 41 minutes",
-                "Status: Resolved",
-            ],
-        },
-        {
-            "title": "Customer Impact (2 / 4)",
-            "lead": "What customers experienced and how long it lasted.",
-            "items": [
-                "Users in East US could not sign in and saw errors in Teams and OneDrive.",
-                "Customers affected: ~84,000 users in East US.",
-                "Impact window: 2:05 PM - 2:46 PM UTC (41 minutes).",
-                "Business effect: meeting and file-sync disruption; no data loss.",
-            ],
-        },
-        {
-            "title": "Detection and Root Cause (3 / 4)",
-            "lead": "How the team identified and resolved the issue.",
-            "items": [
-                "Automated monitoring detected elevated sign-in failures.",
-                "The faulty update was identified within 4 minutes.",
-                "Root cause: misconfigured gateway request-limit setting.",
-                "Mitigation: rollback completed and service restored by 2:46 PM UTC.",
-                "Contributing factors: no zero-value guardrail; test did not mirror production traffic.",
-            ],
-        },
-        {
-            "title": "Actions and Prevention (4 / 4)",
-            "lead": "Immediate and long-term recommendations.",
-            "items": [
-                "Immediate actions are listed below.",
-            ],
-            "include_actions": True,
-        },
-    ]
+def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
+    if EDGE_PATH is None:
+        raise RuntimeError("Microsoft Edge is not available for PDF rendering.")
 
-    buffer = io.BytesIO()
-    pdf = canvas.Canvas(buffer, pagesize=letter)
-    _width, height = letter
-    y = height - 56
+    parsed_source = urllib.parse.urlsplit(source_url)
+    source_root = f"{parsed_source.scheme}://{parsed_source.netloc}"
 
-    def draw_line(text: str, size: int = 11, gap: int = 16):
-        nonlocal y
-        pdf.setFont("Helvetica", size)
-        pdf.drawString(54, y, text)
-        y -= gap
+    with tempfile.TemporaryDirectory() as temp_dir:
+        pdf_path = Path(temp_dir) / "pir-report.pdf"
+        profile_dir = Path(temp_dir) / "edge-profile"
+        html_path = Path(temp_dir) / "pir-report.html"
 
-    def draw_wrapped(text: str, size: int = 11, width_chars: int = 96, gap: int = 16):
-        nonlocal y
-        pdf.setFont("Helvetica", size)
-        for line in textwrap.wrap(text, width=width_chars):
-            if y < 72:
-                pdf.showPage()
-                y = height - 56
-                pdf.setFont("Helvetica", size)
-            pdf.drawString(54, y, line)
-            y -= gap
+        html = urllib.request.urlopen(source_url, timeout=30).read().decode("utf-8")
+        html = html.replace('href="/', f'href="{source_root}/')
+        html = html.replace('src="/', f'src="{source_root}/')
+        html_path.write_text(html, encoding="utf-8")
 
-    draw_line("Post-Incident Report", size=18, gap=24)
-    draw_line(f"Incident ID: {PIR_INCIDENT['id']}")
-    draw_line(f"Service: {PIR_INCIDENT['service']}")
-    draw_line(f"Date: {PIR_INCIDENT['date']}")
+        command = [
+            EDGE_PATH,
+            "--headless=new",
+            "--disable-gpu",
+            "--disable-extensions",
+            "--disable-background-networking",
+            "--disable-sync",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--run-all-compositor-stages-before-draw",
+            "--virtual-time-budget=5000",
+            "--print-to-pdf-no-header",
+            f"--user-data-dir={profile_dir}",
+            f"--print-to-pdf={pdf_path}",
+            html_path.as_uri(),
+        ]
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        deadline = time.monotonic() + 90
+        while time.monotonic() < deadline:
+            if pdf_path.exists() and pdf_path.stat().st_size > 0:
+                break
+            if process.poll() is not None:
+                break
+            time.sleep(0.5)
 
-    for index, section in enumerate(sections):
-        if index > 0:
-            pdf.showPage()
-            y = height - 56
+        if not pdf_path.exists() or pdf_path.stat().st_size == 0:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+            raise TimeoutError("Timed out waiting for Edge to write the PDF file.")
 
-        y -= 6
-        draw_line(section["title"], size=13, gap=22)
-        draw_wrapped(section["lead"], size=11, gap=18)
-        y -= 4
-
-        for item in section["items"]:
-            draw_wrapped(f"- {item}")
-
-        if section.get("include_actions"):
-            y -= 8
-            draw_line("Immediate actions", size=12, gap=18)
-            for item in PIR_IMMEDIATE_ACTIONS:
-                draw_wrapped(f"- {item['title']}: {item['desc']}")
-            y -= 8
-            draw_line("Long-term prevention", size=12, gap=18)
-            for item in PIR_PREVENTION:
-                draw_wrapped(f"- {item['title']}: {item['desc']}")
-
-    pdf.showPage()
-    pdf.save()
-    buffer.seek(0)
-    return buffer.getvalue()
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+        return pdf_path.read_bytes()
 
 
 @app.get("/pir", response_class=HTMLResponse)
@@ -435,10 +399,29 @@ async def pir_actions(request: Request):
     )
 
 
+@app.get("/pir/print", response_class=HTMLResponse)
+async def pir_print(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="pir_print.html",
+        context={
+            "title": "MCS",
+            "incident": PIR_INCIDENT,
+            "immediate_actions": PIR_IMMEDIATE_ACTIONS,
+            "prevention": PIR_PREVENTION,
+            "print_pages": [
+                {"section": "overview", "active": "overview"},
+                {"section": "impact", "active": "impact"},
+                {"section": "detection", "active": "detection"},
+                {"section": "actions", "active": "actions"},
+            ],
+        },
+    )
+
 
 @app.get("/pir/download")
-async def pir_download():
-    content = build_pir_pdf()
+def pir_download(request: Request):
+    content = build_pir_pdf_wysiwyg(str(request.base_url).rstrip("/") + "/pir/print")
     filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
     return Response(
         content=content,
