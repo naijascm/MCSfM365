@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/styleguide.css" />
+</head>
+<body>
+  <header>
+    <h1>{{ title }}</h1>
+    <p class="tagline">A living demo of our design tokens</p>
+  </header>
+
+  <main>
+    <!-- Global header (shared component) -->
+    <section>
+      <h2>Global header</h2>
+      <p class="type type--sm">The shared app header for every page. Include with <code>{% raw %}{% include "_app_header.html" %}{% endraw %}</code> and pass <code>active_nav</code>, <code>header_user</code>, <code>header_initials</code> to customize.</p>
+      {% with active_nav = "Dashboard" %}{% include "_app_header.html" %}{% endwith %}
+    </section>
+
+    <!-- Global header: PIR variant with a Download PDF action -->
+    <section>
+      <h2>Global header — PIR variant</h2>
+      <p class="type type--sm">On the Post-Incident Report page, pass <code>header_action</code> to show a Download PDF button: <code>{% raw %}{% include "_app_header.html" %}{% endraw %}</code> with <code>header_action = {"label": "Download PDF", "href": "..."}</code>.</p>
+      {% with active_nav = "PIR", header_action = {"label": "Download PDF", "href": "#"} %}{% include "_app_header.html" %}{% endwith %}
+    </section>
+
+    <!-- Global footer (shared component) -->
+    <section>
+      <h2>Global footer</h2>
+      <p class="type type--sm">The shared app footer for every page. Include with <code>{% raw %}{% include "_app_footer.html" %}{% endraw %}</code> and optionally pass <code>footer_links</code> or <code>footer_org</code> to customize.</p>
+      {% include "_app_footer.html" %}
+    </section>
+
+    <!-- Colors -->
+    <section>
+      <h2>Colors</h2>
+      <div class="swatch-grid">
+        <div class="swatch" style="background: var(--color-brand-primary)">
+          <span>Primary</span><code>--color-brand-primary</code>
+        </div>
+        <div class="swatch" style="background: var(--color-brand-secondary)">
+          <span>Secondary</span><code>--color-brand-secondary</code>
+        </div>
+        <div class="swatch" style="background: var(--color-brand-navy)">
+          <span>Navy</span><code>--color-brand-navy</code>
+        </div>
+        <div class="swatch" style="background: var(--color-accent-yellow); color: var(--color-navy, #2a446f)">
+          <span>Accent</span><code>--color-accent-yellow</code>
+        </div>
+        <div class="swatch swatch--bordered" style="background: var(--color-surface-accent); color: var(--color-text)">
+          <span>Surface accent</span><code>--color-surface-accent</code>
+        </div>
+        <div class="swatch swatch--bordered" style="background: var(--color-bg-subtle); color: var(--color-text)">
+          <span>Subtle bg</span><code>--color-bg-subtle</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- Semantic palette: light / transparent / dark -->
+    <section>
+      <h2>Status palette</h2>
+      <p class="type type--sm">Each color in light, transparent (over a checkered feel), and dark.</p>
+
+      <div class="palette-row">
+        <span class="palette-name">Purple</span>
+        <div class="palette-chip" style="background: var(--color-purple-light)"><code>light</code></div>
+        <div class="palette-chip palette-chip--on-light" style="box-shadow: inset 0 0 0 999px var(--color-purple-transparent)"><code>transparent</code></div>
+        <div class="palette-chip palette-chip--dark" style="background: var(--color-purple)"><code>base</code></div>
+        <div class="palette-chip palette-chip--dark" style="background: var(--color-purple-dark)"><code>dark</code></div>
+      </div>
+
+      <div class="palette-row">
+        <span class="palette-name">Red</span>
+        <div class="palette-chip" style="background: var(--color-red-light)"><code>light</code></div>
+        <div class="palette-chip palette-chip--on-light" style="box-shadow: inset 0 0 0 999px var(--color-red-transparent)"><code>transparent</code></div>
+        <div class="palette-chip palette-chip--dark" style="background: var(--color-red)"><code>base</code></div>
+        <div class="palette-chip palette-chip--dark" style="background: var(--color-red-dark)"><code>dark</code></div>
+      </div>
+
+      <div class="palette-row">
+        <span class="palette-name">Green</span>
+        <div class="palette-chip" style="background: var(--color-green-light)"><code>light</code></div>
+        <div class="palette-chip palette-chip--on-light" style="box-shadow: inset 0 0 0 999px var(--color-green-transparent)"><code>transparent</code></div>
+        <div class="palette-chip palette-chip--dark" style="background: var(--color-green)"><code>base</code></div>
+        <div class="palette-chip palette-chip--dark" style="background: var(--color-green-dark)"><code>dark</code></div>
+      </div>
+
+      <div class="palette-row">
+        <span class="palette-name">Yellow</span>
+        <div class="palette-chip" style="background: var(--color-yellow-light)"><code>light</code></div>
+        <div class="palette-chip palette-chip--on-light" style="box-shadow: inset 0 0 0 999px var(--color-yellow-transparent)"><code>transparent</code></div>
+        <div class="palette-chip palette-chip--on-light" style="background: var(--color-yellow)"><code>base</code></div>
+        <div class="palette-chip palette-chip--dark" style="background: var(--color-yellow-dark)"><code>dark</code></div>
+      </div>
+    </section>
+    <section>
+      <h2>Typography</h2>
+      <p class="type type--2xl">Heading 2XL &mdash; 40px</p>
+      <p class="type type--xl">Heading XL &mdash; 28px</p>
+      <p class="type type--lg">Heading LG &mdash; 20px</p>
+      <p class="type type--base">Body base &mdash; 16px. The quick brown fox jumps over the lazy dog.</p>
+      <p class="type type--sm">Small &mdash; 14px, muted supporting text.</p>
+    </section>
+
+    <!-- Buttons -->
+    <section>
+      <h2>Buttons</h2>
+      <div class="row">
+        <button class="btn btn--primary">Primary</button>
+        <button class="btn btn--secondary">Secondary</button>
+        <button class="btn btn--ghost">Ghost</button>
+      </div>
+    </section>
+
+    <!-- Cards -->
+    <section>
+      <h2>Cards</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Consistent by default</h3>
+          <p>Every card pulls colors, spacing, radius, and shadow from the shared tokens file.</p>
+          <button class="btn btn--primary">Learn more</button>
+        </article>
+        <article class="card">
+          <h3>Easy to re-theme</h3>
+          <p>Change a token once in <code>tokens.css</code> and it updates everywhere at once.</p>
+          <button class="btn btn--secondary">Explore</button>
+        </article>
+        <article class="card">
+          <h3>Team friendly</h3>
+          <p>Reference <code>var(--...)</code> variables instead of hard-coded hex and pixel values.</p>
+          <button class="btn btn--ghost">Read docs</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- Spacing -->
+    <section>
+      <h2>Spacing scale</h2>
+      <div class="space-demo"><span class="bar" style="width: var(--space-1)"></span><code>--space-1 (4px)</code></div>
+      <div class="space-demo"><span class="bar" style="width: var(--space-2)"></span><code>--space-2 (8px)</code></div>
+      <div class="space-demo"><span class="bar" style="width: var(--space-3)"></span><code>--space-3 (16px)</code></div>
+      <div class="space-demo"><span class="bar" style="width: var(--space-4)"></span><code>--space-4 (24px)</code></div>
+      <div class="space-demo"><span class="bar" style="width: var(--space-5)"></span><code>--space-5 (32px)</code></div>
+      <div class="space-demo"><span class="bar" style="width: var(--space-6)"></span><code>--space-6 (48px)</code></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 &mdash; Built on our shared design tokens</p>
+  </footer>
+</body>
+</html>

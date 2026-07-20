@@ -165,6 +165,138 @@ code {
   font-weight: var(--font-weight-bold);
 }
 
+/* ============================================================
+   Global app header (shared across all pages)
+   Built on portable tokens so it renders under both theme.css
+   and tokens.css. Use via the _app_header.html include.
+   ============================================================ */
+.app-header {
+  background: var(--color-brand-navy);
+  color: var(--color-text-inverse);
+}
+.app-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 56px;
+}
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+.app-header__brand:hover { text-decoration: none; opacity: 0.9; }
+/* Microsoft four-square mark */
+.app-header__logo {
+  display: grid;
+  grid-template-columns: repeat(2, 10px);
+  grid-template-rows: repeat(2, 10px);
+  gap: 2px;
+  flex-shrink: 0;
+}
+.app-header__logo span { display: block; }
+.app-header__logo span:nth-child(1) { background: #f25022; }
+.app-header__logo span:nth-child(2) { background: #7fba00; }
+.app-header__logo span:nth-child(3) { background: #00a4ef; }
+.app-header__logo span:nth-child(4) { background: #ffb900; }
+.app-header__nav {
+  display: flex;
+  gap: var(--space-4);
+  margin-left: var(--space-3);
+}
+.app-header__link {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--font-size-sm);
+  padding: var(--space-2) 0;
+  border-bottom: 2px solid transparent;
+}
+.app-header__link:hover { color: var(--color-text-inverse); text-decoration: none; }
+.app-header__link.is-active {
+  color: var(--color-text-inverse);
+  border-bottom-color: var(--color-text-inverse);
+}
+.app-header__user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.app-header__username { font-size: var(--font-size-sm); }
+.app-header__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-text-inverse);
+  color: var(--color-brand-navy);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+}
+.app-header__action:hover { text-decoration: none; opacity: 0.9; }
+.app-header .avatar { width: 34px; height: 34px; }
+@media (max-width: 720px) {
+  .app-header__nav, .app-header__username { display: none; }
+}
+
+/* ---- Global app footer (shared component) ---- */
+.app-footer {
+  background: var(--color-brand-navy);
+  color: var(--color-text-inverse);
+  margin-top: auto;
+}
+.app-footer__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-4) 0;
+}
+.app-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+.app-footer__brand:hover { text-decoration: none; opacity: 0.9; }
+/* Microsoft four-square mark */
+.app-footer__logo {
+  display: grid;
+  grid-template-columns: repeat(2, 9px);
+  grid-template-rows: repeat(2, 9px);
+  gap: 2px;
+  flex-shrink: 0;
+}
+.app-footer__logo span { display: block; }
+.app-footer__logo span:nth-child(1) { background: #f25022; }
+.app-footer__logo span:nth-child(2) { background: #7fba00; }
+.app-footer__logo span:nth-child(3) { background: #00a4ef; }
+.app-footer__logo span:nth-child(4) { background: #ffb900; }
+.app-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-left: var(--space-3);
+}
+.app-footer__link {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--font-size-sm);
+}
+.app-footer__link:hover { color: var(--color-text-inverse); }
+.app-footer__copy {
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  color: rgba(255, 255, 255, 0.7);
+}
+@media (max-width: 720px) {
+  .app-footer__copy { margin-left: 0; }
+}
 /* ---- Selectable list (Cancel a Ticket) ---- */
 .select-list { list-style: none; }
 
@@ -337,7 +469,7 @@ code {
 
 .alert--warning { background: #fff8e6; border-color: #f2e3b8; }
 .alert--danger { background: #fdeaea; border-color: #f5c6c7; }
-.alert--success { background: #e6f4ea; border-color: #b7dfc2; color: var(--color-success); }
+.alert--success { background: #e7f4ec; border-color: #bfe3cd; color: var(--color-success); }
 
 /* ---- Data table ---- */
 .table {
@@ -707,7 +839,7 @@ code {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-5);
   padding: var(--space-6) 0;
 }
@@ -718,16 +850,26 @@ code {
   align-items: center;
   gap: var(--space-3);
   text-align: center;
-  width: 130px;
+  width: 140px;
   color: var(--color-brand-navy);
   font-weight: var(--font-weight-semibold);
 }
 
 .tile:hover { text-decoration: none; color: var(--color-brand-primary); }
 
+/* Reserve equal label height (room for two lines) so every circle
+   aligns on the same line even when a label wraps, e.g. "Post Incident Report". */
+.tile > span:not(.tile__circle) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 2.6em;
+  line-height: var(--line-height-tight);
+}
+
 .tile__circle {
-  width: 96px;
-  height: 96px;
+  width: 132px;
+  height: 132px;
   border-radius: var(--radius-pill);
   background: var(--color-brand-primary);
   color: var(--color-text-inverse);
@@ -741,7 +883,7 @@ code {
 
 .tile:hover .tile__circle { transform: translateY(-3px); background: var(--color-brand-primary-hover); }
 
-.tile--primary .tile__circle { width: 128px; height: 128px; font-size: 2.6rem; }
+.tile--primary .tile__circle { width: 184px; height: 184px; font-size: 3.6rem; }
 
 .tile__badge {
   position: absolute;
@@ -985,6 +1127,10 @@ code {
   color: var(--color-text-inverse);
   border-color: var(--color-brand-primary);
 }
+/* Impact severity colors for the pill selector (transparent tints). */
+.pillset input:checked + .pill--critical { background: rgba(209, 52, 56, 0.12); color: var(--color-danger); border-color: var(--color-danger); }
+.pillset input:checked + .pill--high     { background: rgba(216, 59, 1, 0.12); color: #d83b01; border-color: #d83b01; }
+.pillset input:checked + .pill--medium   { background: rgba(255, 185, 0, 0.18); color: var(--color-warning); border-color: var(--color-accent-yellow); }
 .select {
   width: 100%;
   font-family: inherit;
@@ -1056,6 +1202,24 @@ body.modal-open { overflow: hidden; }
 .impact-choice--critical input:checked + label .impact-choice__t,
 .impact-choice--critical input:checked + label .impact-choice__d { color: var(--color-brand-primary); }
 
+/* ---- Modal overlay (native <dialog>) ---- */
+.modal {
+  border: none;
+  padding: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: min(480px, 92vw);
+  margin: auto;
+}
+.modal::backdrop { background: rgba(0, 0, 0, 0.5); }
+
+/* ---- Compact button variant ---- */
+.btn--sm { padding: var(--space-1) var(--space-3); font-size: var(--font-size-sm); }
+#auto-refresh-toggle[aria-pressed="true"] {
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+  border-color: var(--color-brand-primary);
+}
 
 /* ---- Post-Incident Report ---- */
 .pir-topbar {
@@ -1328,3 +1492,64 @@ body.modal-open { overflow: hidden; }
 .benefit__icon { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--color-surface-accent); color: var(--color-brand-primary); display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0; }
 .benefit__title { font-weight: var(--font-weight-bold); color: var(--color-brand-navy); }
 .benefit__desc { color: var(--color-text-muted); font-size: var(--font-size-sm); margin-top: var(--space-1); }
+
+/* ---- Report-an-issue link under the welcome hero ---- */
+.hero__report {
+  display: inline-block;
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-yellow);
+  color: var(--color-brand-navy);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.hero__report:hover { text-decoration: none; transform: translateY(-2px); background: #ffcb33; }
+
+/* ---- Center + emphasize the primary "Report an Issue" tile ---- */
+.tile--primary {
+  width: 200px;
+  justify-content: center;
+}
+
+/* ---- Fixed "Log Off" button, bottom-right corner ---- */
+.logoff {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-danger);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.logoff:hover { text-decoration: none; color: var(--color-text-inverse); transform: translateY(-2px); background: #a4262c; }
+.logoff__icon { font-size: var(--font-size-lg); line-height: 1; }
+
+/* ---- Report-issue modal overlay (dashboard) ---- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  background: rgba(27, 42, 68, 0.55);
+  overflow-y: auto;
+}
+.modal-overlay[hidden] { display: none; }
+.modal-overlay .modal-card {
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+  box-shadow: var(--shadow-lg);
+}
+body.modal-open { overflow: hidden; }

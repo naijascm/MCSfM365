@@ -21,6 +21,7 @@
   <section class="hero">
     <h1 class="hero__title">Welcome, how can we help you?</h1>
     <p class="hero__subtitle">Good morning, <strong>John Smith</strong></p>
+    <a class="hero__report" href="/report" data-modal-open="reportModal">&#127903; Report a system issue &rarr;</a>
   </section>
 
   <div class="crumbbar">
@@ -29,7 +30,6 @@
 
   <main class="page">
     <div class="container">
-      <!-- Action tiles -->
       <nav class="tiles">
         <a class="tile" href="/portal/case">
           <span class="tile__circle">&#128196;<span class="tile__badge">3</span></span>
@@ -53,7 +53,6 @@
         </a>
       </nav>
 
-      <!-- What's New + FAQ -->
       <div class="grid-2">
         <div class="panel">
           <div class="panel__head">&#10024; What's New</div>
@@ -94,7 +93,6 @@
     <p>&copy; 2026 Microsoft Corporation &middot; Privacy &amp; Cookies &middot; Terms of Use &middot; Accessibility</p>
   </footer>
 
-  <!-- Report System Issue modal (slide 4) -->
   <div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
     <div class="modal-overlay__dialog">
       <div class="card modal-card">
@@ -138,7 +136,7 @@
 
             <div class="field">
               <label class="field__label" for="desc">Description <span class="field__req">*</span></label>
-              <textarea class="input textarea" id="desc" name="description"
+              <textarea class="input textarea" id="desc" name="description" required
                 placeholder="Describe the issue in detail — include when it started, how many users are affected, and any error messages seen…"></textarea>
             </div>
 
@@ -156,6 +154,11 @@
       </div>
     </div>
   </div>
+
+  <a class="logoff" href="/login" title="Log off">
+    <span class="logoff__icon" aria-hidden="true">&#9099;</span>
+    <span class="logoff__text">Log Off</span>
+  </a>
 
   <script src="/static/js/modal.js?v=2"></script>
   <script src="/static/js/user.js?v=3"></script>

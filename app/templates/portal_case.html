@@ -6,154 +6,161 @@
   &#9989; Priority escalation requested — the engineering escalation team has been notified.
 </div>
 {% endif %}
-<div class="grid-2--case grid-2">
-  <!-- Left column -->
-  <div>
-    <div class="card mb-5">
-      <div class="case-head">
-        <div class="case-head__title-row">
-          <h2 class="card__title">{{ case.title }}</h2>
-          <span class="badge badge--sev1">{{ case.severity }}</span>
-          <span class="badge badge--open">{{ case.status }}</span>
-        </div>
-        <div class="case-head__id">#{{ case.id }}</div>
-        <p class="case-head__desc">{{ case.description }}</p>
-
-        <div class="case-meta">
-          <div>
-            <div class="case-meta__label">Priority</div>
-            <div class="case-meta__value">{{ case.priority }}</div>
+<div id="case-root"
+     data-stage="{{ case.stage }}"
+     data-max-stage="{{ case.max_stage }}"
+     data-case-id="{{ case.id }}"
+     data-impact="{{ case.impact }}">
+  <div class="grid-2--case grid-2">
+    <div>
+      <div class="card mb-5">
+        <div class="case-head">
+          <div class="case-head__title-row">
+            <h2 class="card__title">{{ case.title }}</h2>
+            <span class="badge badge--sev1">{{ case.severity }}</span>
+            <span class="badge {{ 'badge--success' if case.resolved else 'badge--open' }}">{{ case.status }}</span>
           </div>
-          <div>
-            <div class="case-meta__label">Status</div>
-            <div class="case-meta__value">{{ case.status }}</div>
-          </div>
-          <div>
-            <div class="case-meta__label">Owner</div>
-            <div class="case-meta__value">{{ case.owner }}</div>
-          </div>
-        </div>
+          <div class="case-head__id">#{{ case.id }}</div>
+          <p class="case-head__desc">{{ case.description }}</p>
 
-        <div class="alert alert--warning">
-          &#9888; Last updated {{ case.last_updated }} — this case exceeds the standard response interval for Sev 1 issues.
-        </div>
-
-        <p class="cell-muted mb-3" style="margin-top: var(--space-3);">
-          Created: <strong>{{ case.created }}</strong> &nbsp;|&nbsp; Affected Users: <strong>{{ case.affected }}</strong>
-        </p>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card__header">
-        <h3 class="card__title">&#128339; Case Timeline</h3>
-      </div>
-      <ul class="timeline">
-        {% for e in timeline %}
-        <li class="timeline__item">
-          <span class="timeline__dot timeline__dot--{{ e.kind }}"></span>
-          <div class="timeline__row">
-            <span class="timeline__title">{{ e.title }}</span>
-            <span class="timeline__time">{{ e.time }}</span>
-          </div>
-          <div class="timeline__desc">{{ e.desc }}</div>
-        </li>
-        {% endfor %}
-      </ul>
-      <div class="card__footer" style="justify-content: flex-start;">
-        <a class="link-strong" href="/portal">View Full Timeline &rarr;</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Right column -->
-  <div>
-    <div class="card mb-5">
-      <div style="padding: var(--space-4);">
-        <button class="btn btn--primary btn--block" data-modal-open="escalateModal">&#9889; Request Priority Escalation</button>
-        <p class="cell-muted" style="font-size: var(--font-size-sm); margin-top: var(--space-3); margin-bottom: 0;">
-          For critical issues requiring immediate attention from senior management.
-        </p>
-      </div>
-    </div>
-
-    <div class="card mb-5">
-      <div class="card__header"><h3 class="card__title">&#10008; Escalation Status</h3></div>
-      <ul class="esteps">
-        {% for s in escalation %}
-        <li class="esteps__item">
-          <span class="esteps__left">
-            <span class="esteps__mark esteps__mark--{{ s.kind }}">{{ '✓' if s.kind == 'done' else '' }}</span>
-            <span class="esteps__label">{{ s.label }}</span>
-          </span>
-          <span class="esteps__time">{{ s.time }}</span>
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
-
-    <div class="card">
-      <div class="card__header"><h3 class="card__title">&#9776; Quick Info</h3></div>
-      <ul class="quickinfo">
-        {% for k, v in quick_info.items() %}
-        <li><span class="quickinfo__key">{{ k }}</span><span class="quickinfo__val">{{ v }}</span></li>
-        {% endfor %}
-      </ul>
-    </div>
-  </div>
-</div>
-
-<!-- Request Priority Escalation modal (slide 6) -->
-<div class="modal-overlay" id="escalateModal" role="dialog" aria-modal="true" aria-labelledby="escalateTitle">
-  <div class="modal-overlay__dialog">
-    <div class="card modal-card">
-      <div class="modal-plain__head">
-        <div>
-          <h2 class="modal-plain__title" id="escalateTitle">Request Priority Escalation</h2>
-          <p class="modal-plain__sub">This will notify the engineering escalation team immediately</p>
-        </div>
-        <a class="modal-plain__close" href="#" data-modal-close aria-label="Close">&times;</a>
-      </div>
-
-      <div class="modal-card__body">
-        <form method="post" action="/portal/case">
-          <div class="field">
-            <label class="field__label" for="esc-reason">Reason for escalation <span class="field__opt">(optional)</span></label>
-            <textarea class="input textarea" id="esc-reason" name="reason"
-              placeholder="Describe the business impact and urgency…"></textarea>
-          </div>
-
-          <div class="field">
-            <span class="field__label">Business Impact</span>
-            <div class="impact-grid">
-              <span class="impact-choice impact-choice--high">
-                <input type="radio" id="impact-high" name="impact" value="high" />
-                <label for="impact-high">
-                  <span class="impact-choice__t">High</span>
-                  <span class="impact-choice__d">Significant business disruption</span>
-                </label>
-              </span>
-              <span class="impact-choice impact-choice--critical">
-                <input type="radio" id="impact-critical" name="impact" value="critical" checked />
-                <label for="impact-critical">
-                  <span class="impact-choice__t">Critical</span>
-                  <span class="impact-choice__d">Complete business stoppage</span>
-                </label>
-              </span>
+          <div class="case-meta">
+            <div>
+              <div class="case-meta__label">Priority</div>
+              <div class="case-meta__value">{{ case.priority }}</div>
+            </div>
+            <div>
+              <div class="case-meta__label">Status</div>
+              <div class="case-meta__value">{{ case.status }}</div>
+            </div>
+            <div>
+              <div class="case-meta__label">Owner</div>
+              <div class="case-meta__value">{{ case.owner }}</div>
             </div>
           </div>
 
+          {% if case.resolved %}
+          <div class="alert alert--success">
+            &#10003; This case has been resolved. A post-incident report is available.
+          </div>
+          {% else %}
           <div class="alert alert--warning">
-            &#9888; Use only for urgent production issues affecting business operations
+            &#9888; Last updated {{ case.last_updated }} — this case exceeds the standard response interval for Sev 1 issues.
           </div>
+          {% endif %}
 
-          <div class="modal-card__actions">
-            <a class="btn btn--ghost" href="#" data-modal-close>Cancel</a>
-            <button class="btn btn--primary" type="submit">Submit Request</button>
-          </div>
-        </form>
+          <p class="cell-muted mb-3" style="margin-top: var(--space-3);">
+            Created: <strong>{{ case.created }}</strong> &nbsp;|&nbsp; Affected Users: <strong>{{ case.affected }}</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <h3 class="card__title">&#128339; Case Timeline</h3>
+        </div>
+        <ul class="timeline">
+          {% for e in timeline %}
+          <li class="timeline__item">
+            <span class="timeline__dot timeline__dot--{{ e.kind }}"></span>
+            <div class="timeline__row">
+              <span class="timeline__title">{{ e.title }}</span>
+              <span class="timeline__time">{{ e.time }}</span>
+            </div>
+            <div class="timeline__desc">{{ e.desc }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="card__footer" style="justify-content: flex-start;">
+          <a class="link-strong" href="/portal">View Full Timeline &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card mb-5">
+        <div style="padding: var(--space-4);">
+          {% if case.resolved %}
+            <div class="alert alert--success" style="margin: 0;">
+              &#10003; Escalation resolved — the case has been closed.
+            </div>
+            <a class="link-strong" href="/report" style="display: inline-block; margin-top: var(--space-3);">View Post-Incident Report &rarr;</a>
+          {% elif case.requested %}
+            <p style="font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2);">&#9889; Escalation in progress</p>
+            <p class="cell-muted" style="font-size: var(--font-size-sm); margin: 0 0 var(--space-3);">
+              Engineering has been engaged. Track progress below.
+            </p>
+            <button type="button" class="btn btn--secondary btn--sm" id="auto-refresh-toggle" aria-pressed="false">&#8635; Auto Refresh: Off</button>
+          {% else %}
+            <button type="button" class="btn btn--primary btn--block" id="open-escalation">&#9889; Request Priority Escalation</button>
+            <p class="cell-muted" style="font-size: var(--font-size-sm); margin-top: var(--space-3); margin-bottom: 0;">
+              For critical issues requiring immediate attention from senior management.
+            </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card mb-5">
+        <div class="card__header"><h3 class="card__title">&#10008; Escalation Status</h3></div>
+        {% if escalation %}
+        <ul class="esteps">
+          {% for s in escalation %}
+          <li class="esteps__item">
+            <span class="esteps__left">
+              <span class="esteps__mark esteps__mark--{{ s.kind }}">{{ '✓' if s.kind == 'done' else ('●' if s.kind == 'current' else '') }}</span>
+              <span class="esteps__label">{{ s.label }}</span>
+            </span>
+            <span class="esteps__time">{{ s.time }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div style="padding: var(--space-4);">
+          <p class="cell-muted" style="margin: 0;">No escalation request on record.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div class="card__header"><h3 class="card__title">&#9776; Quick Info</h3></div>
+        <ul class="quickinfo">
+          {% for k, v in quick_info.items() %}
+          <li><span class="quickinfo__key">{{ k }}</span><span class="quickinfo__val">{{ v }}</span></li>
+          {% endfor %}
+        </ul>
       </div>
     </div>
   </div>
+
+  <dialog id="escalation-modal" class="modal">
+    <form method="post" action="/portal/case" class="modal-card">
+      <div class="modal-card__head">
+        <h3 class="modal-card__title">Request Priority Escalation</h3>
+        <a href="#" class="modal-card__close" id="close-escalation" aria-label="Close">&times;</a>
+      </div>
+      <div class="modal-card__body">
+        <div class="field">
+          <label class="field__label">Business Impact <span class="field__req">*</span></label>
+          <div class="pillset">
+            <input type="radio" id="impact-critical" name="impact" value="critical" checked />
+            <label for="impact-critical" class="pill--critical">Critical</label>
+            <input type="radio" id="impact-high" name="impact" value="high" />
+            <label for="impact-high" class="pill--high">High</label>
+            <input type="radio" id="impact-medium" name="impact" value="medium" />
+            <label for="impact-medium" class="pill--medium">Medium</label>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="escalation-notes">Additional context</label>
+          <textarea id="escalation-notes" name="notes" class="input textarea" placeholder="Describe the customer impact and urgency..."></textarea>
+        </div>
+        <div class="modal-card__actions">
+          <button type="button" class="btn btn--secondary" id="cancel-escalation">Cancel</button>
+          <button type="submit" class="btn btn--primary">Submit Escalation</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
 </div>
+
+<script src="/static/js/portal-case.js"></script>
 {% endblock %}
