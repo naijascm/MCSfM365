@@ -79,7 +79,6 @@
 
     <div class="card mb-5">
       <div class="card__header"><h3 class="card__title">&#10008; Escalation Status</h3></div>
-      {% if escalated %}
       <ul class="esteps">
         {% for s in escalation %}
         <li class="esteps__item">
@@ -91,15 +90,6 @@
         </li>
         {% endfor %}
       </ul>
-      {% else %}
-      <div class="esc-empty">
-        <span class="esc-empty__icon" aria-hidden="true">&#10008;</span>
-        <div>
-          <div class="esc-empty__title">Not Requested</div>
-          <div class="esc-empty__sub">No escalation request on record.</div>
-        </div>
-      </div>
-      {% endif %}
     </div>
 
     <div class="card">

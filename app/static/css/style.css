@@ -920,25 +920,6 @@ code {
 .esteps__label { font-weight: var(--font-weight-semibold); color: var(--color-brand-navy); }
 .esteps__time { font-size: var(--font-size-sm); color: var(--color-text-muted); }
 
-/* Escalation empty state (slide 5 — not requested) */
-.esc-empty {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-.esc-empty__icon {
-  flex: none;
-  width: 34px; height: 34px;
-  border-radius: var(--radius-pill);
-  display: grid; place-items: center;
-  background: var(--color-bg-subtle);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-}
-.esc-empty__title { font-weight: var(--font-weight-semibold); color: var(--color-text-muted); }
-.esc-empty__sub { font-size: var(--font-size-sm); color: var(--color-text-muted); }
-
 /* ---- Quick info list ---- */
 .quickinfo { list-style: none; padding: var(--space-3) var(--space-4) var(--space-4); }
 .quickinfo li {
