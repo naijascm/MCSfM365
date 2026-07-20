@@ -1,0 +1,28 @@
+{#
+  Global app footer — shared across all pages.
+
+  Include with:  {% include "_app_footer.html" %}
+  Optional context variables (all have sensible defaults):
+    footer_links : list of {label, href} to override the default footer links
+    footer_org   : organization name shown in the copyright line
+#}
+{% set footer_links = footer_links|default([
+  {"label": "Privacy & Cookies", "href": "#"},
+  {"label": "Terms of Use", "href": "#"},
+  {"label": "Accessibility", "href": "#"},
+  {"label": "Contact Support", "href": "/report"}
+], true) %}
+<footer class="app-footer">
+  <div class="container app-footer__inner">
+    <a class="app-footer__brand" href="/dashboard">
+      <span class="app-footer__logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="app-footer__wordmark">Microsoft Critical Services 365</span>
+    </a>
+    <nav class="app-footer__links">
+      {% for item in footer_links %}
+      <a href="{{ item.href }}" class="app-footer__link">{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+    <p class="app-footer__copy">&copy; 2026 {{ footer_org|default("Microsoft Corporation", true) }}</p>
+  </div>
+</footer>
