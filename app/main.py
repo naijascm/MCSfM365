@@ -182,8 +182,8 @@ BENEFITS = [
 async def index(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="index.html",
-        context={"title": "MCS"},
+        name="dashboard.html",
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
     )
 
 
