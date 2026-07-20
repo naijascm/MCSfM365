@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} — Sign In</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="signin">
+    <form class="signin__card" method="post" action="/dashboard">
+      <div class="signin__brand">
+        <span class="signin__logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        Microsoft
+      </div>
+      <h2 class="signin__title">Microsoft Critical Services 365</h2>
+
+      <div class="field">
+        <label class="field__label" for="username">Username</label>
+        <input class="input" id="username" name="username" type="text" placeholder="Enter your username" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="password">Password</label>
+        <input class="input" id="password" name="password" type="password" placeholder="Enter your password" />
+      </div>
+
+      <button class="btn btn--primary" type="submit">Sign in</button>
+      <a class="signin__forgot" href="/login">Forgot Password?</a>
+    </form>
+  </div>
+</body>
+</html>

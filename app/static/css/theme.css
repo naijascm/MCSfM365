@@ -33,7 +33,6 @@
   --color-success: #107c41;  /* positive / open */
   --color-warning: #b8860b;  /* medium priority */
   --color-danger: #d13438;   /* high priority / destructive */
-  --color-purple: #8661c5;   /* chart accent (avg resolution) */
 
   /* ---- Typography ---- */
   --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
