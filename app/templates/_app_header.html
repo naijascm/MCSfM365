@@ -7,16 +7,19 @@
     header_user     : display name shown on the right (e.g. "Jane Cooper")
     header_initials : avatar initials (e.g. "JC")
     nav_items       : list of {label, href} to override the default nav
+    header_action   : optional {label, href} action button on the right
+                      (e.g. {"label": "Download PDF", "href": "/pir/report.pdf"})
 #}
 {% set nav_items = nav_items|default([
-  {"label": "Home", "href": "/"},
   {"label": "Dashboard", "href": "/dashboard"},
   {"label": "Cases", "href": "/portal"},
-  {"label": "Reports", "href": "/report"}
+  {"label": "PIR", "href": "/pir"},
+  {"label": "Reports", "href": "/report"},
+  {"label": "FAQ", "href": "/faq"}
 ], true) %}
 <header class="app-header">
   <div class="container app-header__inner">
-    <a class="app-header__brand" href="/">
+    <a class="app-header__brand" href="/dashboard">
       <span class="app-header__logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       <span class="app-header__wordmark">Microsoft Critical Services 365</span>
     </a>
@@ -26,6 +29,11 @@
       {% endfor %}
     </nav>
     <div class="app-header__user">
+      {% if header_action %}
+      <a class="app-header__action" href="{{ header_action.href }}">
+        <span aria-hidden="true">&#8681;</span> {{ header_action.label }}
+      </a>
+      {% endif %}
       <span class="app-header__username">{{ header_user|default("Jane Cooper", true) }}</span>
       <span class="avatar" aria-hidden="true">{{ header_initials|default("JC", true) }}</span>
     </div>
