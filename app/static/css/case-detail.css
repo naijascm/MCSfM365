@@ -1,0 +1,138 @@
+/*
+ * case-detail.css
+ * ----------------
+ * Page-specific layout for the Case Detail page (Direct Engineering Engagement).
+ * Reusable components live in style.css; this file only holds the arrangement
+ * unique to this page. All values come from theme.css tokens.
+ */
+
+/* Header specific to the case page: back link, breadcrumb, and user identity. */
+.case-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.case-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-brand-primary);
+  text-decoration: none;
+  font-weight: var(--font-weight-semibold);
+}
+
+.case-back:hover { text-decoration: underline; }
+
+.breadcrumb {
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.breadcrumb__current { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+
+.case-user {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  line-height: var(--line-height-tight);
+}
+
+.case-user__name { font-weight: var(--font-weight-semibold); color: var(--color-text); }
+.case-user__role { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+
+/* Right side of the header: auto-refresh control + user identity. */
+.case-header__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Active (on) state for the auto-refresh toggle. */
+#auto-refresh-toggle[aria-pressed="true"] {
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+
+/* Two-column layout: main case content + a narrower side rail. */
+.case-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .case-layout { grid-template-columns: 1fr; }
+}
+
+/* Title row: case name plus status badges. */
+.case-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.case-id { color: var(--color-text-muted); margin-top: var(--space-1); }
+
+.case-desc { margin: var(--space-3) 0; }
+
+/* Priority / Status / Owner: label above value, three across. */
+.case-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.case-meta__label {
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.case-meta__value { font-weight: var(--font-weight-semibold); }
+
+/* Footer strip with created date / affected users. */
+.case-footer-meta {
+  display: flex;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* Escalation call-to-action helper text under the button. */
+.escalation-help {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-2);
+}
+
+.btn--block { width: 100%; justify-content: center; }
+
+/* Single escalation-status line with a neutral marker. */
+.status-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.status-line__marker {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  margin-top: 4px;
+  flex: 0 0 auto;
+}
+
+.status-line__title { font-weight: var(--font-weight-semibold); }
+.status-line__desc { color: var(--color-text-muted); font-size: var(--font-size-sm); }

@@ -195,6 +195,12 @@ code {
   cursor: not-allowed;
 }
 
+/* Compact button variant for toolbars and headers. */
+.btn--sm {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
 /* ---- Status badges ---- */
 .badge {
   display: inline-block;
@@ -251,6 +257,7 @@ code {
 
 .alert--warning { background: #fff8e6; border-color: #f2e3b8; }
 .alert--danger { background: #fdeaea; border-color: #f5c6c7; }
+.alert--success { background: #e7f5ec; border-color: #b7e0c4; color: var(--color-success); }
 
 /* ---- Data table ---- */
 .table {
@@ -530,6 +537,255 @@ code {
   height: 9px;
   border-radius: var(--radius-pill);
   background: currentColor;
+}
+
+/* ---- Case Timeline ----
+   Vertical list of case events. Each item has a colored status marker on a
+   connecting line, a title, a timestamp, and an optional description. */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline__item {
+  position: relative;
+  padding: 0 0 var(--space-4) var(--space-4);
+  border-left: 2px solid var(--color-border);
+}
+
+/* Last event: drop the trailing connector line and spacing. */
+.timeline__item:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+
+/* Status dot, centered on the connecting line with a ring to mask it. */
+.timeline__marker {
+  position: absolute;
+  left: -7px;
+  top: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  box-shadow: 0 0 0 3px var(--color-surface);
+}
+
+.timeline__marker--success { background: var(--color-success); }
+.timeline__marker--active  { background: var(--color-brand-primary); }
+.timeline__marker--warning { background: var(--color-warning); }
+.timeline__marker--danger  { background: var(--color-danger); }
+
+.timeline__title {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.timeline__time {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.timeline__desc {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+/* ---- Data list ----
+   Reusable key/value pairs (e.g. Quick Info panels). Key on the left,
+   value on the right. */
+.datalist {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.datalist__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.datalist__key { color: var(--color-text-muted); }
+
+.datalist__value {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  text-align: right;
+}
+
+/* ---- Modal ----
+   Uses the native <dialog> element for built-in focus trap, ESC-to-close,
+   and backdrop. Reusable for any confirmation or form popup. */
+.modal {
+  border: none;
+  padding: 0;
+  margin: auto;
+  width: min(560px, 92vw);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+}
+
+.modal::backdrop { background: rgba(42, 68, 111, 0.45); }
+
+.modal__header {
+  position: relative;
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.modal__title { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
+.modal__subtitle { color: var(--color-text-muted); margin-top: var(--space-1); }
+
+.modal__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.modal__close:hover { color: var(--color-text); }
+
+.modal__body {
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.modal__footer {
+  padding: 0 var(--space-4) var(--space-4);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* ---- Textarea ----
+   Multi-line companion to .input, sharing the same look and focus state. */
+.textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  resize: vertical;
+  min-height: 96px;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 3px var(--color-surface-accent);
+}
+
+/* ---- Choice cards ----
+   Selectable option cards backed by a hidden radio/checkbox input. The
+   :checked state highlights the card without any JavaScript. */
+.choice-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.choice {
+  position: relative;
+  display: block;
+  padding: var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.choice__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.choice__title { display: block; font-weight: var(--font-weight-semibold); }
+
+.choice__desc {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-1);
+}
+
+.choice:has(.choice__input:checked) {
+  border-color: var(--color-brand-primary);
+  background: var(--color-surface-accent);
+}
+
+.choice:has(.choice__input:checked) .choice__title { color: var(--color-brand-primary); }
+
+/* Keyboard focus visibility on the card itself. */
+.choice:focus-within {
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 3px var(--color-surface-accent);
+}
+
+/* ---- Stepper ----
+   Vertical progress tracker (e.g. escalation lifecycle). Each step shows a
+   marker (done / active / pending), a title, and optional meta text. */
+.stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stepper__item {
+  position: relative;
+  padding: 0 0 var(--space-4) var(--space-5);
+  border-left: 2px solid var(--color-border);
+}
+
+.stepper__item:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+
+/* Circular marker centered on the connecting line. */
+.stepper__marker {
+  position: absolute;
+  left: -11px;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-inverse);
+  box-shadow: 0 0 0 3px var(--color-surface);
+}
+
+.stepper__marker--done {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.stepper__marker--active {
+  background: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+}
+
+.stepper__title { font-weight: var(--font-weight-semibold); }
+.stepper__title--pending { color: var(--color-text-muted); }
+
+.stepper__meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-1);
 }
 
 /* ---- Section spacing ---- */
