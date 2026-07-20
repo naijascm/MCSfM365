@@ -170,6 +170,20 @@ HEALTH_TRENDS = [
     {"month": "Jul", "inc": 5, "inc_w": 50, "rec": 3, "rec_w": 60, "health": 87, "res": 19, "res_w": 63},
 ]
 
+TREND_SUMMARY = [
+    {"label": "Total Incidents", "value": "34", "delta": "\u25bc 44% vs Jun", "dir": "up", "hint": "Last 6 months"},
+    {"label": "Recurring Issues", "value": "14", "delta": "\u25bc 1 vs Jun", "dir": "up", "hint": "Patterns tracked"},
+    {"label": "Avg Health Score", "value": "89", "delta": "\u25b2 2 vs Jun", "dir": "up", "hint": "6-month average"},
+    {"label": "Avg Resolution", "value": "21h", "delta": "\u25bc 6h vs Jun", "dir": "up", "hint": "Mean time to resolve"},
+]
+
+TREND_NOTES = [
+    "Incident volume peaked in June (9) and has since dropped 44% to 5 in July.",
+    "Health score dipped to 85 in June, then recovered to 87 in July.",
+    "Average resolution time improved to 19h in July \u2014 the fastest in six months.",
+    "Recurring issues remain the primary focus area, holding at 3 in July.",
+]
+
 BENEFITS = [
     {"icon": "\u26a1", "title": "Faster Mitigation", "desc": "Issues can be prioritized and addressed more quickly."},
     {"icon": "\U0001f501", "title": "Easier Access to Engineering Updates", "desc": "Customers gain visibility into engineering progress."},
@@ -458,6 +472,8 @@ def _health_context(active: str):
         "journey": JOURNEY,
         "metrics": HEALTH_METRICS,
         "trends": HEALTH_TRENDS,
+        "trend_summary": TREND_SUMMARY,
+        "trend_notes": TREND_NOTES,
         "benefits": BENEFITS,
     }
 

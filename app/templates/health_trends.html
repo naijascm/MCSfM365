@@ -4,6 +4,18 @@
 <section id="trends" class="dash__section">
   <h2 class="dash__h2">Historical Trends</h2>
   <p class="mini-card__sub" style="margin-bottom: var(--space-3);">Performance Over Time</p>
+
+  <div class="metric-grid" style="margin-bottom: var(--space-4);">
+    {% for s in trend_summary %}
+    <div class="metric-card">
+      <div class="metric-card__label">{{ s.label }}</div>
+      <div class="metric-card__value">{{ s.value }}</div>
+      {% if s.delta %}<span class="delta delta--{{ s.dir }}">{{ s.delta }}</span>{% endif %}
+      <span class="metric-card__hint">{{ s.hint }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
   <div class="mini-card">
     <table class="trend">
       <thead>
@@ -27,6 +39,15 @@
         {% endfor %}
       </tbody>
     </table>
+  </div>
+
+  <div class="mini-card" style="margin-top: var(--space-4);">
+    <div class="subgrid__head" style="margin-bottom: var(--space-2);">Key Observations</div>
+    <ul class="trend-notes">
+      {% for note in trend_notes %}
+      <li>{{ note }}</li>
+      {% endfor %}
+    </ul>
   </div>
 </section>
 {% endblock %}
