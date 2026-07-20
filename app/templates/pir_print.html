@@ -17,17 +17,61 @@
     }
 
     .pir-report-page + .pir-report-page {
-      page-break-before: always;
-      break-before: page;
+      margin-top: 20px;
     }
 
     .pir-report-page {
-      page-break-inside: avoid;
-      break-inside: avoid;
+      page-break-inside: auto;
+      break-inside: auto;
+    }
+
+    .pir-report-page--pdf .pir-layout {
+      display: block;
+    }
+
+    .pir-link-static {
+      color: inherit;
+      text-decoration: none;
+      cursor: default;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
   </style>
 </head>
 <body>
+  {% if pdf_mode %}
+  <section class="pir-report-page pir-report-page--pdf">
+    <div class="pir-subbar">
+      <div>
+        <div class="pir-subbar__label">Service</div>
+        <div class="pir-subbar__value">{{ incident.service }}</div>
+      </div>
+      <div>
+        <div class="pir-subbar__label">Incident ID</div>
+        <div class="pir-subbar__value">{{ incident.id }}</div>
+      </div>
+      <div>
+        <div class="pir-subbar__label">Date</div>
+        <div class="pir-subbar__value">{{ incident.date }}</div>
+      </div>
+    </div>
+
+    <main class="page">
+      <div class="container">
+        <div class="pir-layout">
+          <div>
+            {% set show_pager = false %}
+            {% include "_pir_overview_section.html" %}
+            {% include "_pir_impact_section.html" %}
+            {% include "_pir_detection_section.html" %}
+            {% include "_pir_actions_section.html" %}
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+  {% else %}
   {% for page in print_pages %}
   <section class="pir-report-page">
     <header class="pir-topbar">
@@ -35,7 +79,11 @@
         <span aria-hidden="true">&#9636;</span> MICROSOFT
         <span class="sep">|</span> <span class="muted">Post-Incident Report</span>
       </div>
+      {% if pdf_mode %}
+      <span class="btn btn--ghost pir-link-static"><span aria-hidden="true">&#8595;</span> Download PDF</span>
+      {% else %}
       <a class="btn btn--ghost" href="/pir/download">&#8595; Download PDF</a>
+      {% endif %}
     </header>
 
     <div class="pir-subbar">
@@ -57,10 +105,17 @@
       <div class="container">
         <div class="pir-layout">
           <nav class="pir-nav">
+            {% if pdf_mode %}
+            <span class="pir-nav__item {% if page.active == 'overview' %}pir-nav__item--active{% endif %} pir-link-static">Overview</span>
+            <span class="pir-nav__item {% if page.active == 'impact' %}pir-nav__item--active{% endif %} pir-link-static">Customer Impact</span>
+            <span class="pir-nav__item {% if page.active == 'detection' %}pir-nav__item--active{% endif %} pir-link-static">Detection &amp; Root Cause</span>
+            <span class="pir-nav__item {% if page.active == 'actions' %}pir-nav__item--active{% endif %} pir-link-static">Actions &amp; Prevention</span>
+            {% else %}
             <a class="pir-nav__item {% if page.active == 'overview' %}pir-nav__item--active{% endif %}" href="/pir">Overview</a>
             <a class="pir-nav__item {% if page.active == 'impact' %}pir-nav__item--active{% endif %}" href="/pir/impact">Customer Impact</a>
             <a class="pir-nav__item {% if page.active == 'detection' %}pir-nav__item--active{% endif %}" href="/pir/detection">Detection &amp; Root Cause</a>
             <a class="pir-nav__item {% if page.active == 'actions' %}pir-nav__item--active{% endif %}" href="/pir/actions">Actions &amp; Prevention</a>
+            {% endif %}
           </nav>
 
           <div>
@@ -80,5 +135,6 @@
     </main>
   </section>
   {% endfor %}
+  {% endif %}
 </body>
 </html>
