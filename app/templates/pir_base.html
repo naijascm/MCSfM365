@@ -8,17 +8,7 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  <header class="pir-topbar">
-    <div class="pir-topbar__left">
-      <a class="pir-topbar__back" href="/dashboard">&larr; Go Back</a>
-      <span class="pir-topbar__divider" aria-hidden="true"></span>
-      <div class="pir-topbar__brand">
-        <span aria-hidden="true">&#9636;</span> MICROSOFT
-        <span class="sep">|</span> <span class="muted">Post-Incident Report</span>
-      </div>
-    </div>
-    <a class="btn btn--ghost" href="/pir/download">&#8595; Download PDF</a>
-  </header>
+  {% with active_nav = "PIR", header_action = {"label": "Download PDF", "href": "/pir/download"} %}{% include "_app_header.html" %}{% endwith %}
 
   <div class="pir-subbar">
     <div>
