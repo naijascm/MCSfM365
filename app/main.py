@@ -9,10 +9,301 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 
 
+# ---- Sample data for the Support Portal screens ----
+ACTIVE_TICKETS = [
+    {"id": "TKT-1042", "subject": "Login page not loading", "status": "in_progress", "priority": "high", "opened": "2026-07-10"},
+    {"id": "TKT-1039", "subject": "Password reset email not received", "status": "open", "priority": "medium", "opened": "2026-07-09"},
+    {"id": "TKT-1035", "subject": "Dashboard charts missing on mobile", "status": "in_progress", "priority": "low", "opened": "2026-07-08"},
+    {"id": "TKT-1031", "subject": "Export to CSV throws an error", "status": "open", "priority": "high", "opened": "2026-07-07"},
+    {"id": "TKT-1028", "subject": "Notification bell not dismissing", "status": "open", "priority": "low", "opened": "2026-07-06"},
+]
+
+ACTIVE_STATS = {"total_open": 3, "in_progress": 2, "high_priority": 2, "avg_age": "4d"}
+
+HISTORY_TICKETS = [
+    {"id": "TKT-1020", "subject": "Profile picture upload failing", "status": "resolved", "opened": "2026-06-28", "closed": "2026-07-01", "duration": "3 days"},
+    {"id": "TKT-1015", "subject": "Two-factor auth code not working", "status": "closed", "opened": "2026-06-22", "closed": "2026-06-25", "duration": "3 days"},
+    {"id": "TKT-1009", "subject": "Invoice PDF not generating", "status": "resolved", "opened": "2026-06-15", "closed": "2026-06-18", "duration": "3 days"},
+    {"id": "TKT-1004", "subject": "Account locked after update", "status": "resolved", "opened": "2026-06-09", "closed": "2026-06-10", "duration": "1 day"},
+    {"id": "TKT-0998", "subject": "Search results not returning data", "status": "closed", "opened": "2026-06-01", "closed": "2026-06-03", "duration": "2 days"},
+    {"id": "TKT-0991", "subject": "Email notifications duplicating", "status": "resolved", "opened": "2026-05-25", "closed": "2026-05-27", "duration": "2 days"},
+]
+
+HISTORY_STATS = {"resolved": 4, "closed": 2, "avg_resolution": "2.3d", "this_month": 3}
+
+CANCEL_STATS = {"cancellable": 5, "cancelled_month": 1, "avg_time": "2d"}
+
+
+# ---- Support Dashboard (landing) data ----
+NEWS = [
+    {"date": "Jul 12", "title": "Ticket auto-routing engine updated — faster assignment to on-call teams", "tag": "Update", "tag_kind": "update"},
+    {"date": "Jul 9", "title": "New: Ticket Timeline view now shows real-time SLA countdown", "tag": "Feature", "tag_kind": "feature"},
+    {"date": "Jul 3", "title": "Post Incident Report template redesigned with root cause analysis fields", "tag": "Feature", "tag_kind": "feature"},
+    {"date": "Jun 28", "title": "Planned maintenance: ticket portal downtime 02:00–04:00 UTC Jul 20", "tag": "Maintenance", "tag_kind": "maintenance"},
+    {"date": "Jun 21", "title": "P1 escalation notifications now sent via Teams in addition to email", "tag": "Update", "tag_kind": "update"},
+]
+
+FAQS = [
+    "How do I check the status of my open ticket?",
+    "How do I set or change the priority of a ticket?",
+    "What happens after I submit a Post Incident Report?",
+    "How do SLA timers work on my tickets?",
+]
+
+
+# ---- Case Details data ----
+CASE = {
+    "id": "EX-2024-0892",
+    "title": "Exchange Outage",
+    "severity": "SEV 1",
+    "status": "In Progress",
+    "priority": "Sev 1",
+    "owner": "Alex Martinez",
+    "description": "Multiple users reporting inability to send or receive emails. Exchange server showing connectivity errors across APAC region. Internal team is investigating backend replication issues.",
+    "last_updated": "36 hrs ago",
+    "created": "Jun 14, 2024",
+    "affected": "2,400+",
+}
+
+CASE_TIMELINE = [
+    {"kind": "done", "title": "Case Created", "time": "Jun 14, 2024 10:00 AM", "desc": "Case opened by support team automatically via monitoring alert."},
+    {"kind": "", "title": "Case Assigned", "time": "Jun 14, 2024 10:15 AM", "desc": "Assigned to Alex Martinez (L3 Systems Engineer)."},
+    {"kind": "warning", "title": "\u26a0 No Updates Warning", "time": "Jun 15, 2024 10:00 PM", "desc": "System generated: Case has not been updated in 24+ hours."},
+]
+
+ESCALATION = [
+    {"kind": "done", "label": "Requested", "time": "10:32 AM"},
+    {"kind": "done", "label": "Routed to Engineering", "time": "10:35 AM"},
+    {"kind": "current", "label": "In Progress", "time": "10:40 AM"},
+    {"kind": "pending", "label": "Completed", "time": "—"},
+]
+
+QUICK_INFO = {
+    "Product": "Microsoft Exchange",
+    "Environment": "Production",
+    "Region": "APAC",
+    "Contract": "Premier Support",
+}
+
+
+# ---- Post-Incident Report data ----
+PIR_INCIDENT = {
+    "service": "Azure API Gateway",
+    "id": "INC-2026-8714",
+    "date": "2026-07-10 14:03 UTC",
+}
+
+PIR_IMMEDIATE_ACTIONS = [
+    {"title": "Audit your current deployment configs", "desc": "Review all gateway and auth service settings for zero or null values in request-limit fields before your next deployment."},
+    {"title": "Add a pre-deployment validation step", "desc": "Ensure your pipeline rejects configs where critical numeric values are zero or blank. This is the single most effective safeguard against this class of error."},
+    {"title": "Require a second reviewer for sensitive changes", "desc": "Any change to gateway settings, auth services, or request limits should require a second engineer's approval before it can be merged or deployed."},
+    {"title": "Update your Service Health notification settings", "desc": "Make sure your team is subscribed to Microsoft Service Health alerts so you're notified immediately if a similar incident occurs in the future."},
+]
+
+PIR_PREVENTION = [
+    {"title": "Mirror your test environment to production traffic", "desc": "A test environment that doesn't reflect real traffic volumes will miss errors that only appear at scale. Sync your test config with live traffic patterns regularly."},
+    {"title": "Implement gradual rollouts (canary deployments)", "desc": "Roll changes out to 1% of traffic first. If error rates spike, the rollout stops automatically before it reaches all users."},
+    {"title": "Set up automated rollback triggers", "desc": "Configure your monitoring system to automatically revert a deployment if error rates exceed a set threshold within minutes of going live."},
+    {"title": "Run a tabletop exercise for this scenario", "desc": "Have your on-call team simulate a zero-value config incident so detection and rollback steps are practiced before a real incident occurs."},
+]
+
+
+# ---- Tenant Health Report data ----
+TENANT = {
+    "name": "Northbridge Financial Group",
+    "id": "TNT-004821",
+    "plan": "Enterprise",
+    "score": 87,
+    "active_cases": 14,
+    "critical": 2,
+}
+
+AVAILABILITY = [
+    {"name": "Core Banking API", "pct": "99.8%", "state": "ok"},
+    {"name": "Payment Processing", "pct": "97.2%", "state": "warn"},
+    {"name": "Authentication Service", "pct": "100%", "state": "ok"},
+    {"name": "Reporting Engine", "pct": "99.1%", "state": "ok"},
+    {"name": "Data Sync Service", "pct": "94.3%", "state": "bad"},
+    {"name": "Notification Gateway", "pct": "98.7%", "state": "ok"},
+]
+
+HEALTH_CASES = [
+    {"id": "CAS-18842", "title": "Data Sync Service outage — batch reconciliation blocked", "priority": "critical", "prio_kind": "high", "status": "Engineering Investigation", "status_kind": "open", "team": "Platform Reliability", "updated": "2h ago"},
+    {"id": "CAS-18819", "title": "Payment authorization intermittent 503 errors", "priority": "critical", "prio_kind": "high", "status": "Mitigation", "status_kind": "danger", "team": "Payments Engineering", "updated": "5h ago"},
+    {"id": "CAS-18801", "title": "Reporting Engine slow query on large date-range exports", "priority": "high", "prio_kind": "medium", "status": "Routed to Designated Team", "status_kind": "danger", "team": "Data Platform", "updated": "1d ago"},
+    {"id": "CAS-18790", "title": "Notification Gateway delivery delays exceeding 30 seconds", "priority": "high", "prio_kind": "medium", "status": "Triaged", "status_kind": "warning", "team": "Messaging Services", "updated": "2d ago"},
+    {"id": "CAS-18776", "title": "Auth token refresh race condition under concurrent load", "priority": "medium", "prio_kind": "low", "status": "Engineering Investigation", "status_kind": "open", "team": "Identity & Access", "updated": "3d ago"},
+    {"id": "CAS-18720", "title": "Monthly statement PDF generation intermittent failure", "priority": "medium", "prio_kind": "low", "status": "Open", "status_kind": "open", "team": "Document Services", "updated": "5d ago"},
+    {"id": "CAS-18698", "title": "Audit log ingestion lag exceeding 15 minutes", "priority": "low", "prio_kind": "low", "status": "Open", "status_kind": "open", "team": "Observability", "updated": "6d ago"},
+]
+
+JOURNEY = [
+    {"kind": "done", "name": "Issue Identified", "time": "Jul 11 · 14:22"},
+    {"kind": "done", "name": "Triaged", "time": "Jul 11 · 14:48"},
+    {"kind": "done", "name": "Routed to Designated Team", "time": "Jul 11 · 15:05"},
+    {"kind": "current", "name": "Engineering Investigation", "time": "Jul 11 · 17:30"},
+    {"kind": "pending", "name": "Mitigation", "time": "Pending"},
+    {"kind": "pending", "name": "Case Resolved & Summary", "time": "Pending"},
+]
+
+HEALTH_METRICS = [
+    {"label": "Avg Response Time", "value": "2.4h", "delta": "-12%", "dir": "up", "hint": "vs last 30d"},
+    {"label": "Avg Resolution Time", "value": "18.6h", "delta": "-8%", "dir": "up", "hint": "vs last 30d"},
+    {"label": "Critical Incident Count", "value": "2", "delta": "", "dir": "up", "hint": "this period"},
+    {"label": "Recurring Issue Count", "value": "3", "delta": "+1%", "dir": "down", "hint": "vs last 30d"},
+    {"label": "Active Monitoring Alerts", "value": "7", "delta": "-3%", "dir": "up", "hint": "vs last week"},
+]
+
+HEALTH_TRENDS = [
+    {"month": "Feb", "inc": 4, "inc_w": 40, "rec": 1, "rec_w": 20, "health": 91, "res": 22, "res_w": 73},
+    {"month": "Mar", "inc": 6, "inc_w": 60, "rec": 2, "rec_w": 40, "health": 89, "res": 20, "res_w": 67},
+    {"month": "Apr", "inc": 3, "inc_w": 30, "rec": 1, "rec_w": 20, "health": 93, "res": 18, "res_w": 60},
+    {"month": "May", "inc": 7, "inc_w": 70, "rec": 3, "rec_w": 60, "health": 88, "res": 21, "res_w": 70},
+    {"month": "Jun", "inc": 9, "inc_w": 90, "rec": 4, "rec_w": 80, "health": 85, "res": 25, "res_w": 83},
+    {"month": "Jul", "inc": 5, "inc_w": 50, "rec": 3, "rec_w": 60, "health": 87, "res": 19, "res_w": 63},
+]
+
+BENEFITS = [
+    {"icon": "\u26a1", "title": "Faster Mitigation", "desc": "Issues can be prioritized and addressed more quickly."},
+    {"icon": "\U0001f501", "title": "Easier Access to Engineering Updates", "desc": "Customers gain visibility into engineering progress."},
+    {"icon": "\U0001f6e1", "title": "Greater Visibility", "desc": "Full awareness of case status, escalation stage, and tenant health."},
+    {"icon": "\U0001f4c8", "title": "Proactive Monitoring", "desc": "Earlier identification of recurring issues and potential risks."},
+]
+
+
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={"title": "MCS"},
+    )
+
+
+@app.get("/login", response_class=HTMLResponse)
+async def login(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="login.html", context={"title": "MCS"},
+    )
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+async def dashboard(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard.html",
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+    )
+
+
+@app.post("/dashboard", response_class=HTMLResponse)
+async def dashboard_post(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard.html",
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+    )
+
+
+@app.get("/portal/case", response_class=HTMLResponse)
+async def portal_case(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="portal_case.html",
+        context={
+            "title": "MCS",
+            "breadcrumb": "Cases / EX-2024-0892",
+            "case": CASE,
+            "timeline": CASE_TIMELINE,
+            "escalation": ESCALATION,
+            "quick_info": QUICK_INFO,
+        },
+    )
+
+
+@app.get("/portal", response_class=HTMLResponse)
+async def portal_timeline(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="portal_timeline.html",
+        context={
+            "title": "MCS",
+            "breadcrumb": "Ticket Timeline",
+            "tickets": ACTIVE_TICKETS,
+            "stats": ACTIVE_STATS,
+        },
+    )
+
+
+@app.get("/portal/history", response_class=HTMLResponse)
+async def portal_history(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="portal_history.html",
+        context={
+            "title": "MCS",
+            "breadcrumb": "Ticket History",
+            "tickets": HISTORY_TICKETS,
+            "stats": HISTORY_STATS,
+        },
+    )
+
+
+@app.get("/portal/cancel", response_class=HTMLResponse)
+async def portal_cancel(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="portal_cancel.html",
+        context={
+            "title": "MCS",
+            "breadcrumb": "Cancel a Ticket",
+            "tickets": ACTIVE_TICKETS,
+            "stats": CANCEL_STATS,
+        },
+    )
+
+
+@app.get("/report", response_class=HTMLResponse)
+async def report(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="report.html", context={"title": "MCS"},
+    )
+
+
+@app.post("/report", response_class=HTMLResponse)
+async def report_post(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="report.html", context={"title": "MCS"},
+    )
+
+
+@app.get("/pir", response_class=HTMLResponse)
+async def pir(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="pir.html",
+        context={
+            "title": "MCS",
+            "incident": PIR_INCIDENT,
+            "immediate_actions": PIR_IMMEDIATE_ACTIONS,
+            "prevention": PIR_PREVENTION,
+        },
+    )
+
+
+@app.get("/health", response_class=HTMLResponse)
+async def health(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="health.html",
+        context={
+            "title": "MCS",
+            "tenant": TENANT,
+            "availability": AVAILABILITY,
+            "cases": HEALTH_CASES,
+            "journey": JOURNEY,
+            "metrics": HEALTH_METRICS,
+            "trends": HEALTH_TRENDS,
+            "benefits": BENEFITS,
+        },
     )
