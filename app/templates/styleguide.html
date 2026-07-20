@@ -15,6 +15,27 @@
   </header>
 
   <main>
+    <!-- Global header (shared component) -->
+    <section>
+      <h2>Global header</h2>
+      <p class="type type--sm">The shared app header for every page. Include with <code>{% raw %}{% include "_app_header.html" %}{% endraw %}</code> and pass <code>active_nav</code>, <code>header_user</code>, <code>header_initials</code> to customize.</p>
+      {% with active_nav = "Dashboard" %}{% include "_app_header.html" %}{% endwith %}
+    </section>
+
+    <!-- Global header: PIR variant with a Download PDF action -->
+    <section>
+      <h2>Global header — PIR variant</h2>
+      <p class="type type--sm">On the Post-Incident Report page, pass <code>header_action</code> to show a Download PDF button: <code>{% raw %}{% include "_app_header.html" %}{% endraw %}</code> with <code>header_action = {"label": "Download PDF", "href": "..."}</code>.</p>
+      {% with active_nav = "PIR", header_action = {"label": "Download PDF", "href": "#"} %}{% include "_app_header.html" %}{% endwith %}
+    </section>
+
+    <!-- Global footer (shared component) -->
+    <section>
+      <h2>Global footer</h2>
+      <p class="type type--sm">The shared app footer for every page. Include with <code>{% raw %}{% include "_app_footer.html" %}{% endraw %}</code> and optionally pass <code>footer_links</code> or <code>footer_org</code> to customize.</p>
+      {% include "_app_footer.html" %}
+    </section>
+
     <!-- Colors -->
     <section>
       <h2>Colors</h2>
