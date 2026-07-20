@@ -1,20 +1,15 @@
-<<<<<<< HEAD
+import io
 import shutil
 import subprocess
 import tempfile
 import time
+import textwrap
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, Response
-=======
-import io
-import textwrap
 from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse, Response, RedirectResponse
->>>>>>> origin/main
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
