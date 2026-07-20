@@ -277,17 +277,53 @@ async def report_post(request: Request):
     )
 
 
+def _pir_context(active: str, **extra):
+    context = {
+        "title": "MCS",
+        "incident": PIR_INCIDENT,
+        "active": active,
+    }
+    context.update(extra)
+    return context
+
+
 @app.get("/pir", response_class=HTMLResponse)
-async def pir(request: Request):
+async def pir_overview(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="pir.html",
-        context={
-            "title": "MCS",
-            "incident": PIR_INCIDENT,
-            "immediate_actions": PIR_IMMEDIATE_ACTIONS,
-            "prevention": PIR_PREVENTION,
-        },
+        name="pir_overview.html",
+        context=_pir_context("overview"),
+    )
+
+
+@app.get("/pir/impact", response_class=HTMLResponse)
+async def pir_impact(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="pir_impact.html",
+        context=_pir_context("impact"),
+    )
+
+
+@app.get("/pir/detection", response_class=HTMLResponse)
+async def pir_detection(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="pir_detection.html",
+        context=_pir_context("detection"),
+    )
+
+
+@app.get("/pir/actions", response_class=HTMLResponse)
+async def pir_actions(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="pir_actions.html",
+        context=_pir_context(
+            "actions",
+            immediate_actions=PIR_IMMEDIATE_ACTIONS,
+            prevention=PIR_PREVENTION,
+        ),
     )
 
 

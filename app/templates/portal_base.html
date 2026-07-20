@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} — {{ breadcrumb }}</title>
+  <!-- Load order matters: tokens first, then components -->
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="portal-topbar">
+    <div class="container portal-topbar__inner">
+      <a class="portal-topbar__back" href="{{ back_href|default('/portal') }}">&larr; Go Back</a>
+      <div class="portal-topbar__crumb">
+        Support Portal <span class="sep">/</span> <strong>{{ breadcrumb }}</strong>
+      </div>
+      <div class="portal-topbar__user">
+        <div class="portal-topbar__meta">
+          <div class="portal-topbar__name">Jane Cooper</div>
+          <div class="portal-topbar__role">Customer Admin</div>
+        </div>
+        <div class="avatar" aria-hidden="true">JC</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</body>
+</html>

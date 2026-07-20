@@ -1,0 +1,38 @@
+{% extends "pir_base.html" %}
+
+{% block section %}
+<section id="impact" class="card">
+  <div class="card__body">
+    <h2 class="card__title">Customer Impact <span class="pir-section__count">2 / 4</span></h2>
+    <p class="pir-section__lead">What customers experienced and how long it lasted.</p>
+
+    <div class="pir-cols">
+      <div>
+        <h3 class="pir-colhead">What customers experienced</h3>
+        <p>Users in East US couldn't sign in and saw error messages when trying to access
+          Microsoft services, including Teams and OneDrive.</p>
+        <div class="pir-field">
+          <div class="pir-field__label">Customers affected</div>
+          <strong>~84,000 users — East US</strong>
+        </div>
+        <div class="pir-field">
+          <div class="pir-field__label">How long it lasted</div>
+          <strong>41 minutes</strong> — 2:05 PM – 2:46 PM UTC
+        </div>
+        <h3 class="pir-colhead">Effect on business</h3>
+        <p>Teams meetings and file syncing were disrupted during business hours. Some
+          enterprise accounts had their service agreement terms temporarily breached. No data was lost.</p>
+      </div>
+      <div class="stats stats--stacked">
+        <div class="stat stat--tint-warn"><div class="stat__value stat__value--navy">4 minutes</div><div class="stat__label">Time to Detect</div></div>
+        <div class="stat stat--tint-info"><div class="stat__value stat__value--navy">41 minutes</div><div class="stat__label">Time to Resolve</div></div>
+      </div>
+    </div>
+
+    <div class="pir-pager">
+      <a class="btn btn--ghost" href="/pir">&#8592; Overview</a>
+      <a class="btn btn--primary" href="/pir/detection">Detection &amp; Root Cause &#8594;</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
