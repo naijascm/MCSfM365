@@ -1,0 +1,44 @@
+<section id="detection" class="card pir-print-section">
+  <div class="card__body">
+    <h2 class="card__title">Detection &amp; Root Cause <span class="pir-section__count">3 / 4</span></h2>
+    <p class="pir-section__lead">How the team identified the faulty update within 4 minutes and confirmed everything was restored by 2:46 PM.</p>
+
+    <div class="pir-cols">
+      <div>
+        <h3 class="pir-colhead">How we detected &amp; responded</h3>
+        <div class="pir-field"><div class="pir-field__label">How we found out</div>Our automated monitoring system flagged unusually high error rates and immediately alerted the on-call team.</div>
+        <div class="pir-field"><div class="pir-field__label">Reported by</div>On-call engineer (via alert) — 1 customer support ticket</div>
+        <div class="pir-field"><div class="pir-field__label">Steps taken to fix it</div>The team identified the faulty update within 4 minutes, began reversing it at 2:09 PM, and confirmed everything was restored by 2:46 PM.</div>
+        <div class="pir-field"><div class="pir-field__label">What we told customers</div>A notice was posted to the Microsoft Service Health Dashboard. Enterprise customers were contacted directly by their account teams.</div>
+      </div>
+      <div>
+        <h3 class="pir-colhead">Why it happened</h3>
+        <div class="pir-field"><div class="pir-field__label">In simple terms</div>Users were unable to sign in or use Microsoft services for 41 minutes.</div>
+        <div class="pir-field"><div class="pir-field__label">The cause</div>Like a security door accidentally set to allow 0 people in. A small typo in a settings file caused immediate wide impact because nothing checked for it before it went live.</div>
+        <div class="pir-field"><div class="pir-field__label">How it was fixed</div>Reverting the correct settings and bringing all services back online.</div>
+        <div class="pir-field"><div class="pir-field__label">What made it worse</div>
+          <ul class="risk-list">
+            <li>Failure to catch zero-value settings.</li>
+            <li>Test environment didn't match real traffic.</li>
+            <li>No second reviewer required for this change.</li>
+          </ul>
+        </div>
+        <h3 class="pir-colhead">How we traced the cause — step by step</h3>
+        <ol class="pir-steps">
+          <li><span class="pir-steps__num">1</span> Users couldn't sign in.</li>
+          <li><span class="pir-steps__num">2</span> A setting was blocking all login requests.</li>
+          <li><span class="pir-steps__num">3</span> The allowed-users value was set to zero by mistake.</li>
+          <li><span class="pir-steps__num">4</span> No automatic check existed for this type of value.</li>
+          <li><span class="pir-steps__num">5</span> The deployment pipeline had no zero-value safeguard.</li>
+        </ol>
+      </div>
+    </div>
+
+    {% if show_pager %}
+    <div class="pir-pager">
+      <a class="btn btn--ghost" href="/pir/impact">&#8592; Customer Impact</a>
+      <a class="btn btn--primary" href="/pir/actions">Actions &amp; Prevention &#8594;</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
