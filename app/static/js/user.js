@@ -11,9 +11,14 @@
   var email = getCookie("user_email").replace(/^"|"$/g, "");
   if (!email) return;
 
-  var display = email.split("@")[0];
-  var letters = display.match(/[a-z]/gi) || [];
-  var initials = (letters.slice(0, 2).join("") || "MC").toUpperCase();
+  var raw = email.split("@")[0];
+  var display = raw
+    .split(/[._\-]+/)
+    .filter(Boolean)
+    .map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); })
+    .join(" ");
+  var words = display.split(" ").filter(Boolean);
+  var initials = words.map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase() || "MC";
 
   document.querySelectorAll("[data-user-name]").forEach(function (el) {
     el.textContent = display;
