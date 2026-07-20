@@ -1,0 +1,19 @@
+{% extends "health_base.html" %}
+
+{% block section %}
+<section class="dash__section">
+  <h2 class="dash__h2">Customer Value</h2>
+  <p class="mini-card__sub" style="margin-bottom: var(--space-3);">Benefits of the Tenant Health Report</p>
+  <div class="benefits">
+    {% for b in benefits %}
+    <div class="benefit">
+      <div class="benefit__icon">{{ b.icon }}</div>
+      <div>
+        <div class="benefit__title">{{ b.title }}</div>
+        <div class="benefit__desc">{{ b.desc }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,6 +1,11 @@
 {% extends "portal_base.html" %}
 
 {% block content %}
+{% if escalated %}
+<div class="alert alert--success mb-4">
+  &#9989; Priority escalation requested — the engineering escalation team has been notified.
+</div>
+{% endif %}
 <div class="grid-2--case grid-2">
   <!-- Left column -->
   <div>
@@ -65,7 +70,7 @@
   <div>
     <div class="card mb-5">
       <div style="padding: var(--space-4);">
-        <button class="btn btn--primary btn--block">&#9889; Request Priority Escalation</button>
+        <button class="btn btn--primary btn--block" data-modal-open="escalateModal">&#9889; Request Priority Escalation</button>
         <p class="cell-muted" style="font-size: var(--font-size-sm); margin-top: var(--space-3); margin-bottom: 0;">
           For critical issues requiring immediate attention from senior management.
         </p>
@@ -74,6 +79,7 @@
 
     <div class="card mb-5">
       <div class="card__header"><h3 class="card__title">&#10008; Escalation Status</h3></div>
+      {% if escalated %}
       <ul class="esteps">
         {% for s in escalation %}
         <li class="esteps__item">
@@ -85,6 +91,15 @@
         </li>
         {% endfor %}
       </ul>
+      {% else %}
+      <div class="esc-empty">
+        <span class="esc-empty__icon" aria-hidden="true">&#10008;</span>
+        <div>
+          <div class="esc-empty__title">Not Requested</div>
+          <div class="esc-empty__sub">No escalation request on record.</div>
+        </div>
+      </div>
+      {% endif %}
     </div>
 
     <div class="card">
@@ -94,6 +109,60 @@
         <li><span class="quickinfo__key">{{ k }}</span><span class="quickinfo__val">{{ v }}</span></li>
         {% endfor %}
       </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Request Priority Escalation modal (slide 6) -->
+<div class="modal-overlay" id="escalateModal" role="dialog" aria-modal="true" aria-labelledby="escalateTitle">
+  <div class="modal-overlay__dialog">
+    <div class="card modal-card">
+      <div class="modal-plain__head">
+        <div>
+          <h2 class="modal-plain__title" id="escalateTitle">Request Priority Escalation</h2>
+          <p class="modal-plain__sub">This will notify the engineering escalation team immediately</p>
+        </div>
+        <a class="modal-plain__close" href="#" data-modal-close aria-label="Close">&times;</a>
+      </div>
+
+      <div class="modal-card__body">
+        <form method="post" action="/portal/case">
+          <div class="field">
+            <label class="field__label" for="esc-reason">Reason for escalation <span class="field__opt">(optional)</span></label>
+            <textarea class="input textarea" id="esc-reason" name="reason"
+              placeholder="Describe the business impact and urgency…"></textarea>
+          </div>
+
+          <div class="field">
+            <span class="field__label">Business Impact</span>
+            <div class="impact-grid">
+              <span class="impact-choice impact-choice--high">
+                <input type="radio" id="impact-high" name="impact" value="high" />
+                <label for="impact-high">
+                  <span class="impact-choice__t">High</span>
+                  <span class="impact-choice__d">Significant business disruption</span>
+                </label>
+              </span>
+              <span class="impact-choice impact-choice--critical">
+                <input type="radio" id="impact-critical" name="impact" value="critical" checked />
+                <label for="impact-critical">
+                  <span class="impact-choice__t">Critical</span>
+                  <span class="impact-choice__d">Complete business stoppage</span>
+                </label>
+              </span>
+            </div>
+          </div>
+
+          <div class="alert alert--warning">
+            &#9888; Use only for urgent production issues affecting business operations
+          </div>
+
+          <div class="modal-card__actions">
+            <a class="btn btn--ghost" href="#" data-modal-close>Cancel</a>
+            <button class="btn btn--primary" type="submit">Submit Request</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 </div>

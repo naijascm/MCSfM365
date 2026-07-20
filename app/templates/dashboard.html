@@ -39,7 +39,7 @@
           <span class="tile__circle">&#128197;</span>
           <span>Ticket Timeline</span>
         </a>
-        <a class="tile tile--primary" href="/report">
+        <a class="tile tile--primary" href="/report" data-modal-open="reportModal">
           <span class="tile__circle">&#127903;</span>
           <span>Report an Issue</span>
         </a>
@@ -93,5 +93,70 @@
   <footer class="site-footer">
     <p>&copy; 2026 Microsoft Corporation &middot; Privacy &amp; Cookies &middot; Terms of Use &middot; Accessibility</p>
   </footer>
+
+  <!-- Report System Issue modal (slide 4) -->
+  <div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-overlay__dialog">
+      <div class="card modal-card">
+        <div class="modal-card__head">
+          <h2 class="modal-card__title" id="reportModalTitle">&#9888; Report System Issue</h2>
+          <a class="modal-card__close" href="#" data-modal-close aria-label="Close">&times;</a>
+        </div>
+
+        <div class="modal-card__body">
+          <div class="alert alert--warning">
+            Use this form to report system-wide or infrastructure-level issues affecting
+            multiple users. For personal device issues, please use <strong>Report an Issue</strong> instead.
+          </div>
+
+          <form method="post" action="/report">
+            <div class="field">
+              <label class="field__label" for="issue-type">Issue Type <span class="field__opt">(optional)</span></label>
+              <select class="select" id="issue-type" name="issue_type">
+                <option value="">Select an issue type…</option>
+                <option>Service outage</option>
+                <option>Degraded performance</option>
+                <option>Authentication / sign-in</option>
+                <option>Data / sync error</option>
+                <option>Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <span class="field__label">Priority</span>
+              <div class="pillset">
+                <input type="radio" id="p-low" name="priority" value="low" />
+                <label for="p-low">Low</label>
+                <input type="radio" id="p-med" name="priority" value="medium" checked />
+                <label for="p-med">Medium</label>
+                <input type="radio" id="p-high" name="priority" value="high" />
+                <label for="p-high">High</label>
+                <input type="radio" id="p-crit" name="priority" value="critical" />
+                <label for="p-crit">Critical</label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="desc">Description <span class="field__req">*</span></label>
+              <textarea class="input textarea" id="desc" name="description"
+                placeholder="Describe the issue in detail — include when it started, how many users are affected, and any error messages seen…"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="report-email">Contact Email</label>
+              <input class="input" id="report-email" name="email" type="email" value="john.smith@contoso.com" />
+            </div>
+
+            <div class="modal-card__actions">
+              <a class="btn btn--ghost" href="#" data-modal-close>Cancel</a>
+              <button class="btn btn--primary" type="submit">&#10148; Submit Report</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/modal.js"></script>
 </body>
 </html>

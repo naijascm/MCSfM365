@@ -1,0 +1,35 @@
+{% extends "health_base.html" %}
+
+{% block section %}
+<section class="dash__section">
+  <h2 class="dash__h2">Active Support Cases</h2>
+  <div class="mini-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: var(--space-3); margin-bottom: var(--space-3);">
+      <span class="mini-card__sub">Current support activity — <strong>{{ cases|length }}</strong> open cases</span>
+      <div style="display:flex; gap: var(--space-2);">
+        <span class="priority priority--high">2 critical</span>
+        <span class="priority priority--medium">2 high</span>
+        <span class="badge badge--warning">2 medium</span>
+        <span class="badge badge--open">1 low</span>
+      </div>
+    </div>
+    <table class="table">
+      <thead>
+        <tr><th>Case ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Assigned Team</th><th>Updated</th></tr>
+      </thead>
+      <tbody>
+        {% for c in cases %}
+        <tr>
+          <td><a href="/portal/case">{{ c.id }}</a></td>
+          <td>{{ c.title }}</td>
+          <td><span class="priority priority--{{ c.prio_kind }}">{{ c.priority }}</span></td>
+          <td><span class="badge badge--{{ c.status_kind }}">{{ c.status }}</span></td>
+          <td>{{ c.team }}</td>
+          <td>{{ c.updated }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -337,6 +337,7 @@ code {
 
 .alert--warning { background: #fff8e6; border-color: #f2e3b8; }
 .alert--danger { background: #fdeaea; border-color: #f5c6c7; }
+.alert--success { background: #e6f4ea; border-color: #b7dfc2; color: var(--color-success); }
 
 /* ---- Data table ---- */
 .table {
@@ -919,6 +920,25 @@ code {
 .esteps__label { font-weight: var(--font-weight-semibold); color: var(--color-brand-navy); }
 .esteps__time { font-size: var(--font-size-sm); color: var(--color-text-muted); }
 
+/* Escalation empty state (slide 5 — not requested) */
+.esc-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+.esc-empty__icon {
+  flex: none;
+  width: 34px; height: 34px;
+  border-radius: var(--radius-pill);
+  display: grid; place-items: center;
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+.esc-empty__title { font-weight: var(--font-weight-semibold); color: var(--color-text-muted); }
+.esc-empty__sub { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+
 /* ---- Quick info list ---- */
 .quickinfo { list-style: none; padding: var(--space-3) var(--space-4) var(--space-4); }
 .quickinfo li {
@@ -985,6 +1005,66 @@ code {
 }
 .textarea { min-height: 120px; resize: vertical; }
 
+/* ---- Modal overlay (dialogs over a page) ---- */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(27, 42, 68, 0.55);
+  padding: var(--space-5);
+  overflow-y: auto;
+}
+.modal-overlay.is-open { display: flex; align-items: flex-start; justify-content: center; }
+.modal-overlay__dialog { width: 100%; max-width: 640px; margin: auto; }
+body.modal-open { overflow: hidden; }
+
+/* Plain (white) modal header — Request Priority Escalation, slide 6 */
+.modal-plain__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-5) 0;
+}
+.modal-plain__title { font-size: var(--font-size-lg); margin: 0; }
+.modal-plain__sub { color: var(--color-text-muted); font-size: var(--font-size-sm); margin-top: var(--space-1); }
+.modal-plain__close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: var(--font-size-base);
+  line-height: 1;
+}
+.modal-plain__close:hover { background: var(--color-surface-accent); text-decoration: none; }
+
+/* Business-impact selectable cards */
+.impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+@media (max-width: 520px) { .impact-grid { grid-template-columns: 1fr; } }
+.impact-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.impact-choice label {
+  display: block;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  cursor: pointer;
+}
+.impact-choice__t { font-weight: var(--font-weight-bold); display: block; }
+.impact-choice__d { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.impact-choice--high label { border-color: var(--color-accent-yellow); }
+.impact-choice--critical label { border-color: var(--color-brand-primary); }
+.impact-choice--high input:checked + label { background: #fff8e6; }
+.impact-choice--critical input:checked + label { background: var(--color-surface-accent); }
+.impact-choice--critical input:checked + label .impact-choice__t,
+.impact-choice--critical input:checked + label .impact-choice__d { color: var(--color-brand-primary); }
+
+
 /* ---- Post-Incident Report ---- */
 .pir-topbar {
   background: var(--color-nav-bg);
@@ -997,6 +1077,16 @@ code {
 .pir-topbar__brand { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-inverse); font-weight: var(--font-weight-semibold); }
 .pir-topbar__brand .sep { opacity: 0.4; }
 .pir-topbar__brand .muted { opacity: 0.8; font-weight: var(--font-weight-regular); }
+.pir-topbar__left { display: flex; align-items: center; gap: var(--space-4); }
+.pir-topbar__back {
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
+  opacity: 0.85;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pir-topbar__back:hover { opacity: 1; color: var(--color-text-inverse); text-decoration: none; }
+.pir-topbar__divider { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.25); }
 .btn--ghost { background: var(--color-surface); color: var(--color-brand-navy); }
 
 .pir-subbar {
@@ -1012,6 +1102,9 @@ code {
 
 .pir-layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-5); padding: var(--space-5) 0; }
 @media (max-width: 860px) { .pir-layout { grid-template-columns: 1fr; } }
+/* PIR section titles sit directly in the card body; give them breathing room
+   at the top so the heading isn't flush against the card edge. */
+.pir-layout .card__body { padding-top: var(--space-5); }
 
 .pir-nav {
   background: var(--color-surface);
@@ -1150,6 +1243,9 @@ code {
 }
 .dash__live { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: rgba(255,255,255,0.85); }
 .dash__live::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-pill); background: #6bcf63; }
+.dash__back { color: #fff; opacity: 0.85; text-decoration: none; white-space: nowrap; }
+.dash__back:hover { opacity: 1; color: #fff; text-decoration: none; }
+.dash__divider { width: 1px; height: 18px; background: rgba(255,255,255,0.25); }
 .dash__tenant-pill { border: 1px solid rgba(255,255,255,0.25); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); font-size: var(--font-size-sm); font-family: monospace; }
 .dash__content { padding: var(--space-5); max-width: 1100px; }
 .dash__section { margin-bottom: var(--space-6); }
