@@ -21,6 +21,7 @@
   <section class="hero">
     <h1 class="hero__title">Welcome, how can we help you?</h1>
     <p class="hero__subtitle">Good morning, <strong>John Smith</strong></p>
+    <a class="hero__report" href="/report" data-open-report>&#127903; Report a system issue &rarr;</a>
   </section>
 
   <div class="crumbbar">
@@ -39,9 +40,9 @@
           <span class="tile__circle">&#128197;</span>
           <span>Ticket Timeline</span>
         </a>
-        <a class="tile tile--primary" href="/report">
-          <span class="tile__circle">&#127903;</span>
-          <span>Report an Issue</span>
+        <a class="tile tile--primary" href="/portal">
+          <span class="tile__circle">&#127915;</span>
+          <span>Create a Ticket</span>
         </a>
         <a class="tile" href="/pir">
           <span class="tile__circle">&#128203;</span>
@@ -93,5 +94,106 @@
   <footer class="site-footer">
     <p>&copy; 2026 Microsoft Corporation &middot; Privacy &amp; Cookies &middot; Terms of Use &middot; Accessibility</p>
   </footer>
+  <!-- Report a System Issue modal (opens from the "Report a system issue" link) -->
+  <div class="modal-overlay" id="report-modal" hidden>
+    <div class="card modal-card" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+      <div class="modal-card__head">
+        <h1 class="modal-card__title" id="report-modal-title">&#9888; Report a System Issue</h1>
+        <a class="modal-card__close" href="#" data-close-report aria-label="Close">&times;</a>
+      </div>
+
+      <div class="modal-card__body">
+        <div class="alert alert--warning">
+          Use this form to report system-wide or infrastructure-level issues affecting
+          multiple users. For personal device issues, please <strong>create a ticket</strong> instead.
+        </div>
+
+        <form method="post" action="/report">
+          <div class="field">
+            <label class="field__label" for="issue-type">Issue Type <span class="field__opt">(optional)</span></label>
+            <select class="select" id="issue-type" name="issue_type">
+              <option value="">Select an issue type…</option>
+              <option>Service outage</option>
+              <option>Degraded performance</option>
+              <option>Authentication / sign-in</option>
+              <option>Data / sync error</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="field__label">Priority</span>
+            <div class="pillset">
+              <input type="radio" id="p-low" name="priority" value="low" />
+              <label for="p-low">Low</label>
+              <input type="radio" id="p-med" name="priority" value="medium" checked />
+              <label for="p-med">Medium</label>
+              <input type="radio" id="p-high" name="priority" value="high" />
+              <label for="p-high">High</label>
+              <input type="radio" id="p-crit" name="priority" value="critical" />
+              <label for="p-crit">Critical</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="desc">Description <span class="field__req">*</span></label>
+            <textarea class="input textarea" id="desc" name="description" required
+              placeholder="Describe the issue in detail — include when it started, how many users are affected, and any error messages seen…"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="email">Contact Email</label>
+            <input class="input" id="email" name="email" type="email" value="john.smith@contoso.com" />
+          </div>
+
+          <div class="modal-card__actions">
+            <button class="btn btn--ghost" type="button" data-close-report>Cancel</button>
+            <button class="btn btn--primary" type="submit">&#10148; Submit Report</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <a class="logoff" href="/login" title="Log off">
+    <span class="logoff__icon" aria-hidden="true">&#9099;</span>
+    <span class="logoff__text">Log Off</span>
+  </a>
+
+  <script>
+    (function () {
+      // Open/close the "Report System Issue" modal from the dashboard.
+      var modal = document.getElementById("report-modal");
+      if (!modal) return;
+
+      function openModal(e) {
+        if (e) e.preventDefault();
+        modal.hidden = false;
+        document.body.classList.add("modal-open");
+        var desc = document.getElementById("desc");
+        if (desc) desc.focus();
+      }
+
+      function closeModal() {
+        modal.hidden = true;
+        document.body.classList.remove("modal-open");
+      }
+
+      document.querySelectorAll("[data-open-report]").forEach(function (el) {
+        el.addEventListener("click", openModal);
+      });
+      document.querySelectorAll("[data-close-report]").forEach(function (el) {
+        el.addEventListener("click", function (e) { e.preventDefault(); closeModal(); });
+      });
+
+      // Close when clicking the dimmed backdrop or pressing Escape.
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !modal.hidden) closeModal();
+      });
+    })();
+  </script>
 </body>
 </html>

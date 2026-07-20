@@ -706,7 +706,7 @@ code {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-5);
   padding: var(--space-6) 0;
 }
@@ -717,16 +717,26 @@ code {
   align-items: center;
   gap: var(--space-3);
   text-align: center;
-  width: 130px;
+  width: 140px;
   color: var(--color-brand-navy);
   font-weight: var(--font-weight-semibold);
 }
 
 .tile:hover { text-decoration: none; color: var(--color-brand-primary); }
 
+/* Reserve equal label height (room for two lines) so every circle
+   aligns on the same line even when a label wraps, e.g. "Post Incident Report". */
+.tile > span:not(.tile__circle) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 2.6em;
+  line-height: var(--line-height-tight);
+}
+
 .tile__circle {
-  width: 96px;
-  height: 96px;
+  width: 132px;
+  height: 132px;
   border-radius: var(--radius-pill);
   background: var(--color-brand-primary);
   color: var(--color-text-inverse);
@@ -740,7 +750,7 @@ code {
 
 .tile:hover .tile__circle { transform: translateY(-3px); background: var(--color-brand-primary-hover); }
 
-.tile--primary .tile__circle { width: 128px; height: 128px; font-size: 2.6rem; }
+.tile--primary .tile__circle { width: 184px; height: 184px; font-size: 3.6rem; }
 
 .tile__badge {
   position: absolute;
@@ -1230,3 +1240,64 @@ code {
 .benefit__icon { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--color-surface-accent); color: var(--color-brand-primary); display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0; }
 .benefit__title { font-weight: var(--font-weight-bold); color: var(--color-brand-navy); }
 .benefit__desc { color: var(--color-text-muted); font-size: var(--font-size-sm); margin-top: var(--space-1); }
+
+/* ---- Report-an-issue link under the welcome hero ---- */
+.hero__report {
+  display: inline-block;
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-yellow);
+  color: var(--color-brand-navy);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.hero__report:hover { text-decoration: none; transform: translateY(-2px); background: #ffcb33; }
+
+/* ---- Center + emphasize the primary "Report an Issue" tile ---- */
+.tile--primary {
+  width: 200px;
+  justify-content: center;
+}
+
+/* ---- Fixed "Log Off" button, bottom-right corner ---- */
+.logoff {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-danger);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.logoff:hover { text-decoration: none; color: var(--color-text-inverse); transform: translateY(-2px); background: #a4262c; }
+.logoff__icon { font-size: var(--font-size-lg); line-height: 1; }
+
+/* ---- Report-issue modal overlay (dashboard) ---- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  background: rgba(27, 42, 68, 0.55);
+  overflow-y: auto;
+}
+.modal-overlay[hidden] { display: none; }
+.modal-overlay .modal-card {
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+  box-shadow: var(--shadow-lg);
+}
+body.modal-open { overflow: hidden; }
