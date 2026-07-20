@@ -7,7 +7,6 @@ import textwrap
 import urllib.parse
 import urllib.request
 from pathlib import Path
-
 from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse, Response, RedirectResponse
 from fastapi.staticfiles import StaticFiles
