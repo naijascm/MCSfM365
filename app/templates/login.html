@@ -9,7 +9,7 @@
 </head>
 <body>
   <div class="signin">
-    <form class="signin__card" method="post" action="/dashboard">
+    <form class="signin__card" method="post" action="/dashboard" id="signinForm" novalidate>
       <div class="signin__brand">
         <span class="signin__logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
         Microsoft
@@ -17,17 +17,81 @@
       <h2 class="signin__title">Microsoft Critical Services 365</h2>
 
       <div class="field">
-        <label class="field__label" for="username">Username</label>
-        <input class="input" id="username" name="username" type="text" placeholder="Enter your username" />
+        <label class="field__label" for="email">Email</label>
+        <input class="input" id="email" name="email" type="email" placeholder="Enter your email" autocomplete="email" />
+        <span class="field__error" id="email-error"></span>
       </div>
       <div class="field">
         <label class="field__label" for="password">Password</label>
-        <input class="input" id="password" name="password" type="password" placeholder="Enter your password" />
+        <input class="input" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" />
+        <span class="field__error" id="password-error"></span>
       </div>
 
       <button class="btn btn--primary" type="submit">Sign in</button>
       <a class="signin__forgot" href="/login">Forgot Password?</a>
     </form>
   </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById("signinForm");
+      var email = document.getElementById("email");
+      var password = document.getElementById("password");
+      var emailError = document.getElementById("email-error");
+      var passwordError = document.getElementById("password-error");
+
+      function setError(input, box, message) {
+        if (message) {
+          input.classList.add("input--error");
+          box.textContent = message;
+          box.classList.add("is-visible");
+        } else {
+          input.classList.remove("input--error");
+          box.textContent = "";
+          box.classList.remove("is-visible");
+        }
+      }
+
+      function validateEmail() {
+        var value = email.value.trim();
+        if (!value) {
+          setError(email, emailError, "Please enter your email address.");
+          return false;
+        }
+        if (value.indexOf("@") === -1 || value.indexOf(".com") === -1) {
+          setError(email, emailError, "Invalid email — it must include an @ symbol and .com");
+          return false;
+        }
+        setError(email, emailError, "");
+        return true;
+      }
+
+      function validatePassword() {
+        var value = password.value;
+        var missing = [];
+        if (value.length < 8) missing.push("at least 8 characters");
+        if (!/[A-Z]/.test(value)) missing.push("one uppercase letter");
+        if (!/[^A-Za-z0-9]/.test(value)) missing.push("one special symbol");
+        if (missing.length) {
+          setError(password, passwordError, "Password must contain " + missing.join(", ") + ".");
+          return false;
+        }
+        setError(password, passwordError, "");
+        return true;
+      }
+
+      email.addEventListener("input", validateEmail);
+      password.addEventListener("input", validatePassword);
+
+      form.addEventListener("submit", function (e) {
+        var okEmail = validateEmail();
+        var okPassword = validatePassword();
+        if (!okEmail || !okPassword) {
+          e.preventDefault();
+          (!okEmail ? email : password).focus();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -1,0 +1,18 @@
+{% extends "health_base.html" %}
+
+{% block section %}
+<section id="metrics" class="dash__section">
+  <h2 class="dash__h2">Key Tenant Metrics</h2>
+  <p class="mini-card__sub" style="margin-bottom: var(--space-3);">Operational Performance</p>
+  <div class="metric-grid">
+    {% for m in metrics %}
+    <div class="metric-card">
+      <div class="metric-card__label">{{ m.label }}</div>
+      <div class="metric-card__value">{{ m.value }}</div>
+      {% if m.delta %}<span class="delta delta--{{ m.dir }}">{{ m.delta }}</span>{% endif %}
+      <span class="metric-card__hint">{{ m.hint }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

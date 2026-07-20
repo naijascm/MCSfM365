@@ -1,6 +1,6 @@
 import io
 import textwrap
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -204,12 +204,15 @@ async def dashboard(request: Request):
 
 
 @app.post("/dashboard", response_class=HTMLResponse)
-async def dashboard_post(request: Request):
-    return templates.TemplateResponse(
+async def dashboard_post(request: Request, email: str = Form("")):
+    response = templates.TemplateResponse(
         request=request,
         name="dashboard.html",
         context={"title": "MCS", "news": NEWS, "faqs": FAQS},
     )
+    if email:
+        response.set_cookie("user_email", email, httponly=False, samesite="lax")
+    return response
 
 
 @app.get("/portal/case", response_class=HTMLResponse)
@@ -445,19 +448,64 @@ async def pir_download():
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+def _health_context(active: str):
+    return {
+        "title": "MCS",
+        "active": active,
+        "tenant": TENANT,
+        "availability": AVAILABILITY,
+        "cases": HEALTH_CASES,
+        "journey": JOURNEY,
+        "metrics": HEALTH_METRICS,
+        "trends": HEALTH_TRENDS,
+        "benefits": BENEFITS,
+    }
+
+
 @app.get("/health", response_class=HTMLResponse)
 async def health(request: Request):
     return templates.TemplateResponse(
-        request=request,
-        name="health.html",
-        context={
-            "title": "MCS",
-            "tenant": TENANT,
-            "availability": AVAILABILITY,
-            "cases": HEALTH_CASES,
-            "journey": JOURNEY,
-            "metrics": HEALTH_METRICS,
-            "trends": HEALTH_TRENDS,
-            "benefits": BENEFITS,
-        },
+        request=request, name="health_exec.html", context=_health_context("exec"),
+    )
+
+
+@app.get("/health/service", response_class=HTMLResponse)
+async def health_service(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_service.html", context=_health_context("service"),
+    )
+
+
+@app.get("/health/cases", response_class=HTMLResponse)
+async def health_cases(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_cases.html", context=_health_context("cases"),
+    )
+
+
+@app.get("/health/journey", response_class=HTMLResponse)
+async def health_journey(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_journey.html", context=_health_context("journey"),
+    )
+
+
+@app.get("/health/metrics", response_class=HTMLResponse)
+async def health_metrics(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_metrics.html", context=_health_context("metrics"),
+    )
+
+
+@app.get("/health/trends", response_class=HTMLResponse)
+async def health_trends(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_trends.html", context=_health_context("trends"),
+    )
+
+
+@app.get("/health/value", response_class=HTMLResponse)
+async def health_value(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_value.html", context=_health_context("value"),
     )

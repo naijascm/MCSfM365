@@ -1,0 +1,38 @@
+{% extends "health_base.html" %}
+
+{% block section %}
+<section id="exec" class="dash__section">
+  <h1 class="dash__h1">Executive Summary</h1>
+  <div class="exec-grid">
+    <div class="mini-card dial-wrap">
+      <span class="mini-card__label">Overall Health</span>
+      <div class="dial" style="--dial-value: {{ tenant.score }}; --dial-color: var(--color-brand-primary);">
+        <div class="dial__hole">
+          <div class="dial__value">{{ tenant.score }}</div>
+          <div class="dial__scale">/ 100</div>
+        </div>
+      </div>
+      <span style="color: var(--color-brand-primary); font-weight: var(--font-weight-semibold);">&#9679; Good</span>
+    </div>
+    <div class="exec-right">
+      <div class="mini-card">
+        <span class="mini-card__label">Tenant</span>
+        <div class="mini-card__name">{{ tenant.name }}</div>
+        <div class="mini-card__sub">{{ tenant.id }} &middot; {{ tenant.plan }}</div>
+      </div>
+      <div class="exec-right__row">
+        <div class="mini-card">
+          <span class="mini-card__label">Active Cases</span>
+          <div class="mini-card__big">{{ tenant.active_cases }}</div>
+          <div class="mini-card__sub">Open support cases</div>
+        </div>
+        <div class="mini-card mini-card--danger">
+          <span class="mini-card__label">Critical</span>
+          <div class="mini-card__big">{{ tenant.critical }}</div>
+          <div class="mini-card__sub">Immediate action required</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -953,6 +953,17 @@ code {
 .container--narrow { max-width: 680px; }
 .field__opt { color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
 .field__req { color: var(--color-danger); }
+
+/* ---- Form validation feedback ---- */
+.input--error { border-color: var(--color-danger); }
+.input--error:focus { outline-color: var(--color-danger); }
+.field__error {
+  display: none;
+  margin-top: var(--space-2);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+.field__error.is-visible { display: block; }
 .modal-card { padding: 0; overflow: hidden; }
 .modal-card__head {
   background: var(--color-brand-primary);
@@ -1031,6 +1042,10 @@ code {
 .pir-topbar__brand { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-inverse); font-weight: var(--font-weight-semibold); }
 .pir-topbar__brand .sep { opacity: 0.4; }
 .pir-topbar__brand .muted { opacity: 0.8; font-weight: var(--font-weight-regular); }
+.pir-topbar__left { display: flex; align-items: center; gap: var(--space-4); }
+.pir-topbar__back { color: var(--color-text-inverse); opacity: 0.85; text-decoration: none; white-space: nowrap; }
+.pir-topbar__back:hover { opacity: 1; color: var(--color-text-inverse); text-decoration: none; }
+.pir-topbar__divider { width: 1px; height: 18px; background: rgba(255,255,255,0.25); }
 .btn--ghost { background: var(--color-surface); color: var(--color-brand-navy); }
 
 .pir-subbar {
@@ -1045,6 +1060,7 @@ code {
 .pir-subbar__value { font-weight: var(--font-weight-bold); }
 
 .pir-layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-5); padding: var(--space-5) 0; }
+.pir-layout .card__body { padding-top: var(--space-5); }
 @media (max-width: 860px) { .pir-layout { grid-template-columns: 1fr; } }
 
 .pir-nav {
@@ -1184,6 +1200,9 @@ code {
 }
 .dash__live { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: rgba(255,255,255,0.85); }
 .dash__live::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-pill); background: #6bcf63; }
+.dash__back { color: #fff; opacity: 0.85; text-decoration: none; white-space: nowrap; }
+.dash__back:hover { opacity: 1; color: #fff; text-decoration: none; }
+.dash__divider { width: 1px; height: 18px; background: rgba(255,255,255,0.25); }
 .dash__tenant-pill { border: 1px solid rgba(255,255,255,0.25); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); font-size: var(--font-size-sm); font-family: monospace; }
 .dash__content { padding: var(--space-5); max-width: 1100px; }
 .dash__section { margin-bottom: var(--space-6); }

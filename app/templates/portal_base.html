@@ -11,16 +11,16 @@
 <body>
   <header class="portal-topbar">
     <div class="container portal-topbar__inner">
-      <a class="portal-topbar__back" href="{{ back_href|default('/portal') }}">&larr; Go Back</a>
+      <a class="portal-topbar__back" href="{{ back_href|default('/dashboard') }}">&larr; Go Back</a>
       <div class="portal-topbar__crumb">
         Support Portal <span class="sep">/</span> <strong>{{ breadcrumb }}</strong>
       </div>
       <div class="portal-topbar__user">
         <div class="portal-topbar__meta">
-          <div class="portal-topbar__name">Jane Cooper</div>
+          <div class="portal-topbar__name" data-user-name>Jane Cooper</div>
           <div class="portal-topbar__role">Customer Admin</div>
         </div>
-        <div class="avatar" aria-hidden="true">JC</div>
+        <div class="avatar" aria-hidden="true" data-user-initials>JC</div>
       </div>
     </div>
   </header>
@@ -30,5 +30,6 @@
       {% block content %}{% endblock %}
     </div>
   </main>
+  <script src="/static/js/user.js?v=1"></script>
 </body>
 </html>

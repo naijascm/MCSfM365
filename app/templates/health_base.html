@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tenant Health Report — {{ tenant.name }}</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="dash">
+    <!-- Sidebar -->
+    <aside class="dash__side">
+      <div class="dash__brand"><span aria-hidden="true">&#128200;</span> MCSFM365</div>
+      <nav class="dash__nav">
+        <a class="dash__nav-item {% if active == 'exec' %}dash__nav-item--active{% endif %}" href="/health">&#9889; Executive Summary</a>
+        <a class="dash__nav-item {% if active == 'service' %}dash__nav-item--active{% endif %}" href="/health/service">&#128737; Service Health</a>
+        <a class="dash__nav-item {% if active == 'cases' %}dash__nav-item--active{% endif %}" href="/health/cases">&#128196; Active Cases</a>
+        <a class="dash__nav-item {% if active == 'journey' %}dash__nav-item--active{% endif %}" href="/health/journey">&#8250; Escalation Journey</a>
+        <a class="dash__nav-item {% if active == 'metrics' %}dash__nav-item--active{% endif %}" href="/health/metrics">&#128202; Key Metrics</a>
+        <a class="dash__nav-item {% if active == 'trends' %}dash__nav-item--active{% endif %}" href="/health/trends">&#128200; Historical Trends</a>
+        <a class="dash__nav-item {% if active == 'value' %}dash__nav-item--active{% endif %}" href="/health/value">&#127894; Customer Value</a>
+      </nav>
+      <div class="dash__foot">
+        <strong>{{ tenant.name }}</strong>
+        {{ tenant.id }}
+        <div style="margin-top: var(--space-2);">&#9679; Score: {{ tenant.score }}/100</div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="dash__main">
+      <div class="dash__top">
+        <div style="display:flex; align-items:center; gap: var(--space-4);">
+          <a class="dash__back" href="/dashboard">&larr; Go Back</a>
+          <span class="dash__divider" aria-hidden="true"></span>
+          <span>MCSFM365 <span style="opacity:.5;">/</span> Tenant Health Report</span>
+        </div>
+        <div style="display:flex; align-items:center; gap: var(--space-4);">
+          <span class="dash__live">Live</span>
+          <span class="dash__tenant-pill">{{ tenant.name }}</span>
+        </div>
+      </div>
+
+      <div class="dash__content">
+        {% block section %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</body>
+</html>
