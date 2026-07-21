@@ -9,6 +9,8 @@
     nav_items       : list of {label, href} to override the default nav
     header_action   : optional {label, href} action button on the right
                       (e.g. {"label": "Download PDF", "href": "/pir/report.pdf"})
+    header_secondary_action : optional {label, href, open_report}
+              shown under the profile name on the right
 #}
 {% if nav_items is not defined %}
 {% set nav_items = [
@@ -36,7 +38,16 @@
         <span aria-hidden="true">&#8681;</span> {{ header_action.label }}
       </a>
       {% endif %}
-      <span class="app-header__username">{{ header_user|default("Jane Cooper", true) }}</span>
+      <div class="app-header__identity">
+        <span class="app-header__username">{{ header_user|default("Jane Cooper", true) }}</span>
+        {% if header_secondary_action %}
+        <a
+          class="app-header__quick-action"
+          href="{{ header_secondary_action.href }}"
+          {% if header_secondary_action.open_report %}data-open-report{% endif %}
+        >{{ header_secondary_action.label }}</a>
+        {% endif %}
+      </div>
       <span class="avatar" aria-hidden="true">{{ header_initials|default("JC", true) }}</span>
     </div>
   </div>

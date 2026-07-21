@@ -67,18 +67,17 @@ CANCEL_STATS = {"cancellable": 5, "cancelled_month": 1, "avg_time": "2d"}
 
 # ---- Support Dashboard (landing) data ----
 NEWS = [
-    {"date": "Jul 12", "title": "Ticket auto-routing engine updated â€” faster assignment to on-call teams", "tag": "Update", "tag_kind": "update"},
-    {"date": "Jul 9", "title": "New: Ticket Timeline view now shows real-time SLA countdown", "tag": "Feature", "tag_kind": "feature"},
-    {"date": "Jul 3", "title": "Post Incident Report template redesigned with root cause analysis fields", "tag": "Feature", "tag_kind": "feature"},
-    {"date": "Jun 28", "title": "Planned maintenance: ticket portal downtime 02:00â€“04:00 UTC Jul 20", "tag": "Maintenance", "tag_kind": "maintenance"},
-    {"date": "Jun 21", "title": "P1 escalation notifications now sent via Teams in addition to email", "tag": "Update", "tag_kind": "update"},
+    {"date": "Jul 21", "title": "Users can report issues with the website using the new \"Report an Issue with the website\" button.", "tag": "Feature", "tag_kind": "feature"},
+    {"date": "Jul 9", "title": "Case activity now refreshes automatically to show the latest support events.", "tag": "Update", "tag_kind": "update"},
+    {"date": "Jul 3", "title": "Post-Incident Report page updated with clearer impact, root cause, and action sections.", "tag": "Update", "tag_kind": "update"},
+    {"date": "Jun 28", "title": "Planned maintenance window: The Support Portal will be unavailable from 02:00 to 03:00 UTC.", "tag": "Maintenance", "tag_kind": "maintenance"},
 ]
 
 FAQS = [
-    "How do I check the status of my open ticket?",
-    "How do I set or change the priority of a ticket?",
-    "What happens after I submit a Post Incident Report?",
-    "How do SLA timers work on my tickets?",
+    "How do I submit an support ticket for a M365 product?",
+    "How can I track my support ticket?",
+    "What is a Health Report?",
+    "What is a Post-Incident Report (PIR)?",
 ]
 
 
@@ -223,7 +222,7 @@ async def dashboard(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
 
 
@@ -232,7 +231,7 @@ async def dashboard_post(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
 
 
