@@ -1,5 +1,4 @@
 import io
-import re
 import shutil
 import subprocess
 import tempfile
@@ -380,30 +379,12 @@ def _pir_context(active: str, **extra):
     context.update(extra)
     return context
 
-
-def _pir_print_context(pdf_mode: bool = False):
-    return {
-        "title": "MCS",
-        "incident": PIR_INCIDENT,
-        "immediate_actions": PIR_IMMEDIATE_ACTIONS,
-        "prevention": PIR_PREVENTION,
-        "pdf_mode": pdf_mode,
-        "print_pages": [
-            {"section": "overview", "active": "overview"},
-            {"section": "impact", "active": "impact"},
-            {"section": "detection", "active": "detection"},
-            {"section": "actions", "active": "actions"},
-        ],
-    }
-
 def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
     if EDGE_PATH is None:
         raise RuntimeError("Microsoft Edge is not available for PDF rendering.")
 
     parsed_source = urllib.parse.urlsplit(source_url)
     source_root = f"{parsed_source.scheme}://{parsed_source.netloc}"
-    query = urllib.parse.parse_qs(parsed_source.query)
-    pdf_mode = query.get("pdf", ["0"])[0] == "1"
 
     with tempfile.TemporaryDirectory() as temp_dir:
         pdf_path = Path(temp_dir) / "pir-report.pdf"
@@ -413,9 +394,6 @@ def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
         html = urllib.request.urlopen(source_url, timeout=30).read().decode("utf-8")
         html = html.replace('href="/', f'href="{source_root}/')
         html = html.replace('src="/', f'src="{source_root}/')
-        if pdf_mode:
-            html = re.sub(r'\s+href="[^"]*"', "", html)
-            html = re.sub(r'\s+onclick="[^"]*"', "", html)
         html_path.write_text(html, encoding="utf-8")
 
         command = [
@@ -571,46 +549,53 @@ async def pir_base_preview(request: Request):
 
 
 @app.get("/pir/print", response_class=HTMLResponse)
-async def pir_print(request: Request, pdf: int = 0):
+async def pir_print(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="pir_print.html",
-        context=_pir_print_context(pdf_mode=bool(pdf)),
+        context={
+            "title": "MCS",
+            "incident": PIR_INCIDENT,
+            "immediate_actions": PIR_IMMEDIATE_ACTIONS,
+            "prevention": PIR_PREVENTION,
+            "print_pages": [
+                {"section": "overview", "active": "overview"},
+                {"section": "impact", "active": "impact"},
+                {"section": "detection", "active": "detection"},
+                {"section": "actions", "active": "actions"},
+            ],
+        },
     )
 
 
 @app.get("/pir/download")
 def pir_download(request: Request):
-    try:
-        cache_key = f"pir::{PIR_INCIDENT['id']}::pdfv2"
-        cached_content = _get_cached_pir_pdf(cache_key)
-        if cached_content is not None:
-            filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
-            return Response(
-                content=cached_content,
-                media_type="application/pdf",
-                headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-            )
-
-        source_url = str(request.base_url).rstrip("/") + "/pir/print?pdf=1"
-        try:
-            content = build_pir_pdf_wysiwyg(source_url)
-        except Exception:
-            content = build_pir_pdf_fallback()
-
-        _set_cached_pir_pdf(cache_key, content)
+    cache_key = f"pir::{PIR_INCIDENT['id']}"
+    cached_content = _get_cached_pir_pdf(cache_key)
+    if cached_content is not None:
         filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
         return Response(
-            content=content,
+            content=cached_content,
             media_type="application/pdf",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
+
+    source_url = str(request.base_url).rstrip("/") + "/pir/print"
+    try:
+        content = build_pir_pdf_wysiwyg(source_url)
     except Exception:
-        return templates.TemplateResponse(
-            request=request,
-            name="pir_print.html",
-            context=_pir_print_context(pdf_mode=True),
-        )
+        try:
+            content = build_pir_pdf_fallback()
+        except Exception:
+            return RedirectResponse(url="/pir/print", status_code=307)
+
+    _set_cached_pir_pdf(cache_key, content)
+    filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
+    return Response(
+        content=content,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 @app.get("/health", response_class=HTMLResponse)
 async def health(request: Request):
     return templates.TemplateResponse(
