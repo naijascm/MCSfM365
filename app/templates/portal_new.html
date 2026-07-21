@@ -42,6 +42,12 @@
         </select>
       </div>
 
+      <div class="field" id="other-field" hidden>
+        <label class="field__label" for="category_other">Describe your issue <span class="field__req">*</span></label>
+        <input class="input" id="category_other" name="category_other" type="text"
+          placeholder="Tell us what your issue is about…" />
+      </div>
+
       <div class="field">
         <span class="field__label">Priority</span>
         <div class="pillset">
@@ -75,4 +81,24 @@
     {% endif %}
   </div>
 </div>
+
+<script>
+  // Reveal a free-text field so users can type their issue when "Other" is chosen.
+  (function () {
+    var category = document.getElementById("category");
+    var otherField = document.getElementById("other-field");
+    var otherInput = document.getElementById("category_other");
+    if (!category || !otherField) return;
+
+    function toggleOther() {
+      var isOther = category.value === "Other";
+      otherField.hidden = !isOther;
+      otherInput.required = isOther;
+      if (!isOther) otherInput.value = "";
+    }
+
+    category.addEventListener("change", toggleOther);
+    toggleOther();
+  })();
+</script>
 {% endblock %}

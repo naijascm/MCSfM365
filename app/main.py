@@ -377,10 +377,14 @@ async def portal_new_submit(
     request: Request,
     subject: str = Form(""),
     category: str = Form(""),
+    category_other: str = Form(""),
     priority: str = Form("medium"),
     description: str = Form(""),
     contact: str = Form(""),
 ):
+    # When "Other" is chosen, use the free-text issue the user typed.
+    if category == "Other" and category_other.strip():
+        category = category_other.strip()
     new_ticket_id = "TCK-" + hashlib.sha1(f"{subject}{time.time()}".encode()).hexdigest()[:6].upper()
     return templates.TemplateResponse(
         request=request,
