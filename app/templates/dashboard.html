@@ -54,45 +54,57 @@
       <div class="grid-2">
         <div class="panel">
           <div class="panel__head">&#10024; What's New</div>
-          <ul class="feed">
-            {% for n in news %}
-            <li class="feed__item">
-              <span class="feed__date">{{ n.date }}</span>
-              <span>
-                <span class="feed__title">{{ n.title }}</span>
-                <span class="tag tag--{{ n.tag_kind }}">{{ n.tag }}</span>
-              </span>
-            </li>
-            {% endfor %}
-          </ul>
+          <div class="panel__scroll panel__scroll--news" aria-label="What's New updates">
+            <ul class="feed">
+              {% for n in news %}
+              <li class="feed__item">
+                <span class="feed__date">{{ n.date }}</span>
+                <span>
+                  <span class="feed__title">{{ n.title }}</span>
+                  <span class="tag tag--{{ n.tag_kind }}">{{ n.tag }}</span>
+                </span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" id="faq-section">
           <div class="panel__head">❓ Frequently Asked Questions</div>
-          <ul class="faq">
-            {% for q in faqs %}
-            <li class="faq__item faq__item--expand">
-              <details class="faq__details">
-                <summary class="faq__summary">
-                  <span class="faq__num">{{ loop.index }}</span>
-                  <span class="faq__q">{{ q }}</span>
-                  <span class="faq__chev">&or;</span>
-                </summary>
-                <div class="faq__answer">
-                  {% if loop.index == 1 %}
-                  Use the <strong>Create a Ticket</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.
-                  {% elif loop.index == 2 %}
-                  Visit the <strong>Ticket Details</strong> page to view your submitted tickets, monitor their status, and review updates from the support team.
-                  {% elif loop.index == 3 %}
-                  A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.
-                  {% elif loop.index == 4 %}
-                  A PIR summarizes a significant service incident, including its impact, root cause, resolution, and the actions taken to help prevent similar issues in the future.
-                  {% endif %}
-                </div>
-              </details>
-            </li>
-            {% endfor %}
-          </ul>
+          <div class="faq-search">
+            <input
+              id="faq-search"
+              class="faq-search__input"
+              type="search"
+              placeholder="Search"
+              aria-label="Search frequently asked questions"
+            />
+          </div>
+          <div class="panel__scroll panel__scroll--faq" aria-label="Frequently asked questions list">
+            <ul class="faq">
+              {% for q in faqs %}
+              <li class="faq__item faq__item--expand">
+                <details class="faq__details">
+                  <summary class="faq__summary">
+                    <span class="faq__q">{{ q }}</span>
+                    <span class="faq__chev">&or;</span>
+                  </summary>
+                  <div class="faq__answer">
+                    {% if loop.index == 1 %}
+                    Use the <strong>Create a Ticket</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.
+                    {% elif loop.index == 2 %}
+                    Visit the <strong>Ticket Details</strong> page to view your submitted tickets, monitor their status, and review updates from the support team.
+                    {% elif loop.index == 3 %}
+                    A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.
+                    {% elif loop.index == 4 %}
+                    A PIR summarizes a significant service incident, including its impact, root cause, resolution, and the actions taken to help prevent similar issues in the future.
+                    {% endif %}
+                  </div>
+                </details>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -253,8 +265,8 @@
       function simulateIncomingNotifications() {
         var changed = false;
         notificationTargets.forEach(function (key) {
-          if (Math.random() < 0.35) {
-            var increment = Math.random() < 0.7 ? 1 : 2;
+          if (Math.random() < 0.2) {
+            var increment = 1;
             notificationState[key] = Math.min(9, (notificationState[key] || 0) + increment);
             changed = true;
           }
@@ -264,8 +276,45 @@
         renderAllBadges(notificationState);
       }
 
-      setInterval(simulateIncomingNotifications, 20000);
-      setTimeout(simulateIncomingNotifications, 8000 + Math.floor(Math.random() * 7000));
+      // Slower cadence for a more realistic stream of new notifications.
+      setInterval(simulateIncomingNotifications, 45000);
+      setTimeout(simulateIncomingNotifications, 20000 + Math.floor(Math.random() * 15000));
+
+      var faqSearchInput = document.getElementById("faq-search");
+      if (faqSearchInput) {
+        var faqList = document.querySelector(".faq");
+        var faqItems = Array.prototype.slice.call(document.querySelectorAll(".faq .faq__item"));
+
+        faqItems.forEach(function (item, idx) {
+          item.dataset.faqOrder = String(idx);
+        });
+
+        faqSearchInput.addEventListener("input", function () {
+          var term = faqSearchInput.value.trim().toLowerCase();
+          var ranked = faqItems.slice().sort(function (a, b) {
+            var aText = (a.textContent || "").toLowerCase();
+            var bText = (b.textContent || "").toLowerCase();
+
+            function rank(text) {
+              if (!term) return 2;
+              if (text.indexOf(term) === 0) return 0;
+              if (text.indexOf(term) !== -1) return 1;
+              return 2;
+            }
+
+            var aRank = rank(aText);
+            var bRank = rank(bText);
+            if (aRank !== bRank) return aRank - bRank;
+
+            return Number(a.dataset.faqOrder) - Number(b.dataset.faqOrder);
+          });
+
+          ranked.forEach(function (item) {
+            if (faqList) faqList.appendChild(item);
+            item.hidden = false;
+          });
+        });
+      }
 
       // Open/close the "Report System Issue" modal from the dashboard.
       var modal = document.getElementById("report-modal");

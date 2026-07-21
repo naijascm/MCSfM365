@@ -1073,6 +1073,29 @@ code {
 
 .panel__body { padding: var(--space-2) 0; }
 
+.panel__scroll {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.panel__scroll--news,
+.panel__scroll--faq {
+  max-height: 340px;
+}
+
+.panel__scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.panel__scroll::-webkit-scrollbar-thumb {
+  background: #c4cedf;
+  border-radius: var(--radius-pill);
+}
+
+.panel__scroll::-webkit-scrollbar-track {
+  background: #eef2f8;
+}
+
 /* ---- Feed list (What's New) ---- */
 .feed { list-style: none; }
 .feed__item {
@@ -1106,24 +1129,37 @@ code {
 .tag--feature { background: #e7f4ec; color: var(--color-success); }
 .tag--maintenance { background: #fff8e6; color: var(--color-warning); }
 
+.faq-search {
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.faq-search__input {
+  width: 100%;
+  max-width: 220px;
+  padding: 6px 10px;
+  border: 1px solid #c7d2e6;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  color: var(--color-brand-navy);
+  background: #fff;
+}
+
+.faq-search__input:focus {
+  outline: 2px solid #8db7ff;
+  outline-offset: 0;
+  border-color: #5b93ea;
+}
+
 /* ---- FAQ list ---- */
 .faq { list-style: none; }
 .faq__item {
   display: grid;
-  grid-template-columns: 40px 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
-}
-.faq__num {
-  width: 26px; height: 26px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-accent);
-  color: var(--color-brand-primary);
-  display: grid; place-items: center;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
 }
 .faq,
 .faq__summary,
@@ -1147,7 +1183,7 @@ code {
 .faq__details { width: 100%; }
 .faq__summary {
   display: grid;
-  grid-template-columns: 40px 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
@@ -1160,7 +1196,7 @@ code {
 .faq__answer {
   color: var(--color-text);
   line-height: var(--line-height-base);
-  padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 40px + var(--space-3));
+  padding: 0 var(--space-4) var(--space-4) var(--space-4);
 }
 
 /* ---- Case Details header ---- */
