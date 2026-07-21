@@ -22,7 +22,7 @@
         <tr>
           <td><a href="/portal/case">{{ c.id }}</a></td>
           <td>{{ c.title }}</td>
-          <td><span class="priority priority--{{ c.prio_kind }}">{{ c.priority }}</span></td>
+          <td><span class="priority priority--{{ c.prio_kind }}">{{ c.priority|capitalize }}</span></td>
           <td><span class="badge badge--{{ c.status_kind }}">{{ c.status }}</span></td>
           <td>{{ c.team }}</td>
           <td>{{ c.updated }}</td>
