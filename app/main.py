@@ -238,6 +238,20 @@ async def index(request: Request):
     )
 
 
+# Check email/password against the sign-in rules; return an error message or "" if valid.
+def validate_credentials(email, password):
+    email = (email or "").strip()
+    if "@" not in email or ".com" not in email.lower():
+        return "Email must include an \u201c@\u201d symbol and \u201c.com\u201d."
+    if len(password) < 8:
+        return "Password must be at least 8 characters."
+    if not any(c.isupper() for c in password):
+        return "Password must include at least one uppercase letter."
+    if not any(not c.isalnum() for c in password):
+        return "Password must include at least one special symbol."
+    return ""
+
+
 @app.get("/login", response_class=HTMLResponse)
 async def login(request: Request):
     return templates.TemplateResponse(
@@ -255,12 +269,28 @@ async def dashboard(request: Request):
 
 
 @app.post("/dashboard", response_class=HTMLResponse)
-async def dashboard_post(request: Request):
-    return templates.TemplateResponse(
+async def dashboard_post(
+    request: Request,
+    email: str = Form(""),
+    password: str = Form(""),
+):
+    # Enforce the sign-in rules on the server so they can't be bypassed.
+    error = validate_credentials(email, password)
+    if error:
+        return templates.TemplateResponse(
+            request=request,
+            name="login.html",
+            context={"title": "MCS", "error": error},
+            status_code=400,
+        )
+    response = templates.TemplateResponse(
         request=request,
         name="dashboard.html",
         context={"title": "MCS", "news": NEWS, "faqs": FAQS},
     )
+    # Remember the signed-in user so their name shows in the header everywhere.
+    response.set_cookie("user_email", email.strip(), max_age=86400, path="/")
+    return response
 
 
 # Escalation lifecycle steps with their timestamps, in order.

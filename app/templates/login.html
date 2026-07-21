@@ -16,6 +16,10 @@
       </div>
       <h2 class="signin__title">Microsoft Critical Services 365</h2>
 
+      {% if error %}
+      <p class="field__error signin__error">{{ error }}</p>
+      {% endif %}
+
       <div class="field">
         <label class="field__label" for="email">Email</label>
         <input class="input" id="email" name="email" type="email" placeholder="you@microsoft.com" autocomplete="username" />

@@ -838,6 +838,7 @@ code {
 
 /* Inline form validation feedback (sign-in) */
 .field__error { margin: var(--space-1) 0 0; color: var(--color-danger); font-size: var(--font-size-sm); }
+.signin__error { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); background: rgba(209, 52, 56, 0.1); border: 1px solid var(--color-danger); border-radius: var(--radius-sm); }
 .field__hint { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--font-size-xs); }
 .input--error { border-color: var(--color-danger); }
 .input--error:focus-visible { outline-color: var(--color-danger); }
