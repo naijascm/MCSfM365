@@ -9,7 +9,15 @@ A small web application built with **FastAPI** (Python), **Jinja2** templates, a
 **HTML/CSS**. Entry point is `app/main.py`; pages live in `app/templates/`, styles in
 `app/static/css/`.
 
-Run it locally with:
+Run it locally with the helper script, which frees a stale port first and starts
+with live-reload:
+
+```powershell
+.\run.ps1            # http://localhost:8000
+.\run.ps1 -Port 8010 # use a different port
+```
+
+Or directly:
 
 ```bash
 uvicorn app.main:app --reload
@@ -44,8 +52,12 @@ When Copilot proposes changes, it should assume work happens on a feature branch
   `app/templates/`, and CSS in `app/static/css/`. Don't introduce new frameworks or
   dependencies without being asked; if a new package is truly needed, add it to
   `requirements.txt`.
-- **Keep it runnable.** After a change, the app should still start with
-  `uvicorn app.main:app --reload` and serve `http://localhost:8000`.
+- **Keep it runnable.** After a change, the app should still start with `.\run.ps1`
+  (or `uvicorn app.main:app --reload`) and serve `http://localhost:8000`.
+- **Avoid stale servers.** A leftover uvicorn process can keep a port bound so new
+  starts silently fail and you end up viewing old code. Always stop the previous
+  server (`Ctrl+C`) or use `.\run.ps1`, which frees the port before starting. After a
+  `git pull`, restart the server (or rely on `--reload`) so you serve current code.
 - **Verify, don't assume.** Read the relevant file before changing it, and check your
   change works rather than guessing.
 

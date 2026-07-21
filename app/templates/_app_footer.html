@@ -23,6 +23,12 @@
       <a href="{{ item.href }}" class="app-footer__link">{{ item.label }}</a>
       {% endfor %}
     </nav>
+    {% if footer_action %}
+    <a class="logoff app-footer__action" href="{{ footer_action.href }}" title="{{ footer_action.label }}">
+      <span class="logoff__icon" aria-hidden="true">{{ footer_action.icon|default("&#9099;", true)|safe }}</span>
+      <span class="logoff__text">{{ footer_action.label }}</span>
+    </a>
+    {% endif %}
     <p class="app-footer__copy">&copy; 2026 {{ footer_org|default("Microsoft Corporation", true) }}</p>
   </div>
 </footer>

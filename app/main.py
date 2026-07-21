@@ -1,4 +1,6 @@
 import io
+import hashlib
+import json
 import shutil
 import subprocess
 import tempfile
@@ -7,11 +9,13 @@ import textwrap
 import urllib.parse
 import urllib.request
 from pathlib import Path
-
+from threading import Lock
 from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse, Response, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
 
 app = FastAPI()
 
@@ -20,10 +24,20 @@ templates = Jinja2Templates(directory="app/templates")
 
 EDGE_CANDIDATES = [
     shutil.which("msedge"),
+    shutil.which("microsoft-edge"),
+    shutil.which("google-chrome"),
+    shutil.which("chrome"),
+    shutil.which("chromium"),
+    shutil.which("chromium-browser"),
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
 ]
 EDGE_PATH = next((path for path in EDGE_CANDIDATES if path and Path(path).exists()), None)
+PIR_PDF_CACHE_TTL_SECONDS = 300
+PIR_PDF_CACHE_LOCK = Lock()
+PIR_PDF_CACHE: dict[str, tuple[float, bytes]] = {}
 
 
 # ---- Sample data for the Support Portal screens ----
@@ -53,18 +67,17 @@ CANCEL_STATS = {"cancellable": 5, "cancelled_month": 1, "avg_time": "2d"}
 
 # ---- Support Dashboard (landing) data ----
 NEWS = [
-    {"date": "Jul 12", "title": "Ticket auto-routing engine updated â€” faster assignment to on-call teams", "tag": "Update", "tag_kind": "update"},
-    {"date": "Jul 9", "title": "New: Ticket Timeline view now shows real-time SLA countdown", "tag": "Feature", "tag_kind": "feature"},
-    {"date": "Jul 3", "title": "Post Incident Report template redesigned with root cause analysis fields", "tag": "Feature", "tag_kind": "feature"},
-    {"date": "Jun 28", "title": "Planned maintenance: ticket portal downtime 02:00â€“04:00 UTC Jul 20", "tag": "Maintenance", "tag_kind": "maintenance"},
-    {"date": "Jun 21", "title": "P1 escalation notifications now sent via Teams in addition to email", "tag": "Update", "tag_kind": "update"},
+    {"date": "Jul 21", "title": "Users can report issues with the website using the new \"Report an Issue with the website\" button.", "tag": "Feature", "tag_kind": "feature"},
+    {"date": "Jul 9", "title": "Case activity now refreshes automatically to show the latest support events.", "tag": "Update", "tag_kind": "update"},
+    {"date": "Jul 3", "title": "Post-Incident Report page updated with clearer impact, root cause, and action sections.", "tag": "Update", "tag_kind": "update"},
+    {"date": "Jun 28", "title": "Planned maintenance window: The Support Portal will be unavailable from 02:00 to 03:00 UTC.", "tag": "Maintenance", "tag_kind": "maintenance"},
 ]
 
 FAQS = [
-    "How do I check the status of my open ticket?",
-    "How do I set or change the priority of a ticket?",
-    "What happens after I submit a Post Incident Report?",
-    "How do SLA timers work on my tickets?",
+    "How do I submit an support ticket for a M365 product?",
+    "How can I track my support ticket?",
+    "What is a Health Report?",
+    "What is a Post-Incident Report (PIR)?",
 ]
 
 
@@ -193,7 +206,7 @@ async def index(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
 
 
@@ -209,7 +222,7 @@ async def dashboard(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
 
 
@@ -218,7 +231,7 @@ async def dashboard_post(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
 
 
@@ -372,22 +385,12 @@ def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
     if EDGE_PATH is None:
         raise RuntimeError("Microsoft Edge is not available for PDF rendering.")
 
-    parsed_source = urllib.parse.urlsplit(source_url)
-    source_root = f"{parsed_source.scheme}://{parsed_source.netloc}"
-
-    with tempfile.TemporaryDirectory() as temp_dir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
         pdf_path = Path(temp_dir) / "pir-report.pdf"
-        profile_dir = Path(temp_dir) / "edge-profile"
-        html_path = Path(temp_dir) / "pir-report.html"
-
-        html = urllib.request.urlopen(source_url, timeout=30).read().decode("utf-8")
-        html = html.replace('href="/', f'href="{source_root}/')
-        html = html.replace('src="/', f'src="{source_root}/')
-        html_path.write_text(html, encoding="utf-8")
 
         command = [
             EDGE_PATH,
-            "--headless=new",
+            "--headless",
             "--disable-gpu",
             "--disable-extensions",
             "--disable-background-networking",
@@ -395,14 +398,13 @@ def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
             "--no-first-run",
             "--no-default-browser-check",
             "--run-all-compositor-stages-before-draw",
-            "--virtual-time-budget=5000",
+            "--virtual-time-budget=12000",
             "--print-to-pdf-no-header",
-            f"--user-data-dir={profile_dir}",
             f"--print-to-pdf={pdf_path}",
-            html_path.as_uri(),
+            source_url,
         ]
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        deadline = time.monotonic() + 90
+        deadline = time.monotonic() + 75
         while time.monotonic() < deadline:
             if pdf_path.exists() and pdf_path.stat().st_size > 0:
                 break
@@ -424,6 +426,92 @@ def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
         except subprocess.TimeoutExpired:
             process.kill()
         return pdf_path.read_bytes()
+
+
+def build_pir_pdf_fallback() -> bytes:
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=letter)
+    width, height = letter
+    y = height - 54
+
+    def line(text: str, gap: int = 14):
+        nonlocal y
+        if y <= 60:
+            pdf.showPage()
+            y = height - 54
+        pdf.drawString(54, y, text)
+        y -= gap
+
+    pdf.setTitle(f"PIR {PIR_INCIDENT['id']}")
+    pdf.setFont("Helvetica-Bold", 14)
+    line("Post-Incident Report", 20)
+
+    pdf.setFont("Helvetica", 11)
+    line(f"Service: {PIR_INCIDENT['service']}")
+    line(f"Incident ID: {PIR_INCIDENT['id']}")
+    line(f"Date: {PIR_INCIDENT['date']}", 22)
+
+    pdf.setFont("Helvetica-Bold", 12)
+    line("Immediate Actions", 18)
+    pdf.setFont("Helvetica", 10)
+    for item in PIR_IMMEDIATE_ACTIONS:
+        line(f"- {item['title']}", 13)
+        for wrapped in textwrap.wrap(item["desc"], width=90):
+            line(f"  {wrapped}", 12)
+        line("", 8)
+
+    pdf.setFont("Helvetica-Bold", 12)
+    line("Prevention", 18)
+    pdf.setFont("Helvetica", 10)
+    for item in PIR_PREVENTION:
+        line(f"- {item['title']}", 13)
+        for wrapped in textwrap.wrap(item["desc"], width=90):
+            line(f"  {wrapped}", 12)
+        line("", 8)
+
+    pdf.save()
+    return buffer.getvalue()
+
+
+def _get_cached_pir_pdf(cache_key: str) -> bytes | None:
+    with PIR_PDF_CACHE_LOCK:
+        cached = PIR_PDF_CACHE.get(cache_key)
+        if not cached:
+            return None
+        created_at, content = cached
+        if (time.monotonic() - created_at) > PIR_PDF_CACHE_TTL_SECONDS:
+            PIR_PDF_CACHE.pop(cache_key, None)
+            return None
+        return content
+
+
+def _set_cached_pir_pdf(cache_key: str, content: bytes):
+    with PIR_PDF_CACHE_LOCK:
+        PIR_PDF_CACHE[cache_key] = (time.monotonic(), content)
+
+
+def _pir_pdf_cache_key() -> str:
+    asset_signatures: list[str] = []
+    for root in (Path("app/templates"), Path("app/static")):
+        if not root.exists():
+            continue
+        for path in root.rglob("*"):
+            if path.is_file():
+                stat = path.stat()
+                asset_signatures.append(
+                    f"{path.as_posix()}:{stat.st_mtime_ns}:{stat.st_size}"
+                )
+
+    payload = {
+        "incident": PIR_INCIDENT,
+        "immediate_actions": PIR_IMMEDIATE_ACTIONS,
+        "prevention": PIR_PREVENTION,
+        "asset_signatures": sorted(asset_signatures),
+    }
+    digest = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()[:16]
+    return f"pir::{digest}"
 
 
 @app.get("/pir", response_class=HTMLResponse)
@@ -466,8 +554,18 @@ async def pir_actions(request: Request):
     )
 
 
+@app.get("/pir/base", response_class=HTMLResponse)
+async def pir_base_preview(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="pir_base.html",
+        context=_pir_context("overview"),
+    )
+
+
 @app.get("/pir/print", response_class=HTMLResponse)
 async def pir_print(request: Request):
+    pdf_asset_version = _pir_pdf_cache_key()
     return templates.TemplateResponse(
         request=request,
         name="pir_print.html",
@@ -476,6 +574,7 @@ async def pir_print(request: Request):
             "incident": PIR_INCIDENT,
             "immediate_actions": PIR_IMMEDIATE_ACTIONS,
             "prevention": PIR_PREVENTION,
+            "pdf_asset_version": pdf_asset_version,
             "print_pages": [
                 {"section": "overview", "active": "overview"},
                 {"section": "impact", "active": "impact"},
@@ -488,12 +587,46 @@ async def pir_print(request: Request):
 
 @app.get("/pir/download")
 def pir_download(request: Request):
-    content = build_pir_pdf_wysiwyg(str(request.base_url).rstrip("/") + "/pir/print")
-    filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
+    cache_key = _pir_pdf_cache_key()
+    refresh_requested = request.query_params.get("refresh", "").lower() in {"1", "true", "yes"}
+    response_headers = {
+        "Content-Disposition": f'attachment; filename="pir-{PIR_INCIDENT["id"].lower()}-full-report.pdf"',
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "Pragma": "no-cache",
+        "Expires": "0",
+    }
+
+    if not refresh_requested:
+        cached_content = _get_cached_pir_pdf(cache_key)
+        if cached_content is not None:
+            return Response(
+                content=cached_content,
+                media_type="application/pdf",
+                headers={**response_headers, "X-PIR-PDF-Renderer": "cache"},
+            )
+
+    source_url = str(request.base_url).rstrip("/") + f"/pir/print?pdf=1&v={cache_key}"
+    renderer = "wysiwyg"
+    renderer_error = ""
+    try:
+        content = build_pir_pdf_wysiwyg(source_url)
+    except Exception as exc:
+        renderer = "fallback"
+        renderer_error = f"{type(exc).__name__}: {exc}"[:180]
+        try:
+            content = build_pir_pdf_fallback()
+        except Exception:
+            return RedirectResponse(url="/pir/print", status_code=307)
+
+    _set_cached_pir_pdf(cache_key, content)
     return Response(
         content=content,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={
+            **response_headers,
+            "X-PIR-PDF-Renderer": renderer,
+            "X-PIR-PDF-Renderer-Error": renderer_error,
+        },
     )
 @app.get("/health", response_class=HTMLResponse)
 async def health(request: Request):

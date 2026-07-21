@@ -7,49 +7,45 @@
   <link rel="stylesheet" href="/static/css/theme.css" />
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
-<body>
-  <header class="topbar">
-    <div class="container topbar__inner">
-      <a class="topbar__brand" href="/dashboard">Microsoft Critical Services 365</a>
-      <div class="portal-topbar__user">
-        <div class="avatar" aria-hidden="true">JS</div>
-        <div class="portal-topbar__meta"><div class="portal-topbar__name">John Smith</div></div>
-      </div>
-    </div>
-  </header>
+<body class="dashboard-page">
+  <div class="dashboard-header-offset" aria-hidden="true"></div>
+  {% set dashboard_user = "Jane Cooper" %}
+  {% with header_user = dashboard_user, header_initials = "JC" %}
+    {% include "_app_header.html" %}
+  {% endwith %}
 
   <section class="hero">
-    <h1 class="hero__title">Welcome, how can we help you?</h1>
-    <p class="hero__subtitle">Good morning, <strong>John Smith</strong></p>
-    <a class="hero__report" href="/report" data-open-report>&#127903; Report a system issue &rarr;</a>
+    <div class="hero__inner">
+      <a class="hero__report" href="/report" data-open-report>
+        &#9888; Report an Issue with the Website
+      </a>
+      <h1 class="hero__title">Welcome, how can we help you?</h1>
+      <p class="hero__subtitle">Good morning, <strong>{{ dashboard_user }}</strong></p>
+    </div>
   </section>
-
-  <div class="crumbbar">
-    <div class="container">Home <span class="sep">&rsaquo;</span> Support Dashboard</div>
-  </div>
 
   <main class="page">
     <div class="container">
       <!-- Action tiles -->
       <nav class="tiles">
-        <a class="tile" href="/portal/case">
-          <span class="tile__circle">&#128196;<span class="tile__badge">3</span></span>
+        <a class="tile" href="/portal/case" data-notif-link="ticket-details">
+          <span class="tile__circle">&#128196;<span class="tile__badge" data-notif-badge="ticket-details">3</span></span>
           <span>Ticket Details</span>
         </a>
-        <a class="tile" href="/portal">
-          <span class="tile__circle">&#128197;</span>
+        <a class="tile" href="/portal" data-notif-link="ticket-timeline">
+          <span class="tile__circle">&#128197;<span class="tile__badge" data-notif-badge="ticket-timeline" hidden></span></span>
           <span>Ticket Timeline</span>
         </a>
         <a class="tile tile--primary" href="/portal">
           <span class="tile__circle">&#127915;</span>
           <span>Create a Ticket</span>
         </a>
-        <a class="tile" href="/pir">
-          <span class="tile__circle">&#128203;</span>
+        <a class="tile" href="/pir" data-notif-link="post-incident-report">
+          <span class="tile__circle">&#128203;<span class="tile__badge" data-notif-badge="post-incident-report" hidden></span></span>
           <span>Post Incident Report</span>
         </a>
-        <a class="tile" href="/health">
-          <span class="tile__circle">&#128147;</span>
+        <a class="tile" href="/health" data-notif-link="health-report">
+          <span class="tile__circle">&#128147;<span class="tile__badge" data-notif-badge="health-report" hidden></span></span>
           <span>Health Report</span>
         </a>
       </nav>
@@ -66,34 +62,45 @@
                 <span class="feed__title">{{ n.title }}</span>
                 <span class="tag tag--{{ n.tag_kind }}">{{ n.tag }}</span>
               </span>
-              <span class="feed__chev">&rsaquo;</span>
             </li>
             {% endfor %}
           </ul>
         </div>
 
         <div class="panel">
-          <div class="panel__head">&#63; Frequently Asked Questions</div>
+          <div class="panel__head">❓ Frequently Asked Questions</div>
           <ul class="faq">
             {% for q in faqs %}
-            <li class="faq__item">
-              <span class="faq__num">{{ loop.index }}</span>
-              <span class="faq__q">{{ q }}</span>
-              <span class="feed__chev">&or;</span>
+            <li class="faq__item faq__item--expand">
+              <details class="faq__details">
+                <summary class="faq__summary">
+                  <span class="faq__num">{{ loop.index }}</span>
+                  <span class="faq__q">{{ q }}</span>
+                  <span class="faq__chev">&or;</span>
+                </summary>
+                <div class="faq__answer">
+                  {% if loop.index == 1 %}
+                  Use the <strong>Create a Ticket</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.
+                  {% elif loop.index == 2 %}
+                  Visit the <strong>Ticket Details</strong> page to view your submitted tickets, monitor their status, and review updates from the support team.
+                  {% elif loop.index == 3 %}
+                  A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.
+                  {% elif loop.index == 4 %}
+                  A PIR summarizes a significant service incident, including its impact, root cause, resolution, and the actions taken to help prevent similar issues in the future.
+                  {% endif %}
+                </div>
+              </details>
             </li>
             {% endfor %}
           </ul>
-          <div style="padding: var(--space-3) var(--space-4);">
-            <a href="/">Browse knowledge base &#8599;</a>
-          </div>
         </div>
       </div>
     </div>
   </main>
 
-  <footer class="site-footer">
-    <p>&copy; 2026 Microsoft Corporation &middot; Privacy &amp; Cookies &middot; Terms of Use &middot; Accessibility</p>
-  </footer>
+  {% with footer_action = {"href": "/login", "label": "Log Off", "icon": "&#9099;"} %}
+    {% include "_app_footer.html" %}
+  {% endwith %}
   <!-- Report a System Issue modal (opens from the "Report a system issue" link) -->
   <div class="modal-overlay" id="report-modal" hidden>
     <div class="card modal-card" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
@@ -104,8 +111,9 @@
 
       <div class="modal-card__body">
         <div class="alert alert--warning">
-          Use this form to report system-wide or infrastructure-level issues affecting
-          multiple users. For personal device issues, please <strong>create a ticket</strong> instead.
+          Use this form to report issues with the application itself.
+          For issues related to Microsoft 365 products or services, please
+          <strong>create a ticket</strong> instead.
         </div>
 
         <form method="post" action="/report">
@@ -113,11 +121,11 @@
             <label class="field__label" for="issue-type">Issue Type <span class="field__opt">(optional)</span></label>
             <select class="select" id="issue-type" name="issue_type">
               <option value="">Select an issue type…</option>
-              <option>Service outage</option>
-              <option>Degraded performance</option>
-              <option>Authentication / sign-in</option>
-              <option>Data / sync error</option>
-              <option>Other</option>
+              <option>Missing ticket</option>
+              <option>Ticket has not been resolved</option>
+              <option>Buttons are not redirecting correctly</option>
+              <option>Unable to download the PIR document</option>
+              <option>Health report is not displaying data</option>
             </select>
           </div>
 
@@ -136,9 +144,9 @@
           </div>
 
           <div class="field">
-            <label class="field__label" for="desc">Description <span class="field__req">*</span></label>
-            <textarea class="input textarea" id="desc" name="description" required
-              placeholder="Describe the issue in detail — include when it started, how many users are affected, and any error messages seen…"></textarea>
+            <label class="field__label" for="desc">Description <span class="field__opt">(optional)</span></label>
+            <textarea class="input textarea" id="desc" name="description"
+              placeholder="If your issue is not listed above, describe it here…"></textarea>
           </div>
 
           <div class="field">
@@ -151,17 +159,114 @@
             <button class="btn btn--primary" type="submit">&#10148; Submit Report</button>
           </div>
         </form>
+
+        <div id="report-success" hidden style="text-align:center; padding: var(--space-6) var(--space-4);">
+          <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">&#10003;</div>
+          <h2 style="margin: 0 0 var(--space-2);">Report Submitted</h2>
+          <p style="color: var(--color-text-muted); margin: 0 0 var(--space-5);">Your report has been successfully submitted. Our team will review it shortly and work to get it resolved as soon as possible.</p>
+          <button class="btn btn--primary" type="button" data-close-report>Close</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <a class="logoff" href="/login" title="Log off">
-    <span class="logoff__icon" aria-hidden="true">&#9099;</span>
-    <span class="logoff__text">Log Off</span>
-  </a>
-
   <script>
     (function () {
+      var notificationStateKey = "mcs.dashboardNotifications";
+      var notificationTargets = [
+        "ticket-details",
+        "ticket-timeline",
+        "post-incident-report",
+        "health-report"
+      ];
+
+      function defaultNotificationState() {
+        return {
+          "ticket-details": 3,
+          "ticket-timeline": 0,
+          "post-incident-report": 0,
+          "health-report": 0
+        };
+      }
+
+      function loadNotificationState() {
+        var state = defaultNotificationState();
+        try {
+          var raw = localStorage.getItem(notificationStateKey);
+          if (!raw) return state;
+          var parsed = JSON.parse(raw);
+          notificationTargets.forEach(function (key) {
+            var n = Number(parsed[key]);
+            if (Number.isFinite(n)) state[key] = Math.max(0, Math.min(9, Math.floor(n)));
+          });
+        } catch (err) {
+          // Ignore parse/storage errors and use defaults.
+        }
+        return state;
+      }
+
+      function saveNotificationState(state) {
+        try {
+          localStorage.setItem(notificationStateKey, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage errors.
+        }
+      }
+
+      function renderBadge(key, count) {
+        var badge = document.querySelector('[data-notif-badge="' + key + '"]');
+        if (!badge) return;
+
+        var safeCount = Math.max(0, Math.min(9, Math.floor(Number(count) || 0)));
+        if (safeCount <= 0) {
+          badge.hidden = true;
+          badge.textContent = "";
+          badge.setAttribute("aria-hidden", "true");
+          return;
+        }
+
+        badge.hidden = false;
+        badge.textContent = String(safeCount);
+        badge.removeAttribute("aria-hidden");
+      }
+
+      function renderAllBadges(state) {
+        notificationTargets.forEach(function (key) {
+          renderBadge(key, state[key]);
+        });
+      }
+
+      var notificationState = loadNotificationState();
+      renderAllBadges(notificationState);
+
+      notificationTargets.forEach(function (key) {
+        var link = document.querySelector('[data-notif-link="' + key + '"]');
+        if (!link) return;
+        link.addEventListener("click", function () {
+          notificationState[key] = 0;
+          saveNotificationState(notificationState);
+          renderBadge(key, 0);
+        });
+      });
+
+      // Simulate occasional new activity so badges appear over time.
+      function simulateIncomingNotifications() {
+        var changed = false;
+        notificationTargets.forEach(function (key) {
+          if (Math.random() < 0.35) {
+            var increment = Math.random() < 0.7 ? 1 : 2;
+            notificationState[key] = Math.min(9, (notificationState[key] || 0) + increment);
+            changed = true;
+          }
+        });
+        if (!changed) return;
+        saveNotificationState(notificationState);
+        renderAllBadges(notificationState);
+      }
+
+      setInterval(simulateIncomingNotifications, 20000);
+      setTimeout(simulateIncomingNotifications, 8000 + Math.floor(Math.random() * 7000));
+
       // Open/close the "Report System Issue" modal from the dashboard.
       var modal = document.getElementById("report-modal");
       if (!modal) return;
@@ -193,6 +298,17 @@
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !modal.hidden) closeModal();
       });
+
+      // Intercept form submit and show success message.
+      var form = modal.querySelector("form");
+      var success = document.getElementById("report-success");
+      if (form && success) {
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          form.hidden = true;
+          success.hidden = false;
+        });
+      }
     })();
   </script>
 </body>

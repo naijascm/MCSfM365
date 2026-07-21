@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Post-Incident Report — {{ incident.id }}</title>
-  <link rel="stylesheet" href="/static/css/theme.css" />
-  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/theme.css?v={{ pdf_asset_version }}" />
+  <link rel="stylesheet" href="/static/css/style.css?v={{ pdf_asset_version }}" />
   <style>
     @page {
       size: Letter;
@@ -57,11 +57,11 @@
       <div class="container">
         <div class="pir-layout">
           <nav class="pir-nav">
-            <a class="pir-nav__item {% if page.active == 'overview' %}pir-nav__item--active{% endif %}" href="/pir">Overview</a>
-            <a class="pir-nav__item {% if page.active == 'impact' %}pir-nav__item--active{% endif %}" href="/pir/impact">Customer Impact</a>
-            <a class="pir-nav__item {% if page.active == 'detection' %}pir-nav__item--active{% endif %}" href="/pir/detection">Detection &amp; Root Cause</a>
-            <a class="pir-nav__item {% if page.active == 'actions' %}pir-nav__item--active{% endif %}" href="/pir/actions">Actions &amp; Prevention</a>
-          </nav>
+          <div><b>Overview</b></div>
+<div><b>Customer Impact</b></div>
+<div><b>Detection &amp; Root Cause</b></div>
+<div><b>Actions &amp; Prevention</b></div>
+            </nav>
 
           <div>
             {% set show_pager = false %}
