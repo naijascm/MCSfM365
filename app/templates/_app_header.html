@@ -9,6 +9,8 @@
     nav_items       : list of {label, href} to override the default nav
     header_action   : optional {label, href} action button on the right
                       (e.g. {"label": "Download PDF", "href": "/pir/report.pdf"})
+    header_secondary_action : optional {label, href, open_report}
+              shown under the profile name on the right
 #}
 {% if nav_items is not defined %}
 {% set nav_items = [
@@ -26,9 +28,6 @@
       <span class="app-header__wordmark">Microsoft Critical Services 365</span>
     </a>
     <nav class="app-header__nav">
-      {% if back_href is defined %}
-      <a href="{{ back_href }}" class="app-header__link app-header__back">&larr; Go Back</a>
-      {% endif %}
       {% for item in nav_items %}
       <a href="{{ item.href }}" class="app-header__link{% if item.label == active_nav %} is-active{% endif %}">{{ item.label }}</a>
       {% endfor %}
@@ -39,9 +38,17 @@
         <span aria-hidden="true">&#8681;</span> {{ header_action.label }}
       </a>
       {% endif %}
-      <span class="app-header__username" data-user-name>{{ header_user|default("Jane Cooper", true) }}</span>
-      <span class="avatar" aria-hidden="true" data-user-initials>{{ header_initials|default("JC", true) }}</span>
+      <div class="app-header__identity">
+        <span class="app-header__username">{{ header_user|default("Jane Cooper", true) }}</span>
+        {% if header_secondary_action %}
+        <a
+          class="app-header__quick-action"
+          href="{{ header_secondary_action.href }}"
+          {% if header_secondary_action.open_report %}data-open-report{% endif %}
+        >{{ header_secondary_action.label }}</a>
+        {% endif %}
+      </div>
+      <span class="avatar" aria-hidden="true">{{ header_initials|default("JC", true) }}</span>
     </div>
   </div>
 </header>
-<script src="/static/js/user.js"></script>

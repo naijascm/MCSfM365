@@ -174,6 +174,7 @@ code {
   background: var(--color-brand-navy);
   color: var(--color-text-inverse);
 }
+.dashboard-header-offset { height: var(--space-2); }
 .app-header__inner {
   display: flex;
   align-items: center;
@@ -229,6 +230,12 @@ code {
   align-items: center;
   gap: var(--space-3);
 }
+.app-header__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
 .app-header__username { font-size: var(--font-size-sm); }
 .app-header__action {
   display: inline-flex;
@@ -243,9 +250,21 @@ code {
   white-space: nowrap;
 }
 .app-header__action:hover { text-decoration: none; opacity: 0.9; }
+.app-header__quick-action {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: rgba(255, 255, 255, 0.92);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.app-header__quick-action:hover {
+  color: var(--color-text-inverse);
+  text-decoration: underline;
+}
 .app-header .avatar { width: 34px; height: 34px; }
 @media (max-width: 720px) {
   .app-header__nav, .app-header__username { display: none; }
+  .app-header__identity { gap: 0; }
 }
 
 /* ---- Global app footer (shared component) ---- */
@@ -299,7 +318,14 @@ code {
   font-size: var(--font-size-sm);
   color: rgba(255, 255, 255, 0.7);
 }
+.app-footer__action {
+  margin-left: auto;
+}
+.app-footer__action + .app-footer__copy {
+  margin-left: 0;
+}
 @media (max-width: 720px) {
+  .app-footer__action { margin-left: 0; }
   .app-footer__copy { margin-left: 0; }
 }
 /* ---- Selectable list (Cancel a Ticket) ---- */
@@ -851,9 +877,84 @@ code {
   padding: var(--space-6) var(--space-4);
 }
 
+.dashboard-page .hero {
+  padding-top: 0;
+}
+
+.hero__inner {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .hero__title { color: var(--color-text-inverse); font-size: var(--font-size-2xl); }
 .hero__subtitle { color: rgba(255,255,255,0.85); margin-top: var(--space-2); }
 .hero__subtitle strong { color: var(--color-text-inverse); }
+.hero__report {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-end;
+  margin-bottom: var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-sm);
+}
+
+.hero__report:hover {
+  text-decoration: none;
+  background: var(--color-brand-primary-hover);
+  color: var(--color-text-inverse);
+}
+
+/* ---- Under-header quick action strip (dashboard) ---- */
+.top-action-bar {
+  background: transparent;
+  border: 0;
+}
+
+.top-action-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--space-2) 0;
+}
+
+.top-action-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-yellow);
+  color: var(--color-brand-navy);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-sm);
+}
+
+.top-action-bar__btn:hover {
+  text-decoration: none;
+  background: #ffcb33;
+  color: var(--color-brand-navy);
+}
+
+@media (max-width: 720px) {
+  .top-action-bar__inner {
+    justify-content: flex-end;
+  }
+
+  .top-action-bar__btn {
+    justify-content: flex-start;
+  }
+}
 
 /* Breadcrumb bar under the hero */
 .crumbbar {
@@ -934,6 +1035,10 @@ code {
   border: 2px solid var(--color-bg-subtle);
 }
 
+.tile__badge[hidden] {
+  display: none !important;
+}
+
 /* ---- Two-column panels (What's New / FAQ, Case details) ---- */
 .grid-2 {
   display: grid;
@@ -972,7 +1077,7 @@ code {
 .feed { list-style: none; }
 .feed__item {
   display: grid;
-  grid-template-columns: 56px 1fr auto;
+  grid-template-columns: 56px 1fr;
   gap: var(--space-3);
   align-items: start;
   padding: var(--space-3) var(--space-4);
@@ -980,8 +1085,12 @@ code {
 }
 .feed__item:last-child { border-bottom: none; }
 .feed__date { font-size: var(--font-size-xs); color: var(--color-text-muted); }
-.feed__title { font-weight: var(--font-weight-semibold); color: var(--color-brand-navy); }
-.feed__chev { color: var(--color-text-muted); }
+.feed__title,
+.faq__q {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-brand-navy);
+}
 
 .tag {
   display: inline-block;
@@ -1016,7 +1125,43 @@ code {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
 }
-.faq__q { color: var(--color-brand-navy); font-weight: var(--font-weight-regular); }
+.faq,
+.faq__summary,
+.faq__q,
+.faq__answer {
+  direction: ltr;
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+}
+
+.faq__q,
+.faq__answer {
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+
+.faq__item--expand {
+  display: block;
+  padding: 0;
+}
+.faq__details { width: 100%; }
+.faq__summary {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  list-style: none;
+}
+.faq__summary::-webkit-details-marker { display: none; }
+.faq__chev { color: var(--color-text-muted); }
+.faq__answer {
+  color: var(--color-text);
+  line-height: var(--line-height-base);
+  padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 40px + var(--space-3));
+}
 
 /* ---- Case Details header ---- */
 .case-head { padding: var(--space-5); }
@@ -1472,13 +1617,13 @@ code {
   margin-top: var(--space-4);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--color-accent-yellow);
-  color: var(--color-brand-navy);
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
   font-weight: var(--font-weight-semibold);
   box-shadow: var(--shadow-sm);
   transition: transform 0.15s ease, background 0.15s ease;
 }
-.hero__report:hover { text-decoration: none; transform: translateY(-2px); background: #ffcb33; }
+.hero__report:hover { text-decoration: none; transform: translateY(-2px); background: var(--color-brand-primary-hover); }
 
 /* ---- Center + emphasize the primary "Report an Issue" tile ---- */
 .tile--primary {
@@ -1486,25 +1631,22 @@ code {
   justify-content: center;
 }
 
-/* ---- Fixed "Log Off" button, bottom-right corner ---- */
+/* ---- Log Off button (used in dashboard footer) ---- */
 .logoff {
-  position: fixed;
-  right: var(--space-4);
-  bottom: var(--space-4);
-  z-index: 50;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
   background: var(--color-danger);
   color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-sm);
   transition: transform 0.15s ease, background 0.15s ease;
 }
 .logoff:hover { text-decoration: none; color: var(--color-text-inverse); transform: translateY(-2px); background: #a4262c; }
-.logoff__icon { font-size: var(--font-size-lg); line-height: 1; }
+.logoff__icon { font-size: var(--font-size-md); line-height: 1; }
 
 /* ---- Report-issue modal overlay (dashboard) ---- */
 .modal-overlay {
