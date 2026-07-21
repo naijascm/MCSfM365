@@ -9,7 +9,7 @@
 </head>
 <body>
   <div class="signin">
-    <form class="signin__card" method="post" action="/dashboard">
+    <form class="signin__card" id="signin-form" method="post" action="/dashboard" novalidate>
       <div class="signin__brand">
         <span class="signin__logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
         Microsoft
@@ -17,17 +17,74 @@
       <h2 class="signin__title">Microsoft Critical Services 365</h2>
 
       <div class="field">
-        <label class="field__label" for="username">Username</label>
-        <input class="input" id="username" name="username" type="text" placeholder="Enter your username" />
+        <label class="field__label" for="email">Email</label>
+        <input class="input" id="email" name="email" type="email" placeholder="you@microsoft.com" autocomplete="username" />
+        <p class="field__error" id="email-error" hidden></p>
       </div>
       <div class="field">
         <label class="field__label" for="password">Password</label>
-        <input class="input" id="password" name="password" type="password" placeholder="Enter your password" />
+        <input class="input" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" />
+        <p class="field__error" id="password-error" hidden></p>
+        <p class="field__hint">Must be 8+ characters with at least one uppercase letter and one special symbol.</p>
       </div>
 
       <button class="btn btn--primary" type="submit">Sign in</button>
       <a class="signin__forgot" href="/login">Forgot Password?</a>
     </form>
   </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById("signin-form");
+      var emailInput = document.getElementById("email");
+      var passwordInput = document.getElementById("password");
+      var emailError = document.getElementById("email-error");
+      var passwordError = document.getElementById("password-error");
+
+      function showError(input, el, message) {
+        el.textContent = message;
+        el.hidden = false;
+        input.classList.add("input--error");
+      }
+      function clearError(input, el) {
+        el.textContent = "";
+        el.hidden = true;
+        input.classList.remove("input--error");
+      }
+
+      function validateEmail(value) {
+        if (!value) return "Please enter your email address.";
+        if (value.indexOf("@") === -1) return "Email must include an \u201c@\u201d symbol.";
+        if (!/\.com(\b|$)/i.test(value)) return "Email must include \u201c.com\u201d.";
+        return "";
+      }
+
+      function validatePassword(value) {
+        if (!value) return "Please enter your password.";
+        if (value.length < 8) return "Password must be at least 8 characters.";
+        if (!/[A-Z]/.test(value)) return "Password must include at least one uppercase letter.";
+        if (!/[^A-Za-z0-9]/.test(value)) return "Password must include at least one special symbol.";
+        return "";
+      }
+
+      form.addEventListener("submit", function (e) {
+        var emailMsg = validateEmail(emailInput.value.trim());
+        var passwordMsg = validatePassword(passwordInput.value);
+
+        emailMsg ? showError(emailInput, emailError, emailMsg) : clearError(emailInput, emailError);
+        passwordMsg ? showError(passwordInput, passwordError, passwordMsg) : clearError(passwordInput, passwordError);
+
+        if (emailMsg || passwordMsg) {
+          e.preventDefault();
+          return;
+        }
+        // Remember the signed-in user so their name shows in the header everywhere.
+        document.cookie = "user_email=" + encodeURIComponent(emailInput.value.trim()) + "; path=/; max-age=86400";
+      });
+
+      emailInput.addEventListener("input", function () { clearError(emailInput, emailError); });
+      passwordInput.addEventListener("input", function () { clearError(passwordInput, passwordError); });
+    })();
+  </script>
 </body>
 </html>

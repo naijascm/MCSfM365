@@ -218,6 +218,11 @@ code {
   color: var(--color-text-inverse);
   border-bottom-color: var(--color-text-inverse);
 }
+.app-header__back {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-inverse);
+  margin-right: var(--space-2);
+}
 .app-header__user {
   margin-left: auto;
   display: flex;
@@ -663,10 +668,29 @@ code {
 }
 
 .trend__fill {
+  display: block;
   height: 100%;
   /* width set inline per-cell as a percentage */
   background: var(--series-color, var(--color-brand-primary));
   border-radius: var(--radius-pill);
+}
+
+/* Key Observations bullet list on the Historical Trends page */
+.trend-notes { margin: 0; padding: 0; list-style: none; }
+.trend-notes li {
+  position: relative;
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+  color: var(--color-brand-navy);
+  font-size: var(--font-size-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+.trend-notes li:last-child { border-bottom: none; }
+.trend-notes li::before {
+  content: "\2022";
+  position: absolute;
+  left: 0;
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-bold);
 }
 
 .trend__num {
@@ -811,6 +835,12 @@ code {
 .signin__title { margin-bottom: var(--space-4); }
 .signin .btn { width: 100%; text-align: center; margin-top: var(--space-2); }
 .signin__forgot { display: block; text-align: center; margin-top: var(--space-4); font-size: var(--font-size-sm); }
+
+/* Inline form validation feedback (sign-in) */
+.field__error { margin: var(--space-1) 0 0; color: var(--color-danger); font-size: var(--font-size-sm); }
+.field__hint { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--font-size-xs); }
+.input--error { border-color: var(--color-danger); }
+.input--error:focus-visible { outline-color: var(--color-danger); }
 
 /* ---- Support Dashboard hero ---- */
 .hero {
@@ -1179,6 +1209,8 @@ code {
 
 .pir-layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-5); padding: var(--space-5) 0; }
 @media (max-width: 860px) { .pir-layout { grid-template-columns: 1fr; } }
+/* Give the PIR section headings breathing room below the subbar */
+.pir-layout .card__body { padding-top: var(--space-5); }
 
 .pir-nav {
   background: var(--color-surface);
@@ -1286,6 +1318,14 @@ code {
   font-weight: var(--font-weight-bold);
 }
 .dash__nav { flex: 1; padding: var(--space-2); }
+.dash__back {
+  display: inline-block;
+  margin: 0 var(--space-4) var(--space-3);
+  color: rgba(255,255,255,0.75);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+.dash__back:hover { color: #fff; text-decoration: none; }
 .dash__nav-item {
   display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-3);
@@ -1320,6 +1360,7 @@ code {
 .dash__tenant-pill { border: 1px solid rgba(255,255,255,0.25); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); font-size: var(--font-size-sm); font-family: monospace; }
 .dash__content { padding: var(--space-5); max-width: 1100px; }
 .dash__section { margin-bottom: var(--space-6); }
+.dash__pager { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
 .dash__h1 { font-size: var(--font-size-xl); color: var(--color-brand-navy); margin: 0 0 var(--space-4); }
 .dash__h2 { font-size: var(--font-size-lg); color: var(--color-brand-navy); margin: 0 0 var(--space-3); }
 

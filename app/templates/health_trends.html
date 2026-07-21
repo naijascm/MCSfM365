@@ -1,0 +1,55 @@
+{% extends "health_base.html" %}
+
+{% block section %}
+<section class="dash__section">
+  <h1 class="dash__h1">Historical Trends</h1>
+  <p class="mini-card__sub" style="margin-bottom: var(--space-3);">Performance Over Time — last 6 months</p>
+
+  <!-- At-a-glance summary KPI cards -->
+  <div class="metric-grid" style="margin-bottom: var(--space-4);">
+    {% for k in trend_summary %}
+    <div class="metric-card">
+      <div class="metric-card__label">{{ k.label }}</div>
+      <div class="metric-card__value">{{ k.value }}</div>
+      {% if k.delta %}<span class="delta delta--{{ k.dir }}">{{ k.delta }}</span>{% endif %}
+      <span class="metric-card__hint">{{ k.hint }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="mini-card">
+    <table class="trend">
+      <thead>
+        <tr>
+          <th></th>
+          <th class="col--incidents">&#9679; Incidents</th>
+          <th class="col--recurring">&#9679; Recurring Issues</th>
+          <th class="col--health">&#9679; Health Score</th>
+          <th class="col--resolution">&#9679; Avg Resolution (h)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in trends %}
+        <tr>
+          <td class="trend__month">{{ r.month }}</td>
+          <td class="col--incidents"><div class="trend__bar"><span class="trend__track"><span class="trend__fill" style="width: {{ r.inc_w }}%;"></span></span><span class="trend__num">{{ r.inc }}</span></div></td>
+          <td class="col--recurring"><div class="trend__bar"><span class="trend__track"><span class="trend__fill" style="width: {{ r.rec_w }}%;"></span></span><span class="trend__num">{{ r.rec }}</span></div></td>
+          <td class="col--health"><div class="trend__bar"><span class="trend__track"><span class="trend__fill" style="width: {{ r.health }}%;"></span></span><span class="trend__num">{{ r.health }}</span></div></td>
+          <td class="col--resolution"><div class="trend__bar"><span class="trend__track"><span class="trend__fill" style="width: {{ r.res_w }}%;"></span></span><span class="trend__num">{{ r.res }}h</span></div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Key Observations -->
+  <div class="mini-card" style="margin-top: var(--space-4);">
+    <div class="subgrid__head" style="margin-bottom: var(--space-2);">Key Observations</div>
+    <ul class="trend-notes">
+      {% for note in trend_notes %}
+      <li>{{ note }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

@@ -8,15 +8,7 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar__inner">
-      <a class="topbar__brand" href="/dashboard">Microsoft Critical Services 365</a>
-      <div class="portal-topbar__user">
-        <div class="avatar" aria-hidden="true">JS</div>
-        <div class="portal-topbar__meta"><div class="portal-topbar__name">John Smith</div></div>
-      </div>
-    </div>
-  </header>
+  {% with active_nav = "Reports", back_href = "/dashboard" %}{% include "_app_header.html" %}{% endwith %}
 
   <main class="page">
     <div class="container container--narrow">
