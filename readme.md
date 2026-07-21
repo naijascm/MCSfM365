@@ -65,6 +65,16 @@ A simple web application built with [FastAPI](https://fastapi.tiangolo.com/) (Py
 
 ## Running the App
 
+The easiest way is the helper script, which frees a stale port first and starts with
+live-reload (prevents leftover servers from serving old code):
+
+```powershell
+.\run.ps1            # http://localhost:8000
+.\run.ps1 -Port 8010 # use a different port
+```
+
+Or run uvicorn directly:
+
 ```bash
 uvicorn app.main:app --reload
 ```

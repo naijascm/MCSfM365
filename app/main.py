@@ -1,4 +1,6 @@
 import io
+import hashlib
+import json
 import shutil
 import subprocess
 import tempfile
@@ -384,22 +386,12 @@ def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
     if EDGE_PATH is None:
         raise RuntimeError("Microsoft Edge is not available for PDF rendering.")
 
-    parsed_source = urllib.parse.urlsplit(source_url)
-    source_root = f"{parsed_source.scheme}://{parsed_source.netloc}"
-
-    with tempfile.TemporaryDirectory() as temp_dir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
         pdf_path = Path(temp_dir) / "pir-report.pdf"
-        profile_dir = Path(temp_dir) / "edge-profile"
-        html_path = Path(temp_dir) / "pir-report.html"
-
-        html = urllib.request.urlopen(source_url, timeout=30).read().decode("utf-8")
-        html = html.replace('href="/', f'href="{source_root}/')
-        html = html.replace('src="/', f'src="{source_root}/')
-        html_path.write_text(html, encoding="utf-8")
 
         command = [
             EDGE_PATH,
-            "--headless=new",
+            "--headless",
             "--disable-gpu",
             "--disable-extensions",
             "--disable-background-networking",
@@ -407,14 +399,13 @@ def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
             "--no-first-run",
             "--no-default-browser-check",
             "--run-all-compositor-stages-before-draw",
-            "--virtual-time-budget=2500",
+            "--virtual-time-budget=12000",
             "--print-to-pdf-no-header",
-            f"--user-data-dir={profile_dir}",
             f"--print-to-pdf={pdf_path}",
-            html_path.as_uri(),
+            source_url,
         ]
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        deadline = time.monotonic() + 25
+        deadline = time.monotonic() + 75
         while time.monotonic() < deadline:
             if pdf_path.exists() and pdf_path.stat().st_size > 0:
                 break
@@ -500,6 +491,30 @@ def _set_cached_pir_pdf(cache_key: str, content: bytes):
         PIR_PDF_CACHE[cache_key] = (time.monotonic(), content)
 
 
+def _pir_pdf_cache_key() -> str:
+    asset_signatures: list[str] = []
+    for root in (Path("app/templates"), Path("app/static")):
+        if not root.exists():
+            continue
+        for path in root.rglob("*"):
+            if path.is_file():
+                stat = path.stat()
+                asset_signatures.append(
+                    f"{path.as_posix()}:{stat.st_mtime_ns}:{stat.st_size}"
+                )
+
+    payload = {
+        "incident": PIR_INCIDENT,
+        "immediate_actions": PIR_IMMEDIATE_ACTIONS,
+        "prevention": PIR_PREVENTION,
+        "asset_signatures": sorted(asset_signatures),
+    }
+    digest = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()[:16]
+    return f"pir::{digest}"
+
+
 @app.get("/pir", response_class=HTMLResponse)
 async def pir_overview(request: Request):
     return templates.TemplateResponse(
@@ -551,6 +566,7 @@ async def pir_base_preview(request: Request):
 
 @app.get("/pir/print", response_class=HTMLResponse)
 async def pir_print(request: Request):
+    pdf_asset_version = _pir_pdf_cache_key()
     return templates.TemplateResponse(
         request=request,
         name="pir_print.html",
@@ -559,6 +575,7 @@ async def pir_print(request: Request):
             "incident": PIR_INCIDENT,
             "immediate_actions": PIR_IMMEDIATE_ACTIONS,
             "prevention": PIR_PREVENTION,
+            "pdf_asset_version": pdf_asset_version,
             "print_pages": [
                 {"section": "overview", "active": "overview"},
                 {"section": "impact", "active": "impact"},
@@ -571,31 +588,46 @@ async def pir_print(request: Request):
 
 @app.get("/pir/download")
 def pir_download(request: Request):
-    cache_key = f"pir::{PIR_INCIDENT['id']}"
-    cached_content = _get_cached_pir_pdf(cache_key)
-    if cached_content is not None:
-        filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
-        return Response(
-            content=cached_content,
-            media_type="application/pdf",
-            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-        )
+    cache_key = _pir_pdf_cache_key()
+    refresh_requested = request.query_params.get("refresh", "").lower() in {"1", "true", "yes"}
+    response_headers = {
+        "Content-Disposition": f'attachment; filename="pir-{PIR_INCIDENT["id"].lower()}-full-report.pdf"',
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "Pragma": "no-cache",
+        "Expires": "0",
+    }
 
-    source_url = str(request.base_url).rstrip("/") + "/pir/print"
+    if not refresh_requested:
+        cached_content = _get_cached_pir_pdf(cache_key)
+        if cached_content is not None:
+            return Response(
+                content=cached_content,
+                media_type="application/pdf",
+                headers={**response_headers, "X-PIR-PDF-Renderer": "cache"},
+            )
+
+    source_url = str(request.base_url).rstrip("/") + f"/pir/print?pdf=1&v={cache_key}"
+    renderer = "wysiwyg"
+    renderer_error = ""
     try:
         content = build_pir_pdf_wysiwyg(source_url)
-    except Exception:
+    except Exception as exc:
+        renderer = "fallback"
+        renderer_error = f"{type(exc).__name__}: {exc}"[:180]
         try:
             content = build_pir_pdf_fallback()
         except Exception:
             return RedirectResponse(url="/pir/print", status_code=307)
 
     _set_cached_pir_pdf(cache_key, content)
-    filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
     return Response(
         content=content,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={
+            **response_headers,
+            "X-PIR-PDF-Renderer": renderer,
+            "X-PIR-PDF-Renderer-Error": renderer_error,
+        },
     )
 @app.get("/health", response_class=HTMLResponse)
 async def health(request: Request):
