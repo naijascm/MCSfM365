@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
+  {% with active_nav = "Reports", back_href = "/dashboard" %}{% include "_app_header.html" %}{% endwith %}
   {% with active_nav = "Reports" %}{% include "_app_header.html" %}{% endwith %}
 
   <main class="page">

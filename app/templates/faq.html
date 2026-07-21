@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} — FAQ</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  {% with active_nav = "FAQ", back_href = "/dashboard" %}
+    {% include "_app_header.html" %}
+  {% endwith %}
+
+  <main class="page">
+    <div class="container container--narrow">
+      <div class="card">
+        <div class="card__header">
+          <div>
+            <h1 class="card__title">Frequently Asked Questions</h1>
+            <p class="card__subtitle">Answers to common questions about the Support Portal.</p>
+          </div>
+        </div>
+        <div class="card__body">
+          <ul class="faq">
+            {% for q in faqs %}
+            <li class="faq__item faq__item--expand">
+              <details class="faq__details">
+                <summary class="faq__summary">
+                  <span class="faq__num">{{ loop.index }}</span>
+                  <span class="faq__q">{{ q }}</span>
+                  <span class="faq__chev">&or;</span>
+                </summary>
+                <div class="faq__answer">
+                  {% if loop.index == 1 %}
+                  Use the <strong>Create a Ticket</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.
+                  {% elif loop.index == 2 %}
+                  Visit the <strong>Ticket Details</strong> page to view your submitted tickets, monitor their status, and review updates from the support team.
+                  {% elif loop.index == 3 %}
+                  A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.
+                  {% elif loop.index == 4 %}
+                  A PIR summarizes a significant service incident, including its impact, root cause, resolution, and the actions taken to help prevent similar issues in the future.
+                  {% endif %}
+                </div>
+              </details>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/user.js"></script>
+</body>
+</html>

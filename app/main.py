@@ -200,6 +200,33 @@ BENEFITS = [
     {"icon": "\U0001f4c8", "title": "Proactive Monitoring", "desc": "Earlier identification of recurring issues and potential risks."},
 ]
 
+# At-a-glance KPI cards shown above the Historical Trends table.
+TREND_SUMMARY = [
+    {"label": "Avg Health Score", "value": "88.8", "delta": "+2", "dir": "up", "hint": "6-month average"},
+    {"label": "Total Incidents", "value": "34", "delta": "-11%", "dir": "up", "hint": "vs prior 6 months"},
+    {"label": "Recurring Issues", "value": "14", "delta": "+1", "dir": "down", "hint": "still trending up"},
+    {"label": "Avg Resolution", "value": "20.8h", "delta": "-6%", "dir": "up", "hint": "faster than before"},
+]
+
+# Plain-language takeaways rendered under the trends table.
+TREND_NOTES = [
+    "Health score has stayed in the \u201cGood\u201d band (85\u201393) across all six months.",
+    "Incidents peaked in June (9) before dropping back to 5 in July.",
+    "Recurring issues remain the top watch item — up slightly over the period.",
+    "Average resolution time improved to 19h in July, the best in three months.",
+]
+
+# Sidebar navigation for the Tenant Health Report (label, icon, route, key).
+HEALTH_NAV = [
+    {"key": "exec", "label": "Executive Summary", "icon": "&#9889;", "href": "/health"},
+    {"key": "service", "label": "Service Health", "icon": "&#128737;", "href": "/health/service"},
+    {"key": "cases", "label": "Active Cases", "icon": "&#128196;", "href": "/health/cases"},
+    {"key": "journey", "label": "Escalation Journey", "icon": "&#128506;", "href": "/health/journey"},
+    {"key": "metrics", "label": "Key Metrics", "icon": "&#128202;", "href": "/health/metrics"},
+    {"key": "trends", "label": "Historical Trends", "icon": "&#128200;", "href": "/health/trends"},
+    {"key": "value", "label": "Customer Value", "icon": "&#127894;", "href": "/health/value"},
+]
+
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
@@ -208,6 +235,20 @@ async def index(request: Request):
         name="dashboard.html",
         context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
+
+
+# Check email/password against the sign-in rules; return an error message or "" if valid.
+def validate_credentials(email, password):
+    email = (email or "").strip()
+    if "@" not in email or ".com" not in email.lower():
+        return "Email must include an \u201c@\u201d symbol and \u201c.com\u201d."
+    if len(password) < 8:
+        return "Password must be at least 8 characters."
+    if not any(c.isupper() for c in password):
+        return "Password must include at least one uppercase letter."
+    if not any(not c.isalnum() for c in password):
+        return "Password must include at least one special symbol."
+    return ""
 
 
 @app.get("/login", response_class=HTMLResponse)
@@ -226,13 +267,39 @@ async def dashboard(request: Request):
     )
 
 
-@app.post("/dashboard", response_class=HTMLResponse)
-async def dashboard_post(request: Request):
+# Dedicated FAQ page reached from the "FAQ" link in the shared header.
+@app.get("/faq", response_class=HTMLResponse)
+async def faq(request: Request):
     return templates.TemplateResponse(
+        request=request,
+        name="faq.html",
+        context={"title": "MCS", "faqs": FAQS},
+    )
+
+
+@app.post("/dashboard", response_class=HTMLResponse)
+async def dashboard_post(
+    request: Request,
+    email: str = Form(""),
+    password: str = Form(""),
+):
+    # Enforce the sign-in rules on the server so they can't be bypassed.
+    error = validate_credentials(email, password)
+    if error:
+        return templates.TemplateResponse(
+            request=request,
+            name="login.html",
+            context={"title": "MCS", "error": error},
+            status_code=400,
+        )
+    response = templates.TemplateResponse(
         request=request,
         name="dashboard.html",
         context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
+    # Remember the signed-in user so their name shows in the header everywhere.
+    response.set_cookie("user_email", email.strip(), max_age=86400, path="/")
+    return response
 
 
 # Escalation lifecycle steps with their timestamps, in order.
@@ -326,6 +393,46 @@ async def portal_timeline(request: Request):
             "breadcrumb": "Ticket Timeline",
             "tickets": ACTIVE_TICKETS,
             "stats": ACTIVE_STATS,
+        },
+    )
+
+
+# Show the Create a Ticket form.
+@app.get("/portal/new", response_class=HTMLResponse)
+async def portal_new(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="portal_new.html",
+        context={
+            "title": "MCS",
+            "breadcrumb": "Create a Ticket",
+        },
+    )
+
+
+# Handle the Create a Ticket submission and show a confirmation with a new ticket id.
+@app.post("/portal/new", response_class=HTMLResponse)
+async def portal_new_submit(
+    request: Request,
+    subject: str = Form(""),
+    category: str = Form(""),
+    category_other: str = Form(""),
+    priority: str = Form("medium"),
+    description: str = Form(""),
+    contact: str = Form(""),
+):
+    # When "Other" is chosen, use the free-text issue the user typed.
+    if category == "Other" and category_other.strip():
+        category = category_other.strip()
+    new_ticket_id = "TCK-" + hashlib.sha1(f"{subject}{time.time()}".encode()).hexdigest()[:6].upper()
+    return templates.TemplateResponse(
+        request=request,
+        name="portal_new.html",
+        context={
+            "title": "MCS",
+            "breadcrumb": "Create a Ticket",
+            "submitted": True,
+            "new_ticket_id": new_ticket_id,
         },
     )
 
@@ -628,19 +735,83 @@ def pir_download(request: Request):
             "X-PIR-PDF-Renderer-Error": renderer_error,
         },
     )
+def _health_context(active: str, **extra):
+    keys = [item["key"] for item in HEALTH_NAV]
+    idx = keys.index(active) if active in keys else 0
+    section = HEALTH_NAV[idx]
+    prev_page = None
+    next_page = None
+    if idx > 0:
+        p = HEALTH_NAV[idx - 1]
+        prev_page = {"href": p["href"], "label": p["label"]}
+    if idx < len(HEALTH_NAV) - 1:
+        n = HEALTH_NAV[idx + 1]
+        next_page = {"href": n["href"], "label": n["label"]}
+    context = {
+        "title": "MCS",
+        "active": active,
+        "section_title": section["label"],
+        "health_nav": HEALTH_NAV,
+        "prev_page": prev_page,
+        "next_page": next_page,
+        "tenant": TENANT,
+        "availability": AVAILABILITY,
+        "cases": HEALTH_CASES,
+        "journey": JOURNEY,
+        "metrics": HEALTH_METRICS,
+        "trends": HEALTH_TRENDS,
+        "trend_summary": TREND_SUMMARY,
+        "trend_notes": TREND_NOTES,
+        "benefits": BENEFITS,
+    }
+    context.update(extra)
+    return context
+
+
 @app.get("/health", response_class=HTMLResponse)
-async def health(request: Request):
+async def health_exec(request: Request):
     return templates.TemplateResponse(
-        request=request,
-        name="health.html",
-        context={
-            "title": "MCS",
-            "tenant": TENANT,
-            "availability": AVAILABILITY,
-            "cases": HEALTH_CASES,
-            "journey": JOURNEY,
-            "metrics": HEALTH_METRICS,
-            "trends": HEALTH_TRENDS,
-            "benefits": BENEFITS,
-        },
+        request=request, name="health_exec.html", context=_health_context("exec"),
+    )
+
+
+@app.get("/health/service", response_class=HTMLResponse)
+async def health_service(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_service.html", context=_health_context("service"),
+    )
+
+
+@app.get("/health/cases", response_class=HTMLResponse)
+async def health_cases(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_cases.html", context=_health_context("cases"),
+    )
+
+
+@app.get("/health/journey", response_class=HTMLResponse)
+async def health_journey(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_journey.html", context=_health_context("journey"),
+    )
+
+
+@app.get("/health/metrics", response_class=HTMLResponse)
+async def health_metrics(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_metrics.html", context=_health_context("metrics"),
+    )
+
+
+@app.get("/health/trends", response_class=HTMLResponse)
+async def health_trends(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_trends.html", context=_health_context("trends"),
+    )
+
+
+@app.get("/health/value", response_class=HTMLResponse)
+async def health_value(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_value.html", context=_health_context("value"),
     )

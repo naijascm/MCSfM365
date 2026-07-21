@@ -1,0 +1,104 @@
+{% extends "portal_base.html" %}
+
+{% block content %}
+<div class="card container--narrow" style="margin: 0 auto;">
+  <div class="card__header">
+    <div>
+      <h2 class="card__title">Create a Ticket</h2>
+      <p class="card__subtitle">Open a new support ticket — we'll route it to the right team.</p>
+    </div>
+  </div>
+
+  <div class="card__body">
+    {% if submitted %}
+    <div style="text-align:center; padding: var(--space-6) var(--space-4);">
+      <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">&#10003;</div>
+      <h2 style="margin: 0 0 var(--space-2);">Ticket Created</h2>
+      <p style="color: var(--color-text-muted); margin: 0 0 var(--space-5);">
+        Your ticket <strong>{{ new_ticket_id }}</strong> has been created. You can track its
+        progress on the Ticket Timeline.
+      </p>
+      <div style="display:flex; gap: var(--space-3); justify-content:center;">
+        <a class="btn btn--ghost" href="/portal/new">Create another</a>
+        <a class="btn btn--primary" href="/portal">Go to Ticket Timeline &rarr;</a>
+      </div>
+    </div>
+    {% else %}
+    <form method="post" action="/portal/new">
+      <div class="field">
+        <label class="field__label" for="subject">Subject <span class="field__req">*</span></label>
+        <input class="input" id="subject" name="subject" type="text" placeholder="Brief summary of the issue" required />
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="category">Category</label>
+        <select class="select" id="category" name="category">
+          <option>Sign-in &amp; Access</option>
+          <option>Email &amp; Exchange</option>
+          <option>Teams &amp; Collaboration</option>
+          <option>Billing &amp; Licensing</option>
+          <option>Performance &amp; Availability</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="field" id="other-field" hidden>
+        <label class="field__label" for="category_other">Describe your issue <span class="field__req">*</span></label>
+        <input class="input" id="category_other" name="category_other" type="text"
+          placeholder="Tell us what your issue is about…" />
+      </div>
+
+      <div class="field">
+        <span class="field__label">Priority</span>
+        <div class="pillset">
+          <input type="radio" id="np-low" name="priority" value="low" />
+          <label for="np-low">Low</label>
+          <input type="radio" id="np-med" name="priority" value="medium" checked />
+          <label for="np-med">Medium</label>
+          <input type="radio" id="np-high" name="priority" value="high" />
+          <label for="np-high">High</label>
+          <input type="radio" id="np-crit" name="priority" value="critical" />
+          <label for="np-crit">Critical</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="description">Description <span class="field__req">*</span></label>
+        <textarea class="input textarea" id="description" name="description"
+          placeholder="Describe the issue — what happened, when it started, and any error messages…" required></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="contact">Contact Email</label>
+        <input class="input" id="contact" name="contact" type="email" value="jane.cooper@contoso.com" />
+      </div>
+
+      <div class="modal-card__actions">
+        <a class="btn btn--ghost" href="/portal">Cancel</a>
+        <button class="btn btn--primary" type="submit">&#10148; Submit Ticket</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  // Reveal a free-text field so users can type their issue when "Other" is chosen.
+  (function () {
+    var category = document.getElementById("category");
+    var otherField = document.getElementById("other-field");
+    var otherInput = document.getElementById("category_other");
+    if (!category || !otherField) return;
+
+    function toggleOther() {
+      var isOther = category.value === "Other";
+      otherField.hidden = !isOther;
+      otherInput.required = isOther;
+      if (!isOther) otherInput.value = "";
+    }
+
+    category.addEventListener("change", toggleOther);
+    toggleOther();
+  })();
+</script>
+{% endblock %}

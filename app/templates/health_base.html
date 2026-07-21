@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tenant Health Report — {{ section_title }}</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="dash">
+    <!-- Sidebar -->
+    <aside class="dash__side">
+      <div class="dash__brand"><span aria-hidden="true">&#128200;</span> MCSFM365</div>
+      <a class="dash__back" href="/dashboard">&larr; Go Back</a>
+      <nav class="dash__nav">
+        {% set group_keys = ['journey', 'metrics', 'trends'] %}
+        {% for item in health_nav %}
+          {% if item.key in ['metrics', 'trends'] %}
+            {# rendered inside the Escalation Journey dropdown below #}
+          {% elif item.key == 'journey' %}
+          <div class="dash__nav-group {% if active in group_keys %}is-open{% endif %}">
+            <div class="dash__nav-group__head">
+              <a class="dash__nav-item {% if item.key == active %}dash__nav-item--active{% endif %}" href="{{ item.href }}">{{ item.icon|safe }} {{ item.label }}</a>
+              <button type="button" class="dash__nav-caret" aria-label="Show Key Metrics and Historical Trends" aria-expanded="{{ 'true' if active in group_keys else 'false' }}">&#9662;</button>
+            </div>
+            <div class="dash__nav-sub">
+              {% for sub in health_nav if sub.key in ['metrics', 'trends'] %}
+              <a class="dash__nav-item dash__nav-sub__item {% if sub.key == active %}dash__nav-item--active{% endif %}" href="{{ sub.href }}">{{ sub.icon|safe }} {{ sub.label }}</a>
+              {% endfor %}
+            </div>
+          </div>
+          {% else %}
+          <a class="dash__nav-item {% if item.key == active %}dash__nav-item--active{% endif %}" href="{{ item.href }}">{{ item.icon|safe }} {{ item.label }}</a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+      <div class="dash__foot">
+        <strong>{{ tenant.name }}</strong>
+        {{ tenant.id }}
+        <div style="margin-top: var(--space-2);">&#9679; Score: {{ tenant.score }}/100</div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="dash__main">
+      <div class="dash__top">
+        <div>MCSFM365 <span style="opacity:.5;">/</span> Tenant Health Report</div>
+        <div style="display:flex; align-items:center; gap: var(--space-4);">
+          <span class="dash__live">Live</span>
+          <span class="dash__tenant-pill">{{ tenant.name }}</span>
+        </div>
+      </div>
+
+      <div class="dash__content">
+        {% block section %}{% endblock %}
+
+        <div class="dash__pager">
+          {% if prev_page %}
+          <a class="btn btn--ghost" href="{{ prev_page.href }}">&larr; {{ prev_page.label }}</a>
+          {% else %}<span></span>{% endif %}
+          {% if next_page %}
+          <a class="btn btn--primary" href="{{ next_page.href }}">{{ next_page.label }} &rarr;</a>
+          {% else %}<span></span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/static/js/user.js"></script>
+  <script>
+    // Toggle the Escalation Journey dropdown (Key Metrics + Historical Trends).
+    (function () {
+      var caret = document.querySelector(".dash__nav-caret");
+      if (!caret) return;
+      var group = caret.closest(".dash__nav-group");
+      caret.addEventListener("click", function () {
+        var open = group.classList.toggle("is-open");
+        caret.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    })();
+  </script>
+</body>
+</html>

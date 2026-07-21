@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  {% with active_nav = "PIR", header_action = {"label": "Download PDF", "href": "/pir/download"} %}{% include "_app_header.html" %}{% endwith %}
+  {% with active_nav = "PIR", back_href = "/dashboard", header_action = {"label": "Download PDF", "href": "/pir/download"} %}{% include "_app_header.html" %}{% endwith %}
 
   <div class="pir-subbar">
     <div>

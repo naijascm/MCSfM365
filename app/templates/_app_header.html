@@ -23,6 +23,9 @@
 {% endif %}
 <header class="app-header">
   <div class="container app-header__inner">
+    {% if back_href is defined %}
+    <a class="app-header__back" href="{{ back_href }}">&larr; Go Back</a>
+    {% endif %}
     <a class="app-header__brand" href="/dashboard">
       <span class="app-header__logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       <span class="app-header__wordmark">Microsoft Critical Services 365</span>
@@ -39,7 +42,7 @@
       </a>
       {% endif %}
       <div class="app-header__identity">
-        <span class="app-header__username">{{ header_user|default("Jane Cooper", true) }}</span>
+        <span class="app-header__username" data-user-name>{{ header_user|default("Jane Cooper", true) }}</span>
         {% if header_secondary_action %}
         <a
           class="app-header__quick-action"
@@ -48,7 +51,8 @@
         >{{ header_secondary_action.label }}</a>
         {% endif %}
       </div>
-      <span class="avatar" aria-hidden="true">{{ header_initials|default("JC", true) }}</span>
+      <span class="avatar" aria-hidden="true" data-user-initials>{{ header_initials|default("JC", true) }}</span>
     </div>
   </div>
 </header>
+<script src="/static/js/user.js"></script>

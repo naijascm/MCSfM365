@@ -1,0 +1,29 @@
+{% extends "health_base.html" %}
+
+{% block section %}
+<section class="dash__section">
+  <h1 class="dash__h1">Escalation Journey</h1>
+  <div class="mini-card">
+    <div style="margin-bottom: var(--space-4);">
+      <span class="mini-card__sub">Tracking case</span>
+      <span class="tag tag--info">CAS-18842</span>
+      Data Sync Service outage — batch reconciliation blocked
+    </div>
+    <div class="ejourney">
+      {% for step in journey %}
+      {% if not loop.first %}<div class="ejourney__arrow">&#8594;</div>{% endif %}
+      <div class="ejourney__step ejourney__step--{{ step.kind }}">
+        <div class="ejourney__mark ejourney__mark--{{ step.kind }}">{% if step.kind == 'done' %}&#10003;{% else %}{{ loop.index }}{% endif %}</div>
+        <div class="ejourney__name">{{ step.name }}</div>
+        <div class="ejourney__time">{{ step.time }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="current-stage">
+      <div class="current-stage__head">&#9679; Current stage: Engineering Investigation</div>
+      <p style="margin: var(--space-2) 0 0;">Root cause traced to sync worker deadlock under high partition load.<br>
+      <span class="ejourney__time">Jul 11 · 17:30</span></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
