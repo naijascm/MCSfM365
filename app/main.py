@@ -267,6 +267,16 @@ async def dashboard(request: Request):
     )
 
 
+# Dedicated FAQ page reached from the "FAQ" link in the shared header.
+@app.get("/faq", response_class=HTMLResponse)
+async def faq(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="faq.html",
+        context={"title": "MCS", "faqs": FAQS},
+    )
+
+
 @app.post("/dashboard", response_class=HTMLResponse)
 async def dashboard_post(
     request: Request,
