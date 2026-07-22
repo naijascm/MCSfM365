@@ -237,11 +237,9 @@ TREND_NOTES = [
 
 # Sidebar navigation for the Tenant Health Report (label, icon, route, key).
 HEALTH_NAV = [
-    {"key": "exec", "label": "Executive Summary", "icon": "&#9889;", "href": "/health"},
+    {"key": "exec", "label": "Overview", "icon": "&#9889;", "href": "/health"},
     {"key": "service", "label": "Service Health", "icon": "&#128737;", "href": "/health/service"},
-    {"key": "metrics", "label": "Key Metrics", "icon": "&#128202;", "href": "/health/metrics"},
     {"key": "trends", "label": "Historical Trends", "icon": "&#128200;", "href": "/health/trends"},
-    {"key": "value", "label": "Customer Value", "icon": "&#127894;", "href": "/health/value"},
 ]
 
 
@@ -798,11 +796,11 @@ async def health_service(request: Request):
     )
 
 
-@app.get("/health/metrics", response_class=HTMLResponse)
+# Key Metrics and Customer Value are now part of the combined Overview page;
+# keep these paths working by redirecting any old links to /health.
+@app.get("/health/metrics")
 async def health_metrics(request: Request):
-    return templates.TemplateResponse(
-        request=request, name="health_metrics.html", context=_health_context("metrics"),
-    )
+    return RedirectResponse(url="/health", status_code=302)
 
 
 @app.get("/health/trends", response_class=HTMLResponse)
@@ -812,8 +810,6 @@ async def health_trends(request: Request):
     )
 
 
-@app.get("/health/value", response_class=HTMLResponse)
+@app.get("/health/value")
 async def health_value(request: Request):
-    return templates.TemplateResponse(
-        request=request, name="health_value.html", context=_health_context("value"),
-    )
+    return RedirectResponse(url="/health", status_code=302)
