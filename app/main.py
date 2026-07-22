@@ -218,8 +218,6 @@ TREND_NOTES = [
 HEALTH_NAV = [
     {"key": "exec", "label": "Executive Summary", "icon": "&#9889;", "href": "/health"},
     {"key": "service", "label": "Service Health", "icon": "&#128737;", "href": "/health/service"},
-    {"key": "cases", "label": "Active Cases", "icon": "&#128196;", "href": "/health/cases"},
-    {"key": "journey", "label": "Escalation Journey", "icon": "&#128506;", "href": "/health/journey"},
     {"key": "metrics", "label": "Key Metrics", "icon": "&#128202;", "href": "/health/metrics"},
     {"key": "trends", "label": "Historical Trends", "icon": "&#128200;", "href": "/health/trends"},
     {"key": "value", "label": "Customer Value", "icon": "&#127894;", "href": "/health/value"},
@@ -747,20 +745,6 @@ async def health_exec(request: Request):
 async def health_service(request: Request):
     return templates.TemplateResponse(
         request=request, name="health_service.html", context=_health_context("service"),
-    )
-
-
-@app.get("/health/cases", response_class=HTMLResponse)
-async def health_cases(request: Request):
-    return templates.TemplateResponse(
-        request=request, name="health_cases.html", context=_health_context("cases"),
-    )
-
-
-@app.get("/health/journey", response_class=HTMLResponse)
-async def health_journey(request: Request):
-    return templates.TemplateResponse(
-        request=request, name="health_journey.html", context=_health_context("journey"),
     )
 
 
