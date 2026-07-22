@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from threading import Lock
-from fastapi import FastAPI, Request, Form
+from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, Response, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -59,6 +59,9 @@ def get_active_tickets():
     return [t for t in ACTIVE_TICKETS if t["id"] not in CANCELLED_TICKET_IDS]
 
 HISTORY_TICKETS = [
+    {"id": "TKT-1042", "subject": "Login page not loading", "status": "resolved", "opened": "2026-07-10", "closed": "2026-07-11", "duration": "1 day"},
+    {"id": "TKT-1039", "subject": "Password reset email not received", "status": "resolved", "opened": "2026-07-09", "closed": "2026-07-10", "duration": "1 day"},
+    {"id": "TKT-1031", "subject": "Export to CSV throws an error", "status": "closed", "opened": "2026-07-07", "closed": "2026-07-08", "duration": "1 day"},
     {"id": "TKT-1020", "subject": "Profile picture upload failing", "status": "resolved", "opened": "2026-06-28", "closed": "2026-07-01", "duration": "3 days"},
     {"id": "TKT-1015", "subject": "Two-factor auth code not working", "status": "closed", "opened": "2026-06-22", "closed": "2026-06-25", "duration": "3 days"},
     {"id": "TKT-1009", "subject": "Invoice PDF not generating", "status": "resolved", "opened": "2026-06-15", "closed": "2026-06-18", "duration": "3 days"},
@@ -67,7 +70,7 @@ HISTORY_TICKETS = [
     {"id": "TKT-0991", "subject": "Email notifications duplicating", "status": "resolved", "opened": "2026-05-25", "closed": "2026-05-27", "duration": "2 days"},
 ]
 
-HISTORY_STATS = {"resolved": 4, "closed": 2, "avg_resolution": "2.3d", "this_month": 3}
+HISTORY_STATS = {"resolved": 6, "closed": 3, "avg_resolution": "1.9d", "this_month": 6}
 
 CANCEL_STATS = {"cancellable": 5, "cancelled_month": 1, "avg_time": "2d"}
 
@@ -105,7 +108,7 @@ CASE = {
 CASE_TIMELINE = [
     {"kind": "done", "title": "Case Created", "time": "Jun 14, 2024 10:00 AM", "desc": "Case opened by support team automatically via monitoring alert."},
     {"kind": "", "title": "Case Assigned", "time": "Jun 14, 2024 10:15 AM", "desc": "Assigned to Alex Martinez (L3 Systems Engineer)."},
-    {"kind": "warning", "title": "\u26a0 No Updates Warning", "time": "Jun 15, 2024 10:00 PM", "desc": "System generated: Case has not been updated in 24+ hours."},
+    {"kind": "warning", "title": "No Updates Warning", "time": "Jun 15, 2024 10:00 PM", "desc": "System generated: Case has not been updated in 24+ hours."},
 ]
 
 ESCALATION = [
@@ -392,7 +395,13 @@ async def dashboard(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
+        context={
+            "title": "MCS",
+            "news": NEWS,
+            "faqs": FAQS,
+            "tickets": get_active_tickets(),
+            "nav_items": [],
+        },
     )
 
 
@@ -424,7 +433,13 @@ async def dashboard_post(
     response = templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
+        context={
+            "title": "MCS",
+            "news": NEWS,
+            "faqs": FAQS,
+            "tickets": get_active_tickets(),
+            "nav_items": [],
+        },
     )
     # Remember the signed-in user so their name shows in the header everywhere.
     response.set_cookie("user_email", email.strip(), max_age=86400, path="/")
@@ -581,16 +596,7 @@ async def portal_new_submit(
 
 @app.get("/portal/history", response_class=HTMLResponse)
 async def portal_history(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="portal_history.html",
-        context={
-            "title": "MCS",
-            "breadcrumb": "Ticket History",
-            "tickets": HISTORY_TICKETS,
-            "stats": HISTORY_STATS,
-        },
-    )
+    return RedirectResponse(url="/portal", status_code=302)
 
 
 @app.get("/portal/cancel", response_class=HTMLResponse)
@@ -644,11 +650,14 @@ def _pir_report_for_ticket(ticket: str | None):
         for report in PIR_REPORTS:
             if report["ticket"] == ticket:
                 return report
+        return None
     return PIR_REPORTS[0]
 
 
 def _pir_context(active: str, ticket: str | None = None, **extra):
     selected = _pir_report_for_ticket(ticket)
+    if selected is None:
+        raise HTTPException(status_code=404, detail=f"No PIR is available for ticket '{ticket}'.")
     context = {
         "title": "MCS",
         "incident": selected["incident"],
@@ -845,6 +854,8 @@ async def pir_base_preview(request: Request, ticket: str | None = None):
 @app.get("/pir/print", response_class=HTMLResponse)
 async def pir_print(request: Request, ticket: str | None = None):
     selected = _pir_report_for_ticket(ticket)
+    if selected is None:
+        raise HTTPException(status_code=404, detail=f"No PIR is available for ticket '{ticket}'.")
     return templates.TemplateResponse(
         request=request,
         name="pir_print.html",
@@ -863,6 +874,8 @@ async def pir_print(request: Request, ticket: str | None = None):
 @app.get("/pir/download")
 def pir_download(request: Request, ticket: str | None = None):
     selected = _pir_report_for_ticket(ticket)
+    if selected is None:
+        raise HTTPException(status_code=404, detail=f"No PIR is available for ticket '{ticket}'.")
     incident = selected["incident"]
     cache_key = f"pir::{incident['id']}"
     cached_content = _get_cached_pir_pdf(cache_key)

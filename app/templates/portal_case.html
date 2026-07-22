@@ -45,11 +45,11 @@
 
           {% if case.resolved %}
           <div class="alert alert--success">
-            &#10003; This case has been resolved. A post-incident report is available.
+            This case has been resolved. A post-incident report is available.
           </div>
           {% else %}
           <div class="alert alert--warning">
-            &#9888; Last updated {{ case.last_updated }} — this case exceeds the standard response interval for Sev 1 issues.
+            Last updated {{ case.last_updated }} — this case exceeds the standard response interval for Sev 1 issues.
           </div>
           {% endif %}
 
@@ -61,7 +61,7 @@
 
       <div class="card">
         <div class="card__header">
-          <h3 class="card__title">&#128339; Case Timeline</h3>
+          <h3 class="card__title">Case Timeline</h3>
         </div>
         <ul class="timeline">
           {% for e in timeline %}
@@ -76,7 +76,7 @@
           {% endfor %}
         </ul>
         <div class="card__footer" style="justify-content: flex-start;">
-          <a class="link-strong" href="/portal">View Full Timeline &rarr;</a>
+          <a class="link-strong" href="/portal">View Full Timeline</a>
         </div>
       </div>
     </div>
@@ -87,17 +87,17 @@
         <div style="padding: var(--space-4);">
           {% if case.resolved %}
             <div class="alert alert--success" style="margin: 0;">
-              &#10003; Escalation resolved — the case has been closed.
+              Escalation resolved — the case has been closed.
             </div>
-            <a class="link-strong" href="/pir" style="display: inline-block; margin-top: var(--space-3);">View Post-Incident Report &rarr;</a>
+            <a class="link-strong" href="/pir" style="display: inline-block; margin-top: var(--space-3);">View Post-Incident Report</a>
           {% elif case.requested %}
-            <p style="font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2);">&#9889; Escalation in progress</p>
+            <p style="font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2);">Escalation in progress</p>
             <p class="cell-muted" style="font-size: var(--font-size-sm); margin: 0 0 var(--space-3);">
               Engineering has been engaged. Track progress below.
             </p>
-            <button type="button" class="btn btn--secondary btn--sm" id="auto-refresh-toggle" aria-pressed="false">&#8635; Auto Refresh: Off</button>
+            <button type="button" class="btn btn--secondary btn--sm" id="auto-refresh-toggle" aria-pressed="false">Auto Refresh: Off</button>
           {% else %}
-            <button type="button" class="btn btn--primary btn--block" id="open-escalation">&#9889; Request Priority Escalation</button>
+            <button type="button" class="btn btn--primary btn--block" id="open-escalation">Request Priority Escalation</button>
             <p class="cell-muted" style="font-size: var(--font-size-sm); margin-top: var(--space-3); margin-bottom: 0;">
               For critical issues requiring immediate attention from senior management.
             </p>
@@ -106,7 +106,7 @@
       </div>
 
       <div class="card mb-5">
-        <div class="card__header"><h3 class="card__title">&#10008; Escalation Status</h3></div>
+        <div class="card__header"><h3 class="card__title">Escalation Status</h3></div>
         {% if escalation %}
         <ul class="esteps">
           {% for s in escalation %}
@@ -127,7 +127,7 @@
       </div>
 
       <div class="card">
-        <div class="card__header"><h3 class="card__title">&#9776; Quick Info</h3></div>
+        <div class="card__header"><h3 class="card__title">Quick Info</h3></div>
         <ul class="quickinfo">
           {% for k, v in quick_info.items() %}
           <li><span class="quickinfo__key">{{ k }}</span><span class="quickinfo__val">{{ v }}</span></li>
