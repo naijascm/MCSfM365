@@ -17,7 +17,7 @@
   <section class="hero">
     <div class="hero__inner">
       <a class="hero__report" href="/report" data-open-report>
-        Report an Issue with the Website
+        &#9888; Report an Issue with the Website
       </a>
       <h1 class="hero__title">Welcome, how can we help you?</h1>
       <p class="hero__subtitle">Good morning, <strong data-user-name>{{ dashboard_user }}</strong></p>
@@ -28,296 +28,96 @@
     <div class="container">
       <!-- Action tiles -->
       <nav class="tiles">
-        <a class="tile" href="/pir" data-notif-link="post-incident-report">
-          <span class="tile__circle"><svg class="tile__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.75h7.75L19.25 8v12.25A1.75 1.75 0 0 1 17.5 22h-10A1.75 1.75 0 0 1 5.75 20.25v-14.75A1.75 1.75 0 0 1 7.5 3.75Zm7.25 1.5v3a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.75 12h6.5M8.75 15.5h6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="tile__badge" data-notif-badge="post-incident-report" hidden></span></span>
-          <span>Post Incident Report</span>
+        <a class="tile" href="/portal/case" data-notif-link="ticket-details">
+          <span class="tile__circle">&#128196;<span class="tile__badge" data-notif-badge="ticket-details">3</span></span>
+          <span>Ticket Details</span>
+        </a>
+        <a class="tile" href="/portal" data-notif-link="ticket-timeline">
+          <span class="tile__circle">&#128197;<span class="tile__badge" data-notif-badge="ticket-timeline" hidden></span></span>
+          <span>Ticket Timeline</span>
         </a>
         <a class="tile tile--primary" href="/portal/new">
-          <span class="tile__circle"><svg class="tile__icon tile__icon--primary" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7.25h10a1.75 1.75 0 0 1 1.75 1.75v1.25a2 2 0 0 0 0 3.5V15a1.75 1.75 0 0 1-1.75 1.75H7A1.75 1.75 0 0 1 5.25 15v-1.25a2 2 0 0 0 0-3.5V9A1.75 1.75 0 0 1 7 7.25Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 10.5h4M10 13.5h4M12 9v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+          <span class="tile__circle">&#127915;</span>
           <span>Create a Ticket</span>
         </a>
+        <a class="tile" href="/pir" data-notif-link="post-incident-report">
+          <span class="tile__circle">&#128203;<span class="tile__badge" data-notif-badge="post-incident-report" hidden></span></span>
+          <span>Post Incident Report</span>
+        </a>
         <a class="tile" href="/health" data-notif-link="health-report">
-          <span class="tile__circle"><svg class="tile__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6.75h12v10.5H6z" fill="none" stroke="currentColor" stroke-width="1.7" rx="2" ry="2"/><path d="M9 12h2l1.25-2.25L14 15l1.25-3H18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tile__badge" data-notif-badge="health-report" hidden></span></span>
+          <span class="tile__circle">&#128147;<span class="tile__badge" data-notif-badge="health-report" hidden></span></span>
           <span>Health Report</span>
         </a>
       </nav>
 
-      <section class="dashboard-timeline panel" aria-labelledby="dashboard-timeline-title" data-initial-view="{{ dashboard_view|default('active') }}">
-        <div class="panel__head" id="dashboard-timeline-title">Ticket Timeline</div>
-
-        <div class="dashboard-timeline__body">
-          <div data-dashboard-view="active">
-            <div class="card mb-5">
-              <div class="card__header">
-                <div>
-                  <h2 class="card__title">Active Tickets</h2>
-                  <p class="card__subtitle">Showing {{ tickets|length }} open or in-progress tickets</p>
-                </div>
-                <a class="link-strong" href="#ticket-history" data-dashboard-view-trigger="history">History &rsaquo;</a>
-              </div>
-
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>Ticket ID</th>
-                    <th>Subject</th>
-                    <th>Status</th>
-                    <th>Priority</th>
-                    <th>Opened</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for t in tickets %}
-                  <tr>
-                    <td class="cell-id">{{ t.id }}</td>
-                    <td>{{ t.subject }}</td>
-                    <td>
-                      {% if t.status == "in_progress" %}
-                        <span class="badge badge--open">In Progress</span>
-                      {% else %}
-                        <span class="badge badge--warning">Open</span>
-                      {% endif %}
-                    </td>
-                    <td><span class="priority priority--{{ t.priority }}">{{ t.priority|capitalize }}</span></td>
-                    <td class="cell-muted">{{ t.opened }}</td>
-                    <td><a class="link-strong" href="/portal/case?ticket={{ t.id }}">View</a></td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-
-              <div class="card__footer">
-                <a class="link-strong link-danger" href="#ticket-cancel" data-dashboard-view-trigger="cancel">Cancel a ticket</a>
-              </div>
-            </div>
-
-            <div class="stats">
-              <div class="stat">
-                <div class="stat__label">Total Open</div>
-                <div class="stat__value stat__value--warning">{{ stats.total_open }}</div>
-                <div class="stat__hint">Awaiting action</div>
-              </div>
-              <div class="stat">
-                <div class="stat__label">In Progress</div>
-                <div class="stat__value stat__value--info">{{ stats.in_progress }}</div>
-                <div class="stat__hint">Currently being worked</div>
-              </div>
-              <div class="stat">
-                <div class="stat__label">High Priority</div>
-                <div class="stat__value stat__value--danger">{{ stats.high_priority }}</div>
-                <div class="stat__hint">Needs urgent attention</div>
-              </div>
-              <div class="stat">
-                <div class="stat__label">Avg. Age</div>
-                <div class="stat__value stat__value--navy">{{ stats.avg_age }}</div>
-                <div class="stat__hint">Across all active tickets</div>
-              </div>
-            </div>
-          </div>
-
-          <div id="ticket-history" data-dashboard-view="history" hidden>
-            <div class="card dashboard-history mb-5">
-              <div class="card__header">
-                <div>
-                  <h2 class="card__title">Ticket History</h2>
-                  <p class="card__subtitle">All past resolved and closed tickets</p>
-                </div>
-                <a class="link-strong" href="#" data-dashboard-view-trigger="active">&larr; Active Tickets</a>
-              </div>
-
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>Ticket ID</th>
-                    <th>Subject</th>
-                    <th>Status</th>
-                    <th>Opened</th>
-                    <th>Closed</th>
-                    <th>Duration</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for t in history_tickets %}
-                  <tr>
-                    <td class="cell-id">{{ t.id }}</td>
-                    <td>{{ t.subject }}</td>
-                    <td>
-                      {% if t.status == "resolved" %}
-                        <span class="badge badge--success">Resolved</span>
-                      {% else %}
-                        <span class="badge badge--open">Closed</span>
-                      {% endif %}
-                    </td>
-                    <td class="cell-muted">{{ t.opened }}</td>
-                    <td class="cell-muted">{{ t.closed }}</td>
-                    <td class="cell-muted">{{ t.duration }}</td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-
-            <div class="stats">
-              <div class="stat">
-                <div class="stat__label">Total Resolved</div>
-                <div class="stat__value stat__value--navy">{{ history_stats.resolved }}</div>
-                <div class="stat__hint">Successfully closed</div>
-              </div>
-              <div class="stat">
-                <div class="stat__label">Total Closed</div>
-                <div class="stat__value stat__value--navy">{{ history_stats.closed }}</div>
-                <div class="stat__hint">No further action</div>
-              </div>
-              <div class="stat">
-                <div class="stat__label">Avg. Resolution</div>
-                <div class="stat__value stat__value--info">{{ history_stats.avg_resolution }}</div>
-                <div class="stat__hint">Across all past tickets</div>
-              </div>
-              <div class="stat">
-                <div class="stat__label">This Month</div>
-                <div class="stat__value stat__value--navy">{{ history_stats.this_month }}</div>
-                <div class="stat__hint">Tickets closed in July</div>
-              </div>
-            </div>
-          </div>
-
-          <div id="ticket-cancel" data-dashboard-view="cancel" hidden>
-            {% if cancelled_id %}
-            <div class="card mb-5">
-              <div class="card__body" style="text-align:center; padding: var(--space-6) var(--space-4);">
-                <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">&#10003;</div>
-                <h2 style="margin: 0 0 var(--space-2);">Ticket Cancelled</h2>
-                <p style="color: var(--color-text-muted); margin: 0 0 var(--space-5);">
-                  Ticket <strong>{{ cancelled_id }}</strong> has been cancelled. You'll receive a
-                  confirmation email shortly.
-                </p>
-                <div style="display:flex; gap: var(--space-3); justify-content:center;">
-                  <a class="btn btn--secondary" href="#ticket-cancel" data-dashboard-view-trigger="cancel">Cancel another</a>
-                  <a class="btn btn--primary" href="#" data-dashboard-view-trigger="active">Back to My Tickets &rarr;</a>
-                </div>
-              </div>
-            </div>
-            {% else %}
-            <div class="card mb-5">
-              <div class="card__header">
-                <div>
-                  <h2 class="card__title">Cancel a Ticket</h2>
-                  <p class="card__subtitle">Select a ticket below to cancel</p>
-                </div>
-                <a class="link-strong" href="#" data-dashboard-view-trigger="active">&larr; My Tickets</a>
-              </div>
-
-              <form method="post" action="/dashboard/cancel" id="dashboard-cancel-form">
-                <ul class="select-list">
-                  {% for t in tickets %}
-                  <li class="select-list__item">
-                    <input type="radio" name="ticket" id="dashboard-cancel-{{ t.id }}" value="{{ t.id }}" />
-                    <label class="select-list__id" for="dashboard-cancel-{{ t.id }}">{{ t.id }}</label>
-                    <label for="dashboard-cancel-{{ t.id }}">{{ t.subject }}</label>
-                    <span class="select-list__date">{{ t.opened }}</span>
-                  </li>
-                  {% endfor %}
-                </ul>
-
-                <div class="card__footer">
-                  <button class="btn btn--primary" type="submit" id="dashboard-cancel-submit" disabled>Cancel Selected Ticket</button>
-                </div>
-              </form>
-            </div>
-            {% endif %}
-
-            <div class="stats">
-              <div class="stat">
-                <div class="stat__label">Cancellable Tickets</div>
-                <div class="stat__value stat__value--navy">{{ cancel_stats.cancellable }}</div>
-                <div class="stat__hint">Open or in-progress only</div>
-              </div>
-              <div class="stat">
-                <div class="stat__label">Cancelled This Month</div>
-                <div class="stat__value stat__value--danger">{{ cancel_stats.cancelled_month }}</div>
-                <div class="stat__hint">Previously cancelled</div>
-              </div>
-              <div class="stat">
-                <div class="stat__label">Avg. Time to Cancel</div>
-                <div class="stat__value stat__value--navy">{{ cancel_stats.avg_time }}</div>
-                <div class="stat__hint">From open to cancellation</div>
-              </div>
-            </div>
+      <!-- What's New + FAQ -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel__head">&#10024; What's New</div>
+          <div class="panel__scroll panel__scroll--news" aria-label="What's New updates">
+            <ul class="feed">
+              {% for n in news %}
+              <li class="feed__item">
+                <span class="feed__date">{{ n.date }}</span>
+                <span>
+                  <span class="feed__title">{{ n.title }}</span>
+                  <span class="tag tag--{{ n.tag_kind }}">{{ n.tag }}</span>
+                </span>
+              </li>
+              {% endfor %}
+            </ul>
           </div>
         </div>
-      </section>
 
-      <section class="dashboard-secondary">
-        <!-- What's New + FAQ -->
-        <div class="grid-2">
-          <div class="panel">
-            <div class="panel__head">What's New</div>
-            <div class="panel__scroll panel__scroll--news" aria-label="What's New updates">
-              <ul class="feed">
-                {% for n in news %}
-                <li class="feed__item">
-                  <span class="feed__date">{{ n.date }}</span>
-                  <span>
-                    <span class="feed__title">{{ n.title }}</span>
-                    <span class="tag tag--{{ n.tag_kind }}">{{ n.tag }}</span>
-                  </span>
-                </li>
-                {% endfor %}
-              </ul>
-            </div>
+        <div class="panel" id="faq-section">
+          <div class="panel__head">❓ Frequently Asked Questions</div>
+          <div class="faq-search">
+            <input
+              id="faq-search"
+              class="faq-search__input"
+              type="search"
+              placeholder="Search"
+              aria-label="Search frequently asked questions"
+            />
           </div>
-
-          <div class="panel" id="faq-section">
-            <div class="panel__head">Frequently Asked Questions</div>
-            <div class="faq-search">
-              <input
-                id="faq-search"
-                class="faq-search__input"
-                type="search"
-                placeholder="Search"
-                aria-label="Search frequently asked questions"
-              />
-            </div>
-            <div class="panel__scroll panel__scroll--faq" aria-label="Frequently asked questions list">
-              <ul class="faq">
-                {% for q in faqs %}
-                <li class="faq__item faq__item--expand">
-                  <details class="faq__details">
-                    <summary class="faq__summary">
-                      <span class="faq__q">{{ q }}</span>
-                      <span class="faq__chev">&or;</span>
-                    </summary>
-                    <div class="faq__answer">
-                      {% if loop.index == 1 %}
-                      Use the <strong>Create a Ticket</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.
-                      {% elif loop.index == 2 %}
-                      Visit the <strong>Ticket Timeline</strong> section to view your submitted tickets, monitor their status, and open each ticket's details from the View action.
-                      {% elif loop.index == 3 %}
-                      A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.
-                      {% elif loop.index == 4 %}
-                      A PIR summarizes a significant service incident, including its impact, root cause, resolution, and the actions taken to help prevent similar issues in the future.
-                      {% endif %}
-                    </div>
-                  </details>
-                </li>
-                {% endfor %}
-              </ul>
-            </div>
+          <div class="panel__scroll panel__scroll--faq" aria-label="Frequently asked questions list">
+            <ul class="faq">
+              {% for q in faqs %}
+              <li class="faq__item faq__item--expand">
+                <details class="faq__details">
+                  <summary class="faq__summary">
+                    <span class="faq__q">{{ q }}</span>
+                    <span class="faq__chev">&or;</span>
+                  </summary>
+                  <div class="faq__answer">
+                    {% if loop.index == 1 %}
+                    Use the <strong>Create a Ticket</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.
+                    {% elif loop.index == 2 %}
+                    Visit the <strong>Ticket Details</strong> page to view your submitted tickets, monitor their status, and review updates from the support team.
+                    {% elif loop.index == 3 %}
+                    A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.
+                    {% elif loop.index == 4 %}
+                    A PIR summarizes a significant service incident, including its impact, root cause, resolution, and the actions taken to help prevent similar issues in the future.
+                    {% endif %}
+                  </div>
+                </details>
+              </li>
+              {% endfor %}
+            </ul>
           </div>
         </div>
-      </section>
+      </div>
     </div>
   </main>
 
-  {% with footer_action = {"href": "/logout", "label": "Log Off", "icon": "&#9099;"} %}
+  {% with footer_action = {"href": "/login", "label": "Log Off", "icon": "&#9099;"} %}
     {% include "_app_footer.html" %}
   {% endwith %}
   <!-- Report a System Issue modal (opens from the "Report a system issue" link) -->
   <div class="modal-overlay" id="report-modal" hidden>
     <div class="card modal-card" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
       <div class="modal-card__head">
-        <h1 class="modal-card__title" id="report-modal-title">Report a System Issue</h1>
+        <h1 class="modal-card__title" id="report-modal-title">&#9888; Report a System Issue</h1>
         <a class="modal-card__close" href="#" data-close-report aria-label="Close">&times;</a>
       </div>
 
@@ -386,12 +186,16 @@
     (function () {
       var notificationStateKey = "mcs.dashboardNotifications";
       var notificationTargets = [
+        "ticket-details",
+        "ticket-timeline",
         "post-incident-report",
         "health-report"
       ];
 
       function defaultNotificationState() {
         return {
+          "ticket-details": 3,
+          "ticket-timeline": 0,
           "post-incident-report": 0,
           "health-report": 0
         };
@@ -475,50 +279,6 @@
       // Slower cadence for a more realistic stream of new notifications.
       setInterval(simulateIncomingNotifications, 45000);
       setTimeout(simulateIncomingNotifications, 20000 + Math.floor(Math.random() * 15000));
-
-      var dashboardViews = {
-        active: document.querySelector('[data-dashboard-view="active"]'),
-        history: document.querySelector('[data-dashboard-view="history"]')
-      };
-      var dashboardTimeline = document.querySelector('.dashboard-timeline');
-      var initialDashboardView = dashboardTimeline ? dashboardTimeline.getAttribute('data-initial-view') : 'active';
-
-      function showDashboardView(view) {
-        var isHistory = view === "history";
-        var isCancel = view === "cancel";
-        if (dashboardViews.active) dashboardViews.active.hidden = isHistory || isCancel;
-        if (dashboardViews.history) dashboardViews.history.hidden = !isHistory;
-        var cancelView = document.querySelector('[data-dashboard-view="cancel"]');
-        if (cancelView) cancelView.hidden = !isCancel;
-        if (isHistory) {
-          window.location.hash = "ticket-history";
-        } else if (isCancel) {
-          window.location.hash = "ticket-cancel";
-        } else if (window.location.hash === "#ticket-history" || window.location.hash === "#ticket-cancel") {
-          history.replaceState(null, "", window.location.pathname + window.location.search);
-        }
-      }
-
-      document.querySelectorAll('[data-dashboard-view-trigger]').forEach(function (link) {
-        link.addEventListener("click", function (e) {
-          e.preventDefault();
-          showDashboardView(link.getAttribute("data-dashboard-view-trigger"));
-        });
-      });
-
-      if (window.location.hash === "#ticket-history") {
-        showDashboardView("history");
-      } else if (window.location.hash === "#ticket-cancel" || initialDashboardView === "cancel") {
-        showDashboardView("cancel");
-      }
-
-      var dashboardCancelForm = document.getElementById("dashboard-cancel-form");
-      if (dashboardCancelForm) {
-        var dashboardCancelSubmit = document.getElementById("dashboard-cancel-submit");
-        dashboardCancelForm.addEventListener("change", function () {
-          dashboardCancelSubmit.disabled = !dashboardCancelForm.querySelector('input[name="ticket"]:checked');
-        });
-      }
 
       var faqSearchInput = document.getElementById("faq-search");
       if (faqSearchInput) {
