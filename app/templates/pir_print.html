@@ -8,7 +8,7 @@
   <style>
     @page {
       size: Letter portrait;
-      margin: 0.5in;
+      margin: 0.32in;
     }
 
     body {
@@ -17,7 +17,7 @@
       color: #1f2937;
       background: #f6f8fb;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.35;
     }
 
     .report {
@@ -28,7 +28,7 @@
     }
 
     .report-header {
-      padding: 20px 24px;
+      padding: 14px 16px;
       background: linear-gradient(120deg, #0f172a, #1f4d8a);
       color: #ffffff;
       border-bottom: 1px solid #2c4f80;
@@ -44,32 +44,32 @@
 
     .report-title {
       margin: 0;
-      font-size: 24px;
+      font-size: 20px;
       font-weight: 700;
     }
 
     .report-subtitle {
-      margin: 8px 0 0;
+      margin: 4px 0 0;
       max-width: 90%;
       color: #d6e2ff;
     }
 
     .report-body {
-      padding: 22px 24px 26px;
+      padding: 14px 16px 16px;
     }
 
     .meta-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .meta-item {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 8px 10px;
     }
 
     .meta-label {
@@ -88,26 +88,26 @@
     }
 
     .summary-strip {
-      padding: 12px 14px;
+      padding: 8px 10px;
       border-left: 4px solid #2563eb;
       background: #eff6ff;
       border-radius: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
       color: #1e3a8a;
     }
 
     .kpis {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .kpi {
       background: #ffffff;
       border: 1px solid #dbe4f0;
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 8px 10px;
     }
 
     .kpi-label {
@@ -126,34 +126,34 @@
     }
 
     .section {
-      margin-top: 16px;
+      margin-top: 10px;
       page-break-inside: avoid;
       break-inside: avoid;
     }
 
     .section-title {
-      margin: 0 0 8px;
-      font-size: 16px;
+      margin: 0 0 6px;
+      font-size: 14px;
       color: #0f172a;
       border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
     }
 
     .section-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 8px;
     }
 
     .panel {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 8px 10px;
     }
 
     .panel h3 {
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       font-size: 13px;
       color: #0f172a;
     }
@@ -165,34 +165,45 @@
 
     .panel ul,
     .panel ol {
-      margin: 6px 0 0 18px;
+      margin: 4px 0 0 16px;
       padding: 0;
       color: #334155;
     }
 
     .list-card {
-      margin-top: 10px;
+      margin-top: 8px;
       background: #ffffff;
       border: 1px solid #dbe4f0;
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 8px 10px;
     }
 
     .list-card h3 {
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       font-size: 13px;
       color: #0f172a;
     }
 
     .list-card ul {
       margin: 0;
-      padding-left: 18px;
+      padding-left: 16px;
       color: #334155;
     }
 
+    .list-card ol {
+      margin: 0;
+      padding-left: 16px;
+      color: #334155;
+    }
+
+    .list-card li,
+    .panel li {
+      margin: 2px 0;
+    }
+
     .footer-note {
-      margin-top: 18px;
-      padding-top: 10px;
+      margin-top: 10px;
+      padding-top: 8px;
       border-top: 1px solid #e2e8f0;
       color: #64748b;
       font-size: 10px;
