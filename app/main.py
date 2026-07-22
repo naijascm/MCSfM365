@@ -1,4 +1,3 @@
-import hashlib
 import io
 import re
 import shutil
@@ -21,35 +20,6 @@ app = FastAPI()
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
-
-PUBLIC_PATHS = {
-    "/",
-    "/login",
-    "/report",
-    "/logout",
-}
-
-
-def is_public_request(request: Request) -> bool:
-    path = request.url.path
-    if path.startswith("/static/"):
-        return True
-    if path in PUBLIC_PATHS:
-        return True
-    if path == "/dashboard" and request.method.upper() == "POST":
-        return True
-    return False
-
-
-@app.middleware("http")
-async def require_login(request: Request, call_next):
-    if is_public_request(request):
-        return await call_next(request)
-
-    if request.cookies.get("user_email"):
-        return await call_next(request)
-
-    return RedirectResponse(url="/login", status_code=302)
 
 EDGE_CANDIDATES = [
     shutil.which("msedge"),
@@ -412,18 +382,9 @@ def validate_credentials(email, password):
 
 @app.get("/login", response_class=HTMLResponse)
 async def login(request: Request):
-    if request.cookies.get("user_email"):
-        return RedirectResponse(url="/dashboard", status_code=302)
     return templates.TemplateResponse(
         request=request, name="login.html", context={"title": "MCS"},
     )
-
-
-@app.get("/logout")
-async def logout():
-    response = RedirectResponse(url="/login", status_code=302)
-    response.delete_cookie("user_email", path="/")
-    return response
 
 
 @app.get("/dashboard", response_class=HTMLResponse)
@@ -431,17 +392,7 @@ async def dashboard(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={
-            "title": "MCS",
-            "news": NEWS,
-            "faqs": FAQS,
-            "nav_items": [],
-            "tickets": get_active_tickets(),
-            "stats": ACTIVE_STATS,
-            "history_tickets": HISTORY_TICKETS,
-            "history_stats": HISTORY_STATS,
-            "cancel_stats": CANCEL_STATS,
-        },
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
 
 
@@ -473,44 +424,11 @@ async def dashboard_post(
     response = templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={
-            "title": "MCS",
-            "news": NEWS,
-            "faqs": FAQS,
-            "nav_items": [],
-            "tickets": get_active_tickets(),
-            "stats": ACTIVE_STATS,
-            "history_tickets": HISTORY_TICKETS,
-            "history_stats": HISTORY_STATS,
-            "cancel_stats": CANCEL_STATS,
-        },
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
     )
     # Remember the signed-in user so their name shows in the header everywhere.
     response.set_cookie("user_email", email.strip(), max_age=86400, path="/")
     return response
-
-
-@app.post("/dashboard/cancel", response_class=HTMLResponse)
-async def dashboard_cancel_submit(request: Request, ticket: str = Form("")):
-    if ticket:
-        CANCELLED_TICKET_IDS.add(ticket)
-    return templates.TemplateResponse(
-        request=request,
-        name="dashboard.html",
-        context={
-            "title": "MCS",
-            "news": NEWS,
-            "faqs": FAQS,
-            "nav_items": [],
-            "tickets": get_active_tickets(),
-            "stats": ACTIVE_STATS,
-            "history_tickets": HISTORY_TICKETS,
-            "history_stats": HISTORY_STATS,
-            "cancel_stats": CANCEL_STATS,
-            "cancelled_id": ticket,
-            "dashboard_view": "cancel",
-        },
-    )
 
 
 # Escalation lifecycle steps with their timestamps, in order.
