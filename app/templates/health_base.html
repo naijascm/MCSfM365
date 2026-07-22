@@ -14,25 +14,8 @@
       <div class="dash__brand"><span aria-hidden="true">&#128200;</span> MCSFM365</div>
       <a class="dash__back" href="/dashboard">&larr; Go Back</a>
       <nav class="dash__nav">
-        {% set group_keys = ['journey', 'metrics', 'trends'] %}
         {% for item in health_nav %}
-          {% if item.key in ['metrics', 'trends'] %}
-            {# rendered inside the Escalation Journey dropdown below #}
-          {% elif item.key == 'journey' %}
-          <div class="dash__nav-group {% if active in group_keys %}is-open{% endif %}">
-            <div class="dash__nav-group__head">
-              <a class="dash__nav-item {% if item.key == active %}dash__nav-item--active{% endif %}" href="{{ item.href }}">{{ item.icon|safe }} {{ item.label }}</a>
-              <button type="button" class="dash__nav-caret" aria-label="Show Key Metrics and Historical Trends" aria-expanded="{{ 'true' if active in group_keys else 'false' }}">&#9662;</button>
-            </div>
-            <div class="dash__nav-sub">
-              {% for sub in health_nav if sub.key in ['metrics', 'trends'] %}
-              <a class="dash__nav-item dash__nav-sub__item {% if sub.key == active %}dash__nav-item--active{% endif %}" href="{{ sub.href }}">{{ sub.icon|safe }} {{ sub.label }}</a>
-              {% endfor %}
-            </div>
-          </div>
-          {% else %}
           <a class="dash__nav-item {% if item.key == active %}dash__nav-item--active{% endif %}" href="{{ item.href }}">{{ item.icon|safe }} {{ item.label }}</a>
-          {% endif %}
         {% endfor %}
       </nav>
       <div class="dash__foot">
