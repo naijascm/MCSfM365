@@ -977,13 +977,19 @@ code {
 
 /* ---- Action tiles (circular) ---- */
 .tiles {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: var(--space-5);
-  padding: 0 0 var(--space-6) 0;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-3) var(--space-6);
   margin-top: -2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .tile {
@@ -993,11 +999,39 @@ code {
   gap: var(--space-3);
   text-align: center;
   width: 140px;
+  padding: var(--space-2);
   color: var(--color-brand-navy);
   font-weight: var(--font-weight-semibold);
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
 .tile:hover { text-decoration: none; color: var(--color-brand-primary); }
+
+.tile:focus,
+.tile:focus-visible {
+  outline: none !important;
+}
+
+.tile:hover {
+  transform: translateY(-2px);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tile:focus-visible {
+  transform: translateY(-2px);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tile:focus,
+.tile:active {
+  transform: translateY(-2px);
+  background: transparent !important;
+  box-shadow: none !important;
+}
 
 /* Reserve equal label height (room for two lines) so every circle
    aligns on the same line even when a label wraps, e.g. "Post Incident Report". */
@@ -1013,18 +1047,43 @@ code {
   width: 132px;
   height: 132px;
   border-radius: var(--radius-pill);
-  background: var(--color-brand-primary);
+  background: linear-gradient(160deg, #0f6cbd 0%, #115ea3 100%);
+  border: 2px solid #d6e9fa;
   color: var(--color-text-inverse);
   display: grid;
   place-items: center;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 8px 16px rgba(17, 66, 122, 0.26);
   position: relative;
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
-.tile:hover .tile__circle { transform: translateY(-3px); background: var(--color-brand-primary-hover); }
+.tile:hover .tile__circle,
+.tile:focus-visible .tile__circle {
+  transform: translateY(-2px);
+  background: linear-gradient(160deg, #115ea3 0%, #0f548f 100%);
+  box-shadow:
+    0 0 0 4px rgba(142, 198, 255, 0.7),
+    0 12px 22px rgba(17, 66, 122, 0.3);
+}
 
-.tile--primary .tile__circle { width: 184px; height: 184px; }
+.tile:focus-visible .tile__circle {
+  box-shadow:
+    0 0 0 4px rgba(142, 198, 255, 0.9),
+    0 12px 22px rgba(17, 66, 122, 0.3);
+}
+
+.tile:focus .tile__circle,
+.tile:active .tile__circle {
+  box-shadow:
+    0 0 0 4px rgba(142, 198, 255, 0.9),
+    0 12px 22px rgba(17, 66, 122, 0.3);
+}
+
+.tile--primary {
+  margin-inline: var(--space-3);
+}
+
+.tile--primary .tile__circle { width: 170px; height: 170px; }
 
 .tile__icon {
   width: 44px;
@@ -1087,18 +1146,21 @@ code {
 }
 
 .tile__icon--pulse::before {
-  inset: 5px;
+  width: 30px;
+  height: 30px;
+  left: 7px;
+  top: 7px;
   border: 3px solid #fff;
-  border-radius: 999px;
+  border-radius: 10px;
 }
 
 .tile__icon--pulse::after {
-  width: 30px;
-  height: 3px;
-  left: 7px;
-  top: 20px;
+  width: 18px;
+  height: 18px;
+  left: 13px;
+  top: 13px;
   background: #fff;
-  clip-path: polygon(0 50%, 20% 50%, 30% 20%, 40% 78%, 52% 35%, 62% 50%, 100% 50%, 100% 100%, 0 100%);
+  clip-path: polygon(38% 0, 62% 0, 62% 38%, 100% 38%, 100% 62%, 62% 62%, 62% 100%, 38% 100%, 38% 62%, 0 62%, 0 38%, 38% 38%);
 }
 
 .tile__badge {
@@ -1791,13 +1853,13 @@ code {
   margin-top: var(--space-4);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--color-brand-primary);
+  background: #0b4f8a;
   color: var(--color-text-inverse);
   font-weight: var(--font-weight-semibold);
   box-shadow: var(--shadow-sm);
   transition: transform 0.15s ease, background 0.15s ease;
 }
-.hero__report:hover { text-decoration: none; transform: translateY(-2px); background: var(--color-brand-primary-hover); }
+.hero__report:hover { text-decoration: none; transform: translateY(-2px); background: #083f6c; }
 
 /* ---- Center + emphasize the primary "Report an Issue" tile ---- */
 .tile--primary {
