@@ -191,12 +191,12 @@ HEALTH_METRICS = [
 ]
 
 HEALTH_TRENDS = [
+    {"month": "Jan", "inc": 3, "inc_w": 30, "rec": 1, "rec_w": 20, "health": 92, "res": 21, "res_w": 70},
     {"month": "Feb", "inc": 4, "inc_w": 40, "rec": 1, "rec_w": 20, "health": 91, "res": 22, "res_w": 73},
     {"month": "Mar", "inc": 6, "inc_w": 60, "rec": 2, "rec_w": 40, "health": 89, "res": 20, "res_w": 67},
     {"month": "Apr", "inc": 3, "inc_w": 30, "rec": 1, "rec_w": 20, "health": 93, "res": 18, "res_w": 60},
     {"month": "May", "inc": 7, "inc_w": 70, "rec": 3, "rec_w": 60, "health": 88, "res": 21, "res_w": 70},
     {"month": "Jun", "inc": 9, "inc_w": 90, "rec": 4, "rec_w": 80, "health": 85, "res": 25, "res_w": 83},
-    {"month": "Jul", "inc": 5, "inc_w": 50, "rec": 3, "rec_w": 60, "health": 87, "res": 19, "res_w": 63},
 ]
 
 BENEFITS = [
@@ -209,7 +209,7 @@ BENEFITS = [
 # At-a-glance KPI cards shown above the Historical Trends table.
 TREND_SUMMARY = [
     {"label": "Avg Health Score", "value": "88.8", "delta": "+2", "dir": "up", "hint": "6-month average"},
-    {"label": "Total Incidents", "value": "34", "delta": "-11%", "dir": "up", "hint": "vs prior 6 months"},
+    {"label": "Total Incidents", "value": "32", "delta": "-11%", "dir": "up", "hint": "vs prior 6 months"},
     {"label": "Recurring Issues", "value": "14", "delta": "+1", "dir": "down", "hint": "still trending up"},
     {"label": "Avg Resolution", "value": "20.8h", "delta": "-6%", "dir": "up", "hint": "faster than before"},
 ]
@@ -217,9 +217,9 @@ TREND_SUMMARY = [
 # Plain-language takeaways rendered under the trends table.
 TREND_NOTES = [
     "Health score has stayed in the \u201cGood\u201d band (85\u201393) across all six months.",
-    "Incidents peaked in June (9) before dropping back to 5 in July.",
+    "Incidents peaked in June (9), the highest month in the period.",
     "Recurring issues remain the top watch item — up slightly over the period.",
-    "Average resolution time improved to 19h in July, the best in three months.",
+    "Average resolution time improved to 18h in April, the best in the period.",
 ]
 
 # Sidebar navigation for the Tenant Health Report (label, icon, route, key).
