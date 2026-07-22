@@ -17,7 +17,7 @@
   <section class="hero">
     <div class="hero__inner">
       <a class="hero__report" href="/report" data-open-report>
-        &#9888; Report an Issue with the Website
+        Report an Issue with the Website
       </a>
       <h1 class="hero__title">Welcome, how can we help you?</h1>
       <p class="hero__subtitle">Good morning, <strong data-user-name>{{ dashboard_user }}</strong></p>
@@ -28,35 +28,22 @@
     <div class="container">
       <!-- Action tiles -->
       <nav class="tiles">
-        <a class="tile" href="/portal" data-notif-link="ticket-timeline">
-          <span class="tile__circle">&#128197;<span class="tile__badge" data-notif-badge="ticket-timeline" hidden></span></span>
-          <span>Ticket Timeline</span>
-        </a>
         <a class="tile tile--primary" href="/portal/new">
-          <span class="tile__circle">&#127915;</span>
+          <span class="tile__circle"><span class="tile__icon tile__icon--plus" aria-hidden="true"></span></span>
           <span>Create a Ticket</span>
         </a>
         <a class="tile" href="/pir" data-notif-link="post-incident-report">
-          <span class="tile__circle">&#128203;<span class="tile__badge" data-notif-badge="post-incident-report" hidden></span></span>
+          <span class="tile__circle"><span class="tile__icon tile__icon--document" aria-hidden="true"></span><span class="tile__badge" data-notif-badge="post-incident-report" hidden></span></span>
           <span>Post Incident Report</span>
         </a>
         <a class="tile" href="/health" data-notif-link="health-report">
-          <span class="tile__circle">&#128147;<span class="tile__badge" data-notif-badge="health-report" hidden></span></span>
+          <span class="tile__circle"><span class="tile__icon tile__icon--pulse" aria-hidden="true"></span><span class="tile__badge" data-notif-badge="health-report" hidden></span></span>
           <span>Health Report</span>
         </a>
       </nav>
 
-      <!-- Active tickets timeline surfaced on the main dashboard -->
-      <section class="card mb-5 dash-tickets">
-        <div class="card__header">
-          <div>
-            <h2 class="card__title">Active Tickets</h2>
-            <p class="card__subtitle">Showing {{ tickets|length }} open or in-progress ticket{{ '' if tickets|length == 1 else 's' }}</p>
-          </div>
-          <a class="link-strong" href="/portal">Ticket Timeline &rsaquo;</a>
-        </div>
-
-        {% if tickets %}
+      <section class="panel dashboard-section dashboard-section--active-cases" aria-labelledby="active-cases-title">
+        <div class="panel__head" id="active-cases-title">Active Cases Timeline</div>
         <table class="table">
           <thead>
             <tr>
@@ -65,7 +52,7 @@
               <th>Status</th>
               <th>Priority</th>
               <th>Opened</th>
-              <th>Action</th>
+              <th>Timeline</th>
             </tr>
           </thead>
           <tbody>
@@ -82,25 +69,20 @@
               </td>
               <td><span class="priority priority--{{ t.priority }}">{{ t.priority|capitalize }}</span></td>
               <td class="cell-muted">{{ t.opened }}</td>
-              <td><a class="link-strong" href="/portal/case?ticket={{ t.id }}">View</a></td>
+              <td><a class="link-strong" href="/portal/case?ticket={{ t.id }}">View Details</a></td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
-        {% else %}
-        <div class="card__body">
-          <p class="card__subtitle">You have no active tickets right now. <a class="link-strong" href="/portal/new">Create a ticket</a>.</p>
-        </div>
-        {% endif %}
-
         <div class="card__footer">
-          <a class="link-strong" href="/portal/new">Create a ticket</a>
-          <a class="link-strong" href="/portal/history">History &rsaquo;</a>
+          <a class="link-strong" href="/portal">Open Full Ticket Timeline &rsaquo;</a>
         </div>
       </section>
 
+      <div class="dashboard-divider" aria-hidden="true"></div>
+
       <!-- What's New + FAQ -->
-      <div class="grid-2">
+      <div class="grid-2 dashboard-section dashboard-section--updates">
         <div class="panel">
           <div class="panel__head">&#10024; What's New</div>
           <div class="panel__scroll panel__scroll--news" aria-label="What's New updates">
@@ -142,7 +124,7 @@
                     {% if loop.index == 1 %}
                     Use the <strong>Create a Ticket</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.
                     {% elif loop.index == 2 %}
-                    Open the <strong>Ticket Timeline</strong> and select any ticket to view its details, monitor status, and review updates from the support team.
+                    Visit the <strong>Ticket Timeline</strong> page to view your submitted tickets, monitor their status, and open full details for each case.
                     {% elif loop.index == 3 %}
                     A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.
                     {% elif loop.index == 4 %}
@@ -217,7 +199,7 @@
 
           <div class="modal-card__actions">
             <button class="btn btn--ghost" type="button" data-close-report>Cancel</button>
-            <button class="btn btn--primary" type="submit">&#10148; Submit Report</button>
+            <button class="btn btn--primary" type="submit">Submit Report</button>
           </div>
         </form>
 
@@ -235,14 +217,12 @@
     (function () {
       var notificationStateKey = "mcs.dashboardNotifications";
       var notificationTargets = [
-        "ticket-timeline",
         "post-incident-report",
         "health-report"
       ];
 
       function defaultNotificationState() {
         return {
-          "ticket-timeline": 0,
           "post-incident-report": 0,
           "health-report": 0
         };

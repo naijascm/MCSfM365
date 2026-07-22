@@ -1,4 +1,5 @@
 import io
+import re
 import shutil
 import subprocess
 import tempfile
@@ -8,7 +9,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from threading import Lock
-from fastapi import FastAPI, Request, Form
+from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, Response, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -58,6 +59,9 @@ def get_active_tickets():
     return [t for t in ACTIVE_TICKETS if t["id"] not in CANCELLED_TICKET_IDS]
 
 HISTORY_TICKETS = [
+    {"id": "TKT-1042", "subject": "Login page not loading", "status": "resolved", "opened": "2026-07-10", "closed": "2026-07-11", "duration": "1 day"},
+    {"id": "TKT-1039", "subject": "Password reset email not received", "status": "resolved", "opened": "2026-07-09", "closed": "2026-07-10", "duration": "1 day"},
+    {"id": "TKT-1031", "subject": "Export to CSV throws an error", "status": "closed", "opened": "2026-07-07", "closed": "2026-07-08", "duration": "1 day"},
     {"id": "TKT-1020", "subject": "Profile picture upload failing", "status": "resolved", "opened": "2026-06-28", "closed": "2026-07-01", "duration": "3 days"},
     {"id": "TKT-1015", "subject": "Two-factor auth code not working", "status": "closed", "opened": "2026-06-22", "closed": "2026-06-25", "duration": "3 days"},
     {"id": "TKT-1009", "subject": "Invoice PDF not generating", "status": "resolved", "opened": "2026-06-15", "closed": "2026-06-18", "duration": "3 days"},
@@ -66,7 +70,7 @@ HISTORY_TICKETS = [
     {"id": "TKT-0991", "subject": "Email notifications duplicating", "status": "resolved", "opened": "2026-05-25", "closed": "2026-05-27", "duration": "2 days"},
 ]
 
-HISTORY_STATS = {"resolved": 4, "closed": 2, "avg_resolution": "2.3d", "this_month": 3}
+HISTORY_STATS = {"resolved": 6, "closed": 3, "avg_resolution": "1.9d", "this_month": 6}
 
 CANCEL_STATS = {"cancellable": 5, "cancelled_month": 1, "avg_time": "2d"}
 
@@ -117,7 +121,7 @@ CASE = {
 CASE_TIMELINE = [
     {"kind": "done", "title": "Case Created", "time": "Jun 14, 2024 10:00 AM", "desc": "Case opened by support team automatically via monitoring alert."},
     {"kind": "", "title": "Case Assigned", "time": "Jun 14, 2024 10:15 AM", "desc": "Assigned to Alex Martinez (L3 Systems Engineer)."},
-    {"kind": "warning", "title": "\u26a0 No Updates Warning", "time": "Jun 15, 2024 10:00 PM", "desc": "System generated: Case has not been updated in 24+ hours."},
+    {"kind": "warning", "title": "No Updates Warning", "time": "Jun 15, 2024 10:00 PM", "desc": "System generated: Case has not been updated in 24+ hours."},
 ]
 
 ESCALATION = [
@@ -136,11 +140,139 @@ QUICK_INFO = {
 
 
 # ---- Post-Incident Report data ----
-PIR_INCIDENT = {
-    "service": "Azure API Gateway",
-    "id": "INC-2026-8714",
-    "date": "2026-07-10 14:03 UTC",
-}
+PIR_REPORTS = [
+    {
+        "ticket": "TKT-1042",
+        "customer": "Northbridge Financial Group",
+        "contact": "jane.cooper@contoso.com",
+        "opened": "2026-07-10 14:01 UTC",
+        "incident": {
+            "service": "Azure API Gateway",
+            "id": "INC-2026-8714",
+            "date": "2026-07-10 14:03 UTC",
+        },
+        "severity": "SEV 2",
+        "status": "Resolved",
+        "region": "East US",
+        "impacted": "~84,000 users",
+        "duration": "41 minutes",
+        "summary": "Sign-in requests were blocked by a zero-value request-limit setting.",
+        "details": {
+            "affected_services": "Azure API Gateway, Auth Service - East US",
+            "timeline_summary": "Monitoring detected the issue within minutes, rollback started at 14:09 UTC, and service recovered by 14:46 UTC.",
+            "customer_experience": "Users in East US could not sign in to Teams, OneDrive, and Outlook during the incident window.",
+            "business_impact": "Sign-in disruptions affected business-hour productivity and delayed collaboration workflows.",
+            "time_to_detect": "4 minutes",
+            "time_to_resolve": "41 minutes",
+            "detection_method": "Automated error-rate monitoring alerted the on-call engineer.",
+            "reported_by": "On-call engineer via monitoring alert and customer escalation.",
+            "fix_steps": "The team identified the faulty configuration and rolled back the deployment safely.",
+            "customer_comms": "An advisory was posted in Service Health and account teams shared updates with impacted customers.",
+            "simple_explanation": "A sign-in gateway limit was accidentally set to zero, which blocked all requests.",
+            "cause": "A configuration value was set to zero and bypassed pre-deployment validation.",
+            "fix": "Rollback to a validated gateway configuration and verification checks.",
+            "worse_factors": [
+                "No guardrail for zero-value gateway limits.",
+                "Validation rules did not block the risky config.",
+                "Deployment review checklist missed this scenario.",
+            ],
+            "trace_steps": [
+                "Sign-in failures spiked in East US.",
+                "Gateway logs pointed to rejected requests.",
+                "Config diff identified a zero request-limit value.",
+                "Rollback restored healthy authentication traffic.",
+            ],
+        },
+    },
+    {
+        "ticket": "TKT-1039",
+        "customer": "Fabrikam Retail",
+        "contact": "maria.chen@fabrikam.com",
+        "opened": "2026-07-08 09:10 UTC",
+        "incident": {
+            "service": "Microsoft 365 Identity",
+            "id": "INC-2026-8642",
+            "date": "2026-07-08 09:17 UTC",
+        },
+        "severity": "SEV 3",
+        "status": "Resolved",
+        "region": "North America",
+        "impacted": "~12,600 users",
+        "duration": "27 minutes",
+        "summary": "Password reset mail queue delays caused OTP and reset messages to arrive late.",
+        "details": {
+            "affected_services": "Microsoft 365 Identity, Password Reset Mail Queue",
+            "timeline_summary": "Queue saturation was detected quickly, mail workers were scaled up, and backlog cleared in under half an hour.",
+            "customer_experience": "Users requesting password resets saw delayed OTP and reset emails.",
+            "business_impact": "Helpdesk load increased due to login recovery delays across multiple customer teams.",
+            "time_to_detect": "3 minutes",
+            "time_to_resolve": "27 minutes",
+            "detection_method": "Mailbox delivery latency alerts triggered as queue processing time rose.",
+            "reported_by": "Identity SRE and support desk escalations.",
+            "fix_steps": "Engineers increased worker capacity, rebalanced queue partitions, and replayed delayed jobs.",
+            "customer_comms": "Customers were informed via Service Health and direct admin-center messaging.",
+            "simple_explanation": "Reset emails were delayed because the delivery queue became overloaded.",
+            "cause": "A burst of reset requests exceeded queue worker capacity after a traffic spike.",
+            "fix": "Scale-out of queue processors and capacity threshold tuning.",
+            "worse_factors": [
+                "Queue auto-scale threshold was too conservative.",
+                "Alert thresholds focused on failures, not latency.",
+                "Retry burst amplified queue pressure.",
+            ],
+            "trace_steps": [
+                "Reset requests increased sharply.",
+                "Queue depth and latency crossed alert thresholds.",
+                "Worker pool was scaled and partition ownership rebalanced.",
+                "Queued messages drained and normal latency returned.",
+            ],
+        },
+    },
+    {
+        "ticket": "TKT-1031",
+        "customer": "Wingtip Logistics",
+        "contact": "ops@wingtiplogistics.com",
+        "opened": "2026-07-05 18:30 UTC",
+        "incident": {
+            "service": "Power BI Export Service",
+            "id": "INC-2026-8518",
+            "date": "2026-07-05 18:42 UTC",
+        },
+        "severity": "SEV 2",
+        "status": "Mitigated",
+        "region": "Global",
+        "impacted": "Enterprise export jobs",
+        "duration": "1 hour 6 minutes",
+        "summary": "A backend package mismatch caused CSV export jobs to fail with a 500 response.",
+        "details": {
+            "affected_services": "Power BI Export Service, Reporting API",
+            "timeline_summary": "Error rates rose after deployment, rollback reduced failures, and a patched build completed mitigation.",
+            "customer_experience": "Customers saw export failures while generating CSV reports from dashboards.",
+            "business_impact": "Operations and finance teams were temporarily blocked from scheduled reporting workflows.",
+            "time_to_detect": "6 minutes",
+            "time_to_resolve": "1 hour 6 minutes",
+            "detection_method": "API 500-rate alarms fired after export worker rollout.",
+            "reported_by": "Observability alerts and customer incident tickets.",
+            "fix_steps": "The release was rolled back, dependency versions were pinned, and failed exports were replayed.",
+            "customer_comms": "Status updates were posted to Service Health with follow-up guidance for export retries.",
+            "simple_explanation": "A dependency mismatch in the export backend caused report generation failures.",
+            "cause": "Incompatible package versions were deployed to export worker nodes.",
+            "fix": "Rollback and republish with pinned compatible dependencies.",
+            "worse_factors": [
+                "Dependency contract checks were incomplete.",
+                "Canary traffic did not include large export workloads.",
+                "Retry behavior increased load on unhealthy workers.",
+            ],
+            "trace_steps": [
+                "Export API 500 errors increased after deploy.",
+                "Error traces identified dependency mismatch on worker startup.",
+                "Rollback restored baseline success rates.",
+                "Patched build redeployed with version pinning.",
+            ],
+        },
+    },
+]
+
+PIR_INCIDENT = PIR_REPORTS[0]["incident"]
 
 PIR_IMMEDIATE_ACTIONS = [
     {"title": "Audit your current deployment configs", "desc": "Review all gateway and auth service settings for zero or null values in request-limit fields before your next deployment."},
@@ -155,82 +287,6 @@ PIR_PREVENTION = [
     {"title": "Set up automated rollback triggers", "desc": "Configure your monitoring system to automatically revert a deployment if error rates exceed a set threshold within minutes of going live."},
     {"title": "Run a tabletop exercise for this scenario", "desc": "Have your on-call team simulate a zero-value config incident so detection and rollback steps are practiced before a real incident occurs."},
 ]
-
-# Closed incidents that have a published Post-Incident Report. The flagship
-# Azure API Gateway incident keeps the full multi-section report; the others
-# open a concise one-page PIR built from the fields below.
-PIR_LIST = [
-    {
-        "id": PIR_INCIDENT["id"],
-        "service": PIR_INCIDENT["service"],
-        "date": PIR_INCIDENT["date"],
-        "severity": "SEV 2 — High",
-        "severity_kind": "medium",
-        "status": "Resolved",
-        "detailed": True,
-    },
-    {
-        "id": "INC-2026-8702",
-        "service": "Exchange Online",
-        "date": "2026-07-03 09:18 UTC",
-        "severity": "SEV 1 — Critical",
-        "severity_kind": "high",
-        "status": "Resolved",
-        "detailed": False,
-        "users_affected": "~120,000 — North America",
-        "duration": "1h 12m",
-        "summary": "A backend mailbox database failover did not complete cleanly after routine storage maintenance, leaving a subset of mailboxes temporarily unreachable.",
-        "impact": "Affected users saw delays sending and receiving mail and intermittent errors opening Outlook on the web. Messages were queued and delivered once the database was back online — no mail was lost.",
-        "root_cause": "A storage node was drained for maintenance before its replica had fully synchronized, so the automatic failover stalled. Engineers forced the failover to a healthy replica to restore access. The maintenance runbook now verifies replica sync before a node is drained.",
-    },
-    {
-        "id": "INC-2026-8655",
-        "service": "SharePoint Online",
-        "date": "2026-06-21 16:40 UTC",
-        "severity": "SEV 3 — Moderate",
-        "severity_kind": "low",
-        "status": "Resolved",
-        "detailed": False,
-        "users_affected": "~8,500 — West Europe",
-        "duration": "38 minutes",
-        "summary": "A content delivery cache misconfiguration caused some SharePoint document libraries to load slowly or return stale thumbnails.",
-        "impact": "Users experienced slow page loads and occasionally saw outdated file previews. Documents themselves were always accessible and unaffected.",
-        "root_cause": "A cache-invalidation rule was scoped too broadly during a configuration change, forcing repeated cache misses. Reverting the rule immediately restored normal performance; config changes to cache rules now require peer review.",
-    },
-    {
-        "id": "INC-2026-8601",
-        "service": "Microsoft Teams",
-        "date": "2026-06-09 11:27 UTC",
-        "severity": "SEV 2 — High",
-        "severity_kind": "medium",
-        "status": "Resolved",
-        "detailed": False,
-        "users_affected": "~46,000 — Global",
-        "duration": "54 minutes",
-        "summary": "A presence-service deployment introduced a memory leak that gradually degraded chat message delivery and presence updates.",
-        "impact": "Users saw delayed chat messages and stale online/offline presence indicators. Calls and meetings continued to work normally throughout the incident.",
-        "root_cause": "A new build failed to release connection objects under sustained load, exhausting memory on presence servers. Rolling back the build and recycling the affected servers restored service; load tests now include a sustained soak phase.",
-    },
-    {
-        "id": "INC-2026-8540",
-        "service": "Power BI Service",
-        "date": "2026-05-28 20:05 UTC",
-        "severity": "SEV 3 — Moderate",
-        "severity_kind": "low",
-        "status": "Resolved",
-        "detailed": False,
-        "users_affected": "~3,200 — Australia East",
-        "duration": "1h 05m",
-        "summary": "Scheduled dataset refreshes queued but did not run for a subset of workspaces in a single region.",
-        "impact": "Affected dashboards showed data that was up to an hour stale. Report viewing and manual refresh continued to work; only scheduled refreshes were delayed.",
-        "root_cause": "A regional refresh worker pool ran out of available slots after a capacity setting was applied incorrectly. Restoring the correct capacity and draining the backlog cleared the queue; capacity changes now trigger an automated post-change health check.",
-    },
-]
-
-
-# Look up a closed incident's PIR entry by its incident id.
-def get_pir(incident_id):
-    return next((p for p in PIR_LIST if p["id"] == incident_id), None)
 
 
 # ---- Tenant Health Report data ----
@@ -350,8 +406,13 @@ async def dashboard(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": [],
-                 "tickets": get_active_tickets(), "active_stats": ACTIVE_STATS},
+        context={
+            "title": "MCS",
+            "news": NEWS,
+            "faqs": FAQS,
+            "tickets": get_active_tickets(),
+            "nav_items": [],
+        },
     )
 
 
@@ -383,8 +444,13 @@ async def dashboard_post(
     response = templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": [],
-                 "tickets": get_active_tickets(), "active_stats": ACTIVE_STATS},
+        context={
+            "title": "MCS",
+            "news": NEWS,
+            "faqs": FAQS,
+            "tickets": get_active_tickets(),
+            "nav_items": [],
+        },
     )
     # Remember the signed-in user so their name shows in the header everywhere.
     response.set_cookie("user_email", email.strip(), max_age=86400, path="/")
@@ -541,16 +607,7 @@ async def portal_new_submit(
 
 @app.get("/portal/history", response_class=HTMLResponse)
 async def portal_history(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="portal_history.html",
-        context={
-            "title": "MCS",
-            "breadcrumb": "Ticket History",
-            "tickets": HISTORY_TICKETS,
-            "stats": HISTORY_STATS,
-        },
-    )
+    return RedirectResponse(url="/portal", status_code=302)
 
 
 @app.get("/portal/cancel", response_class=HTMLResponse)
@@ -599,11 +656,25 @@ async def report_post(request: Request):
     )
 
 
-def _pir_context(active: str, **extra):
+def _pir_report_for_ticket(ticket: str | None):
+    if ticket:
+        for report in PIR_REPORTS:
+            if report["ticket"] == ticket:
+                return report
+        return None
+    return PIR_REPORTS[0]
+
+
+def _pir_context(active: str, ticket: str | None = None, **extra):
+    selected = _pir_report_for_ticket(ticket)
+    if selected is None:
+        raise HTTPException(status_code=404, detail=f"No PIR is available for ticket '{ticket}'.")
     context = {
         "title": "MCS",
-        "incident": PIR_INCIDENT,
+        "incident": selected["incident"],
         "active": active,
+        "ticket": selected["ticket"],
+        "report_meta": selected,
     }
     context.update(extra)
     return context
@@ -623,6 +694,7 @@ def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
         html = urllib.request.urlopen(source_url, timeout=30).read().decode("utf-8")
         html = html.replace('href="/', f'href="{source_root}/')
         html = html.replace('src="/', f'src="{source_root}/')
+        html = re.sub(r'(<a\b[^>]*?)\s+href="[^"]*"', r"\1", html)
         html_path.write_text(html, encoding="utf-8")
 
         command = [
@@ -666,7 +738,7 @@ def build_pir_pdf_wysiwyg(source_url: str) -> bytes:
         return pdf_path.read_bytes()
 
 
-def build_pir_pdf_fallback() -> bytes:
+def build_pir_pdf_fallback(incident: dict[str, str]) -> bytes:
     buffer = io.BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=letter)
     width, height = letter
@@ -680,14 +752,14 @@ def build_pir_pdf_fallback() -> bytes:
         pdf.drawString(54, y, text)
         y -= gap
 
-    pdf.setTitle(f"PIR {PIR_INCIDENT['id']}")
+    pdf.setTitle(f"PIR {incident['id']}")
     pdf.setFont("Helvetica-Bold", 14)
     line("Post-Incident Report", 20)
 
     pdf.setFont("Helvetica", 11)
-    line(f"Service: {PIR_INCIDENT['service']}")
-    line(f"Incident ID: {PIR_INCIDENT['id']}")
-    line(f"Date: {PIR_INCIDENT['date']}", 22)
+    line(f"Service: {incident['service']}")
+    line(f"Incident ID: {incident['id']}")
+    line(f"Date: {incident['date']}", 22)
 
     pdf.setFont("Helvetica-Bold", 12)
     line("Immediate Actions", 18)
@@ -729,65 +801,52 @@ def _set_cached_pir_pdf(cache_key: str, content: bytes):
 
 
 @app.get("/pir", response_class=HTMLResponse)
-async def pir_list(request: Request):
-    # Landing page: a selectable table of closed incidents that have a PIR.
+async def pir_ticket_list(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="pir_list.html",
-        context={"title": "MCS", "pir_list": PIR_LIST},
+        name="pir_index.html",
+        context={
+            "title": "MCS",
+            "pir_reports": PIR_REPORTS,
+        },
     )
 
 
-@app.get("/pir/report", response_class=HTMLResponse)
-async def pir_overview(request: Request):
-    # Full multi-section report for the flagship Azure API Gateway incident.
+@app.get("/pir/overview", response_class=HTMLResponse)
+async def pir_overview(request: Request, ticket: str | None = None):
     return templates.TemplateResponse(
         request=request,
         name="pir_overview.html",
-        context=_pir_context("overview"),
-    )
-
-
-@app.get("/pir/incident", response_class=HTMLResponse)
-async def pir_incident(request: Request, id: str = ""):
-    # Concise one-page PIR for a selected closed incident.
-    incident = get_pir(id)
-    if incident is None:
-        return RedirectResponse(url="/pir", status_code=302)
-    if incident.get("detailed"):
-        return RedirectResponse(url="/pir/report", status_code=302)
-    return templates.TemplateResponse(
-        request=request,
-        name="pir_incident.html",
-        context={"title": "MCS", "incident": incident},
+        context=_pir_context("overview", ticket=ticket),
     )
 
 
 @app.get("/pir/impact", response_class=HTMLResponse)
-async def pir_impact(request: Request):
+async def pir_impact(request: Request, ticket: str | None = None):
     return templates.TemplateResponse(
         request=request,
         name="pir_impact.html",
-        context=_pir_context("impact"),
+        context=_pir_context("impact", ticket=ticket),
     )
 
 
 @app.get("/pir/detection", response_class=HTMLResponse)
-async def pir_detection(request: Request):
+async def pir_detection(request: Request, ticket: str | None = None):
     return templates.TemplateResponse(
         request=request,
         name="pir_detection.html",
-        context=_pir_context("detection"),
+        context=_pir_context("detection", ticket=ticket),
     )
 
 
 @app.get("/pir/actions", response_class=HTMLResponse)
-async def pir_actions(request: Request):
+async def pir_actions(request: Request, ticket: str | None = None):
     return templates.TemplateResponse(
         request=request,
         name="pir_actions.html",
         context=_pir_context(
             "actions",
+            ticket=ticket,
             immediate_actions=PIR_IMMEDIATE_ACTIONS,
             prevention=PIR_PREVENTION,
         ),
@@ -795,57 +854,61 @@ async def pir_actions(request: Request):
 
 
 @app.get("/pir/base", response_class=HTMLResponse)
-async def pir_base_preview(request: Request):
+async def pir_base_preview(request: Request, ticket: str | None = None):
     return templates.TemplateResponse(
         request=request,
         name="pir_base.html",
-        context=_pir_context("overview"),
+        context=_pir_context("overview", ticket=ticket),
     )
 
 
 @app.get("/pir/print", response_class=HTMLResponse)
-async def pir_print(request: Request):
+async def pir_print(request: Request, ticket: str | None = None):
+    selected = _pir_report_for_ticket(ticket)
+    if selected is None:
+        raise HTTPException(status_code=404, detail=f"No PIR is available for ticket '{ticket}'.")
     return templates.TemplateResponse(
         request=request,
         name="pir_print.html",
         context={
             "title": "MCS",
-            "incident": PIR_INCIDENT,
+            "ticket": selected["ticket"],
+            "incident": selected["incident"],
+            "report_meta": selected,
             "immediate_actions": PIR_IMMEDIATE_ACTIONS,
             "prevention": PIR_PREVENTION,
-            "print_pages": [
-                {"section": "overview", "active": "overview"},
-                {"section": "impact", "active": "impact"},
-                {"section": "detection", "active": "detection"},
-                {"section": "actions", "active": "actions"},
-            ],
+            "active": "overview",
         },
     )
 
 
 @app.get("/pir/download")
-def pir_download(request: Request):
-    cache_key = f"pir::{PIR_INCIDENT['id']}"
+def pir_download(request: Request, ticket: str | None = None):
+    selected = _pir_report_for_ticket(ticket)
+    if selected is None:
+        raise HTTPException(status_code=404, detail=f"No PIR is available for ticket '{ticket}'.")
+    incident = selected["incident"]
+    cache_key = f"pir::{incident['id']}"
     cached_content = _get_cached_pir_pdf(cache_key)
     if cached_content is not None:
-        filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
+        filename = f"pir-{incident['id'].lower()}-full-report.pdf"
         return Response(
             content=cached_content,
             media_type="application/pdf",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
 
-    source_url = str(request.base_url).rstrip("/") + "/pir/print"
+    source_url = str(request.base_url).rstrip("/") + f"/pir/print?ticket={selected['ticket']}"
     try:
         content = build_pir_pdf_wysiwyg(source_url)
     except Exception:
         try:
-            content = build_pir_pdf_fallback()
+            content = build_pir_pdf_fallback(incident)
         except Exception:
-            return RedirectResponse(url="/pir/print", status_code=307)
+            return RedirectResponse(url=f"/pir/print?ticket={selected['ticket']}", status_code=307)
 
     _set_cached_pir_pdf(cache_key, content)
-    filename = f"pir-{PIR_INCIDENT['id'].lower()}-full-report.pdf"
+    filename = f"pir-{incident['id'].lower()}-full-report.pdf"
     return Response(
         content=content,
         media_type="application/pdf",

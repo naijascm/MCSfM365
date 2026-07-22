@@ -6,30 +6,28 @@
     <div class="pir-cols">
       <div>
         <h3 class="pir-colhead">What customers experienced</h3>
-        <p>Users in East US couldn't sign in and saw error messages when trying to access
-          Microsoft services, including Teams and OneDrive.</p>
+        <p>{{ report_meta.details.customer_experience }}</p>
         <div class="pir-field">
           <div class="pir-field__label">Customers affected</div>
-          <strong>~84,000 users — East US</strong>
+          <strong>{{ report_meta.impacted }}</strong>
         </div>
         <div class="pir-field">
           <div class="pir-field__label">How long it lasted</div>
-          <strong>41 minutes</strong> — 2:05 PM – 2:46 PM UTC
+          <strong>{{ report_meta.duration }}</strong>
         </div>
         <h3 class="pir-colhead">Effect on business</h3>
-        <p>Teams meetings and file syncing were disrupted during business hours. Some
-          enterprise accounts had their service agreement terms temporarily breached. No data was lost.</p>
+        <p>{{ report_meta.details.business_impact }}</p>
       </div>
       <div class="stats stats--stacked">
-        <div class="stat stat--tint-warn"><div class="stat__value stat__value--navy">4 minutes</div><div class="stat__label">Time to Detect</div></div>
-        <div class="stat stat--tint-info"><div class="stat__value stat__value--navy">41 minutes</div><div class="stat__label">Time to Resolve</div></div>
+        <div class="stat stat--tint-warn"><div class="stat__value stat__value--navy">{{ report_meta.details.time_to_detect }}</div><div class="stat__label">Time to Detect</div></div>
+        <div class="stat stat--tint-info"><div class="stat__value stat__value--navy">{{ report_meta.details.time_to_resolve }}</div><div class="stat__label">Time to Resolve</div></div>
       </div>
     </div>
 
     {% if show_pager %}
     <div class="pir-pager">
-      <a class="btn btn--ghost" href="/pir/report">&#8592; Overview</a>
-      <a class="btn btn--primary" href="/pir/detection">Detection &amp; Root Cause &#8594;</a>
+      <a class="btn btn--ghost" href="/pir/overview?ticket={{ ticket }}">&#8592; Overview</a>
+      <a class="btn btn--primary" href="/pir/detection?ticket={{ ticket }}">Detection &amp; Root Cause &#8594;</a>
     </div>
     {% endif %}
   </div>

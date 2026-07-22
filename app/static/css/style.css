@@ -545,6 +545,15 @@ code {
 .table tbody tr:last-child td { border-bottom: none; }
 .table tbody tr:hover { background: var(--color-surface-accent); }
 
+.table-row-link {
+  cursor: pointer;
+}
+
+.table-row-link:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: -2px;
+}
+
 .cell-id {
   font-weight: var(--font-weight-bold);
   color: var(--color-brand-primary);
@@ -1022,7 +1031,6 @@ code {
   color: var(--color-text-inverse);
   display: grid;
   place-items: center;
-  font-size: 2rem;
   box-shadow: var(--shadow-md);
   position: relative;
   transition: transform 0.15s ease, background 0.15s ease;
@@ -1030,7 +1038,82 @@ code {
 
 .tile:hover .tile__circle { transform: translateY(-3px); background: var(--color-brand-primary-hover); }
 
-.tile--primary .tile__circle { width: 184px; height: 184px; font-size: 3.6rem; }
+.tile--primary .tile__circle { width: 184px; height: 184px; }
+
+.tile__icon {
+  width: 44px;
+  height: 44px;
+  position: relative;
+  display: inline-block;
+}
+
+.tile__icon::before,
+.tile__icon::after {
+  content: "";
+  position: absolute;
+}
+
+.tile__icon--plus::before,
+.tile__icon--plus::after {
+  background: #fff;
+  border-radius: 999px;
+}
+
+.tile__icon--plus::before {
+  width: 36px;
+  height: 4px;
+  left: 4px;
+  top: 20px;
+}
+
+.tile__icon--plus::after {
+  width: 4px;
+  height: 36px;
+  left: 20px;
+  top: 4px;
+}
+
+.tile__icon--document {
+  border: 3px solid #fff;
+  border-radius: 8px;
+}
+
+.tile__icon--document::before {
+  width: 16px;
+  height: 12px;
+  right: -3px;
+  top: -3px;
+  background: var(--color-brand-primary);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  border-top: 3px solid #fff;
+  border-right: 3px solid #fff;
+  border-top-right-radius: 6px;
+}
+
+.tile__icon--document::after {
+  width: 22px;
+  height: 3px;
+  left: 9px;
+  top: 12px;
+  background: #fff;
+  box-shadow: 0 8px 0 #fff, 0 16px 0 #fff;
+  border-radius: 999px;
+}
+
+.tile__icon--pulse::before {
+  inset: 5px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+}
+
+.tile__icon--pulse::after {
+  width: 30px;
+  height: 3px;
+  left: 7px;
+  top: 20px;
+  background: #fff;
+  clip-path: polygon(0 50%, 20% 50%, 30% 20%, 40% 78%, 52% 35%, 62% 50%, 100% 50%, 100% 100%, 0 100%);
+}
 
 .tile__badge {
   position: absolute;
@@ -1051,6 +1134,34 @@ code {
 
 .tile__badge[hidden] {
   display: none !important;
+}
+
+.dashboard-section--active-cases {
+  margin-bottom: var(--space-6);
+}
+
+.dashboard-divider {
+  height: 0;
+  border-top: 3px solid #c7d6eb;
+  margin: var(--space-2) 0 var(--space-6);
+}
+
+.dashboard-section--updates {
+  margin-top: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid #d9e2f1;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #f8fbff 0%, #f2f7ff 100%);
+}
+
+@media (max-width: 860px) {
+  .dashboard-divider {
+    margin: var(--space-5) 0 var(--space-4);
+  }
+
+  .dashboard-section--updates {
+    padding: var(--space-4);
+  }
 }
 
 /* ---- Two-column panels (What's New / FAQ, Case details) ---- */
@@ -1408,6 +1519,20 @@ code {
 /* Give the PIR section headings breathing room below the subbar */
 .pir-layout .card__body { padding-top: var(--space-5); }
 
+.pir-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pir-rail__back-wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-2);
+}
+
 .pir-nav {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -1415,6 +1540,19 @@ code {
   box-shadow: var(--shadow-sm);
   padding: var(--space-2);
   height: max-content;
+}
+.pir-nav__back {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+  border: 1px solid var(--color-border);
+}
+.pir-nav__back:hover {
+  text-decoration: none;
+  background: var(--color-surface-accent);
 }
 .pir-nav__item {
   display: block;

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  {% with active_nav = "PIR", back_href = "/pir", header_action = {"label": "Download PDF", "href": "/pir/download"} %}{% include "_app_header.html" %}{% endwith %}
+  {% with active_nav = "PIR", header_action = {"label": "Download PDF", "href": "/pir/download?ticket=" ~ ticket} %}{% include "_app_header.html" %}{% endwith %}
 
   <div class="pir-subbar">
     <div>
@@ -28,12 +28,18 @@
   <main class="page">
     <div class="container">
       <div class="pir-layout">
-        <nav class="pir-nav">
-          <a class="pir-nav__item {% if active == 'overview' %}pir-nav__item--active{% endif %}" href="/pir/report">Overview</a>
-          <a class="pir-nav__item {% if active == 'impact' %}pir-nav__item--active{% endif %}" href="/pir/impact">Customer Impact</a>
-          <a class="pir-nav__item {% if active == 'detection' %}pir-nav__item--active{% endif %}" href="/pir/detection">Detection &amp; Root Cause</a>
-          <a class="pir-nav__item {% if active == 'actions' %}pir-nav__item--active{% endif %}" href="/pir/actions">Actions &amp; Prevention</a>
-        </nav>
+        <aside class="pir-rail" aria-label="PIR navigation rail">
+          <div class="pir-rail__back-wrap">
+            <a class="pir-nav__back" href="/pir">&larr; Go Back</a>
+          </div>
+
+          <nav class="pir-nav">
+            <a class="pir-nav__item {% if active == 'overview' %}pir-nav__item--active{% endif %}" href="/pir/overview?ticket={{ ticket }}">Overview</a>
+            <a class="pir-nav__item {% if active == 'impact' %}pir-nav__item--active{% endif %}" href="/pir/impact?ticket={{ ticket }}">Customer Impact</a>
+            <a class="pir-nav__item {% if active == 'detection' %}pir-nav__item--active{% endif %}" href="/pir/detection?ticket={{ ticket }}">Detection &amp; Root Cause</a>
+            <a class="pir-nav__item {% if active == 'actions' %}pir-nav__item--active{% endif %}" href="/pir/actions?ticket={{ ticket }}">Actions &amp; Prevention</a>
+          </nav>
+        </aside>
 
         <div>
           {% block section %}{% endblock %}
