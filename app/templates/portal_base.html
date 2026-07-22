@@ -10,21 +10,12 @@
 </head>
 <body>
   {% block topbar %}
-  <header class="portal-topbar">
-    <div class="container portal-topbar__inner">
-      <a class="portal-topbar__back" href="{{ back_href|default('/dashboard') }}">&larr; Go Back</a>
-      <div class="portal-topbar__crumb">
-        Support Portal <span class="sep">/</span> <strong>{{ breadcrumb }}</strong>
-      </div>
-      <div class="portal-topbar__user">
-        <div class="portal-topbar__meta">
-          <div class="portal-topbar__name" data-user-name>Jane Cooper</div>
-          <div class="portal-topbar__role">Customer Admin</div>
-        </div>
-        <div class="avatar" aria-hidden="true" data-user-initials>JC</div>
-      </div>
+  {% with active_nav = "Cases", back_href = back_href|default('/dashboard', true) %}{% include "_app_header.html" %}{% endwith %}
+  <div class="portal-subbar">
+    <div class="container">
+      Support Portal <span class="sep">/</span> <strong>{{ breadcrumb }}</strong>
     </div>
-  </header>
+  </div>
   {% endblock %}
 
   <main class="page">

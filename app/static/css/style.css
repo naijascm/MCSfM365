@@ -153,6 +153,20 @@ code {
 .portal-topbar__name { font-weight: var(--font-weight-semibold); font-size: var(--font-size-sm); }
 .portal-topbar__role { font-size: var(--font-size-xs); opacity: 0.7; }
 
+/* Light breadcrumb strip shown under the shared app header on portal pages */
+.portal-subbar {
+  background: var(--color-bg-subtle);
+  border-bottom: 1px solid var(--color-border);
+}
+.portal-subbar .container {
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.portal-subbar .sep { margin: 0 var(--space-2); opacity: 0.5; }
+.portal-subbar strong { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+
 .avatar {
   width: 40px;
   height: 40px;
@@ -1545,17 +1559,18 @@ code {
 
 .dash__main { flex: 1; background: var(--color-bg-subtle); min-width: 0; }
 .dash__top {
-  background: #000;
-  color: #fff;
+  background: var(--color-bg-subtle);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: var(--space-3) var(--space-5);
   font-weight: var(--font-weight-semibold);
 }
-.dash__live { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: rgba(255,255,255,0.85); }
+.dash__live { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-text-muted); }
 .dash__live::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-pill); background: #6bcf63; }
-.dash__tenant-pill { border: 1px solid rgba(255,255,255,0.25); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); font-size: var(--font-size-sm); font-family: monospace; }
+.dash__tenant-pill { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); font-size: var(--font-size-sm); font-family: monospace; color: var(--color-text-muted); }
 .dash__content { padding: var(--space-5); max-width: 1100px; }
 .dash__section { margin-bottom: var(--space-6); }
 .dash__pager { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }

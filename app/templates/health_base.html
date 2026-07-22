@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
+  {% with active_nav = "Reports", back_href = "/dashboard" %}{% include "_app_header.html" %}{% endwith %}
   <div class="dash">
     <!-- Sidebar -->
     <aside class="dash__side">
       <div class="dash__brand"><span aria-hidden="true">&#128200;</span> MCSFM365</div>
-      <a class="dash__back" href="/dashboard">&larr; Go Back</a>
       <nav class="dash__nav">
         {% for item in health_nav %}
           <a class="dash__nav-item {% if item.key == active %}dash__nav-item--active{% endif %}" href="{{ item.href }}">{{ item.icon|safe }} {{ item.label }}</a>
