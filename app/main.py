@@ -232,13 +232,9 @@ HEALTH_NAV = [
 ]
 
 
-@app.get("/", response_class=HTMLResponse)
-async def index(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
-    )
+@app.get("/")
+async def index():
+    return RedirectResponse(url="/login", status_code=302)
 
 
 # Check email/password against the sign-in rules; return an error message or "" if valid.
