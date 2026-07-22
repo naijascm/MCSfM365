@@ -465,6 +465,22 @@ async def portal_cancel(request: Request):
     )
 
 
+# Handle a cancellation and show a confirmation for the selected ticket.
+@app.post("/portal/cancel", response_class=HTMLResponse)
+async def portal_cancel_submit(request: Request, ticket: str = Form("")):
+    return templates.TemplateResponse(
+        request=request,
+        name="portal_cancel.html",
+        context={
+            "title": "MCS",
+            "breadcrumb": "Cancel a Ticket",
+            "tickets": ACTIVE_TICKETS,
+            "stats": CANCEL_STATS,
+            "cancelled_id": ticket,
+        },
+    )
+
+
 @app.get("/report", response_class=HTMLResponse)
 async def report(request: Request):
     return templates.TemplateResponse(
