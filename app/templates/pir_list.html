@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post-Incident Reports</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  {% with active_nav = "PIR", back_href = "/dashboard" %}{% include "_app_header.html" %}{% endwith %}
+
+  <main class="page">
+    <div class="container">
+      <div class="card">
+        <div class="card__body">
+          <h2 class="card__title">Post-Incident Reports</h2>
+          <p class="pir-section__lead">Select a closed incident to open its Post-Incident Report.</p>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Incident ID</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th class="table__actions">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in pir_list %}
+              <tr>
+                <td><strong>{{ p.id }}</strong></td>
+                <td>{{ p.service }}</td>
+                <td>{{ p.date }}</td>
+                <td><span class="priority priority--{{ p.severity_kind }}">{{ p.severity }}</span></td>
+                <td><span class="badge badge--success">{{ p.status }}</span></td>
+                <td class="table__actions">
+                  <a class="btn btn--secondary btn--sm" href="{% if p.detailed %}/pir/report{% else %}/pir/incident?id={{ p.id }}{% endif %}">View PIR &#8594;</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/user.js"></script>
+</body>
+</html>

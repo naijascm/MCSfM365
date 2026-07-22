@@ -156,6 +156,82 @@ PIR_PREVENTION = [
     {"title": "Run a tabletop exercise for this scenario", "desc": "Have your on-call team simulate a zero-value config incident so detection and rollback steps are practiced before a real incident occurs."},
 ]
 
+# Closed incidents that have a published Post-Incident Report. The flagship
+# Azure API Gateway incident keeps the full multi-section report; the others
+# open a concise one-page PIR built from the fields below.
+PIR_LIST = [
+    {
+        "id": PIR_INCIDENT["id"],
+        "service": PIR_INCIDENT["service"],
+        "date": PIR_INCIDENT["date"],
+        "severity": "SEV 2 — High",
+        "severity_kind": "medium",
+        "status": "Resolved",
+        "detailed": True,
+    },
+    {
+        "id": "INC-2026-8702",
+        "service": "Exchange Online",
+        "date": "2026-07-03 09:18 UTC",
+        "severity": "SEV 1 — Critical",
+        "severity_kind": "high",
+        "status": "Resolved",
+        "detailed": False,
+        "users_affected": "~120,000 — North America",
+        "duration": "1h 12m",
+        "summary": "A backend mailbox database failover did not complete cleanly after routine storage maintenance, leaving a subset of mailboxes temporarily unreachable.",
+        "impact": "Affected users saw delays sending and receiving mail and intermittent errors opening Outlook on the web. Messages were queued and delivered once the database was back online — no mail was lost.",
+        "root_cause": "A storage node was drained for maintenance before its replica had fully synchronized, so the automatic failover stalled. Engineers forced the failover to a healthy replica to restore access. The maintenance runbook now verifies replica sync before a node is drained.",
+    },
+    {
+        "id": "INC-2026-8655",
+        "service": "SharePoint Online",
+        "date": "2026-06-21 16:40 UTC",
+        "severity": "SEV 3 — Moderate",
+        "severity_kind": "low",
+        "status": "Resolved",
+        "detailed": False,
+        "users_affected": "~8,500 — West Europe",
+        "duration": "38 minutes",
+        "summary": "A content delivery cache misconfiguration caused some SharePoint document libraries to load slowly or return stale thumbnails.",
+        "impact": "Users experienced slow page loads and occasionally saw outdated file previews. Documents themselves were always accessible and unaffected.",
+        "root_cause": "A cache-invalidation rule was scoped too broadly during a configuration change, forcing repeated cache misses. Reverting the rule immediately restored normal performance; config changes to cache rules now require peer review.",
+    },
+    {
+        "id": "INC-2026-8601",
+        "service": "Microsoft Teams",
+        "date": "2026-06-09 11:27 UTC",
+        "severity": "SEV 2 — High",
+        "severity_kind": "medium",
+        "status": "Resolved",
+        "detailed": False,
+        "users_affected": "~46,000 — Global",
+        "duration": "54 minutes",
+        "summary": "A presence-service deployment introduced a memory leak that gradually degraded chat message delivery and presence updates.",
+        "impact": "Users saw delayed chat messages and stale online/offline presence indicators. Calls and meetings continued to work normally throughout the incident.",
+        "root_cause": "A new build failed to release connection objects under sustained load, exhausting memory on presence servers. Rolling back the build and recycling the affected servers restored service; load tests now include a sustained soak phase.",
+    },
+    {
+        "id": "INC-2026-8540",
+        "service": "Power BI Service",
+        "date": "2026-05-28 20:05 UTC",
+        "severity": "SEV 3 — Moderate",
+        "severity_kind": "low",
+        "status": "Resolved",
+        "detailed": False,
+        "users_affected": "~3,200 — Australia East",
+        "duration": "1h 05m",
+        "summary": "Scheduled dataset refreshes queued but did not run for a subset of workspaces in a single region.",
+        "impact": "Affected dashboards showed data that was up to an hour stale. Report viewing and manual refresh continued to work; only scheduled refreshes were delayed.",
+        "root_cause": "A regional refresh worker pool ran out of available slots after a capacity setting was applied incorrectly. Restoring the correct capacity and draining the backlog cleared the queue; capacity changes now trigger an automated post-change health check.",
+    },
+]
+
+
+# Look up a closed incident's PIR entry by its incident id.
+def get_pir(incident_id):
+    return next((p for p in PIR_LIST if p["id"] == incident_id), None)
+
 
 # ---- Tenant Health Report data ----
 TENANT = {
@@ -653,11 +729,37 @@ def _set_cached_pir_pdf(cache_key: str, content: bytes):
 
 
 @app.get("/pir", response_class=HTMLResponse)
+async def pir_list(request: Request):
+    # Landing page: a selectable table of closed incidents that have a PIR.
+    return templates.TemplateResponse(
+        request=request,
+        name="pir_list.html",
+        context={"title": "MCS", "pir_list": PIR_LIST},
+    )
+
+
+@app.get("/pir/report", response_class=HTMLResponse)
 async def pir_overview(request: Request):
+    # Full multi-section report for the flagship Azure API Gateway incident.
     return templates.TemplateResponse(
         request=request,
         name="pir_overview.html",
         context=_pir_context("overview"),
+    )
+
+
+@app.get("/pir/incident", response_class=HTMLResponse)
+async def pir_incident(request: Request, id: str = ""):
+    # Concise one-page PIR for a selected closed incident.
+    incident = get_pir(id)
+    if incident is None:
+        return RedirectResponse(url="/pir", status_code=302)
+    if incident.get("detailed"):
+        return RedirectResponse(url="/pir/report", status_code=302)
+    return templates.TemplateResponse(
+        request=request,
+        name="pir_incident.html",
+        context={"title": "MCS", "incident": incident},
     )
 
 
