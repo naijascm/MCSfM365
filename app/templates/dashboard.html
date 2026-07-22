@@ -28,10 +28,6 @@
     <div class="container">
       <!-- Action tiles -->
       <nav class="tiles">
-        <a class="tile" href="/portal/case" data-notif-link="ticket-details">
-          <span class="tile__circle">&#128196;<span class="tile__badge" data-notif-badge="ticket-details">3</span></span>
-          <span>Ticket Details</span>
-        </a>
         <a class="tile" href="/portal" data-notif-link="ticket-timeline">
           <span class="tile__circle">&#128197;<span class="tile__badge" data-notif-badge="ticket-timeline" hidden></span></span>
           <span>Ticket Timeline</span>
@@ -146,7 +142,7 @@
                     {% if loop.index == 1 %}
                     Use the <strong>Create a Ticket</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.
                     {% elif loop.index == 2 %}
-                    Visit the <strong>Ticket Details</strong> page to view your submitted tickets, monitor their status, and review updates from the support team.
+                    Open the <strong>Ticket Timeline</strong> and select any ticket to view its details, monitor status, and review updates from the support team.
                     {% elif loop.index == 3 %}
                     A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.
                     {% elif loop.index == 4 %}
@@ -239,7 +235,6 @@
     (function () {
       var notificationStateKey = "mcs.dashboardNotifications";
       var notificationTargets = [
-        "ticket-details",
         "ticket-timeline",
         "post-incident-report",
         "health-report"
@@ -247,7 +242,6 @@
 
       function defaultNotificationState() {
         return {
-          "ticket-details": 3,
           "ticket-timeline": 0,
           "post-incident-report": 0,
           "health-report": 0
