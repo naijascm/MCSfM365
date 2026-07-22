@@ -35,7 +35,7 @@
         </td>
         <td><span class="priority priority--{{ t.priority }}">{{ t.priority|capitalize }}</span></td>
         <td class="cell-muted">{{ t.opened }}</td>
-        <td><a class="link-strong" href="/portal/case">View</a></td>
+        <td><a class="link-strong" href="/portal/case?ticket={{ t.id }}">View</a></td>
       </tr>
       {% endfor %}
     </tbody>

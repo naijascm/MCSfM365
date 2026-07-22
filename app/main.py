@@ -51,6 +51,14 @@ ACTIVE_TICKETS = [
 
 ACTIVE_STATS = {"total_open": 3, "in_progress": 2, "high_priority": 2, "avg_age": "4d"}
 
+# Ticket IDs the user has cancelled this session; filtered out of active views.
+CANCELLED_TICKET_IDS = set()
+
+
+# Active tickets minus any the user has cancelled.
+def get_active_tickets():
+    return [t for t in ACTIVE_TICKETS if t["id"] not in CANCELLED_TICKET_IDS]
+
 HISTORY_TICKETS = [
     {"id": "TKT-1020", "subject": "Profile picture upload failing", "status": "resolved", "opened": "2026-06-28", "closed": "2026-07-01", "duration": "3 days"},
     {"id": "TKT-1015", "subject": "Two-factor auth code not working", "status": "closed", "opened": "2026-06-22", "closed": "2026-06-25", "duration": "3 days"},
@@ -346,8 +354,9 @@ def build_timeline(stage, impact):
 
 
 # Assemble the case dict for the current escalation stage (0 = not requested,
-# 1-3 = escalation in progress, 4 = resolved).
-def build_portal_case(stage=0, impact=None):
+# 1-3 = escalation in progress, 4 = resolved). When a ticket is supplied, the
+# case reflects that ticket's id/subject/priority/status instead of the sample.
+def build_portal_case(stage=0, impact=None, ticket=None):
     stage = max(0, min(stage, MAX_STAGE))
     resolved = stage >= MAX_STAGE
     case = dict(CASE)
@@ -357,18 +366,27 @@ def build_portal_case(stage=0, impact=None):
     case["stage"] = stage
     case["max_stage"] = MAX_STAGE
     case["impact"] = impact or ""
+    if ticket:
+        case["id"] = ticket["id"]
+        case["title"] = ticket["subject"]
+        case["priority"] = ticket["priority"].capitalize()
+        case["description"] = ticket["subject"]
+        case["created"] = ticket["opened"]
+        if not resolved:
+            case["status"] = "In Progress" if ticket["status"] == "in_progress" else "Open"
     return case
 
 
 @app.get("/portal/case", response_class=HTMLResponse)
-async def portal_case(request: Request, stage: int = 0, impact: str | None = None):
-    case = build_portal_case(stage, impact)
+async def portal_case(request: Request, stage: int = 0, impact: str | None = None, ticket: str | None = None):
+    ticket_obj = next((t for t in ACTIVE_TICKETS if t["id"] == ticket), None)
+    case = build_portal_case(stage, impact, ticket_obj)
     return templates.TemplateResponse(
         request=request,
         name="portal_case.html",
         context={
             "title": "MCS",
-            "breadcrumb": "Cases / EX-2024-0892",
+            "breadcrumb": "Cases / " + case["id"],
             "case": case,
             "timeline": build_timeline(case["stage"], impact),
             "escalation": build_escalation(case["stage"]) if case["requested"] else [],
@@ -379,8 +397,11 @@ async def portal_case(request: Request, stage: int = 0, impact: str | None = Non
 
 # Submit an escalation request, then redirect into the in-progress flow (stage 1).
 @app.post("/portal/case/escalate")
-async def portal_case_escalate(request: Request, impact: str = Form("critical")):
-    return RedirectResponse(url=f"/portal/case?stage=1&impact={impact}", status_code=303)
+async def portal_case_escalate(request: Request, impact: str = Form("critical"), ticket: str = Form("")):
+    url = f"/portal/case?stage=1&impact={impact}"
+    if ticket:
+        url += f"&ticket={ticket}"
+    return RedirectResponse(url=url, status_code=303)
 
 
 @app.get("/portal", response_class=HTMLResponse)
@@ -391,7 +412,7 @@ async def portal_timeline(request: Request):
         context={
             "title": "MCS",
             "breadcrumb": "Ticket Timeline",
-            "tickets": ACTIVE_TICKETS,
+            "tickets": get_active_tickets(),
             "stats": ACTIVE_STATS,
         },
     )
@@ -459,22 +480,24 @@ async def portal_cancel(request: Request):
         context={
             "title": "MCS",
             "breadcrumb": "Cancel a Ticket",
-            "tickets": ACTIVE_TICKETS,
+            "tickets": get_active_tickets(),
             "stats": CANCEL_STATS,
         },
     )
 
 
-# Handle a cancellation and show a confirmation for the selected ticket.
+# Handle a cancellation: remove the ticket from active views and confirm.
 @app.post("/portal/cancel", response_class=HTMLResponse)
 async def portal_cancel_submit(request: Request, ticket: str = Form("")):
+    if ticket:
+        CANCELLED_TICKET_IDS.add(ticket)
     return templates.TemplateResponse(
         request=request,
         name="portal_cancel.html",
         context={
             "title": "MCS",
             "breadcrumb": "Cancel a Ticket",
-            "tickets": ACTIVE_TICKETS,
+            "tickets": get_active_tickets(),
             "stats": CANCEL_STATS,
             "cancelled_id": ticket,
         },
