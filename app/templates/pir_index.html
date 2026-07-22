@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIR Ticket Reports</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  {% with active_nav = "PIR" %}{% include "_app_header.html" %}{% endwith %}
+
+  <main class="page">
+    <div class="container">
+      <div class="card mb-5">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title">Post-Incident Reports</h2>
+            <p class="card__subtitle">Select a ticket to view its PIR details and recommended actions.</p>
+          </div>
+          <a class="link-strong" href="/dashboard">&times; Close</a>
+        </div>
+
+        <table class="table" aria-label="PIR tickets">
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Incident</th>
+              <th>Service</th>
+              <th>Severity</th>
+              <th>Status</th>
+              <th>Region</th>
+              <th>Impacted</th>
+              <th>Duration</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for report in pir_reports %}
+            <tr class="table-row-link" data-href="/pir/overview?ticket={{ report.ticket }}" tabindex="0" role="link" aria-label="Open full report for ticket {{ report.ticket }}">
+              <td class="cell-id">{{ report.ticket }}</td>
+              <td class="cell-id">{{ report.incident.id }}</td>
+              <td>{{ report.incident.service }}</td>
+              <td>{{ report.severity }}</td>
+              <td>
+                {% if report.status == "Resolved" %}
+                  <span class="badge badge--success">{{ report.status }}</span>
+                {% elif report.status == "Mitigated" %}
+                  <span class="badge badge--warning">{{ report.status }}</span>
+                {% else %}
+                  <span class="badge badge--open">{{ report.status }}</span>
+                {% endif %}
+              </td>
+              <td class="cell-muted">{{ report.region }}</td>
+              <td class="cell-muted">{{ report.impacted }}</td>
+              <td class="cell-muted">{{ report.duration }}</td>
+              <td>
+                <a class="btn btn--primary btn--sm" href="/pir/overview?ticket={{ report.ticket }}">View Full Report</a>
+              </td>
+            </tr>
+            <tr class="table-row-link" data-href="/pir/overview?ticket={{ report.ticket }}" tabindex="0" role="link" aria-label="Open full report for ticket {{ report.ticket }} summary">
+              <td colspan="9" class="cell-muted">{{ report.summary }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      function shouldIgnoreClick(target) {
+        return !!target.closest("a, button, input, select, textarea, label");
+      }
+
+      document.querySelectorAll(".table-row-link").forEach(function (row) {
+        var href = row.getAttribute("data-href");
+        if (!href) return;
+
+        row.addEventListener("click", function (event) {
+          if (shouldIgnoreClick(event.target)) return;
+          window.location.href = href;
+        });
+
+        row.addEventListener("keydown", function (event) {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          window.location.href = href;
+        });
+      });
+    })();
+  </script>
+
+  {% include "_app_footer.html" %}
+</body>
+</html>

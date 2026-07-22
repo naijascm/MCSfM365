@@ -3,82 +3,331 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Post-Incident Report — {{ incident.id }}</title>
+  <title>Post-Incident Report - {{ incident.id }}</title>
   <link rel="stylesheet" href="/static/css/theme.css?v={{ pdf_asset_version }}" />
-  <link rel="stylesheet" href="/static/css/style.css?v={{ pdf_asset_version }}" />
   <style>
     @page {
-      size: Letter;
+      size: Letter portrait;
       margin: 0.5in;
     }
 
     body {
-      background: var(--color-bg-subtle);
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1f2937;
+      background: #f6f8fb;
+      font-size: 12px;
+      line-height: 1.5;
     }
 
-    .pir-report-page + .pir-report-page {
-      page-break-before: always;
-      break-before: page;
+    .report {
+      background: #ffffff;
+      border: 1px solid #d7dde8;
+      border-radius: 12px;
+      overflow: hidden;
     }
 
-    .pir-report-page {
+    .report-header {
+      padding: 20px 24px;
+      background: linear-gradient(120deg, #0f172a, #1f4d8a);
+      color: #ffffff;
+      border-bottom: 1px solid #2c4f80;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 10px;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .report-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .report-subtitle {
+      margin: 8px 0 0;
+      max-width: 90%;
+      color: #d6e2ff;
+    }
+
+    .report-body {
+      padding: 22px 24px 26px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .meta-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .summary-strip {
+      padding: 12px 14px;
+      border-left: 4px solid #2563eb;
+      background: #eff6ff;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      color: #1e3a8a;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: #ffffff;
+      border: 1px solid #dbe4f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .section {
+      margin-top: 16px;
       page-break-inside: avoid;
       break-inside: avoid;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .panel h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: #0f172a;
+    }
+
+    .panel p {
+      margin: 0;
+      color: #334155;
+    }
+
+    .panel ul,
+    .panel ol {
+      margin: 6px 0 0 18px;
+      padding: 0;
+      color: #334155;
+    }
+
+    .list-card {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #dbe4f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .list-card h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: #0f172a;
+    }
+
+    .list-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #334155;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      color: #64748b;
+      font-size: 10px;
     }
   </style>
 </head>
 <body>
-  {% for page in print_pages %}
-  <section class="pir-report-page">
-    <header class="pir-topbar">
-      <div class="pir-topbar__brand">
-        <span aria-hidden="true">&#9636;</span> MICROSOFT
-        <span class="sep">|</span> <span class="muted">Post-Incident Report</span>
-      </div>
-      <a class="btn btn--ghost" href="/pir/download">&#8595; Download PDF</a>
+  <article class="report">
+    <header class="report-header">
+      <div class="eyebrow">Microsoft Critical Services 365</div>
+      <h1 class="report-title">Post-Incident Report</h1>
+      <p class="report-subtitle">Ticket {{ ticket }} · Incident {{ incident.id }} · {{ report_meta.status }}</p>
     </header>
 
-    <div class="pir-subbar">
-      <div>
-        <div class="pir-subbar__label">Service</div>
-        <div class="pir-subbar__value">{{ incident.service }}</div>
-      </div>
-      <div>
-        <div class="pir-subbar__label">Incident ID</div>
-        <div class="pir-subbar__value">{{ incident.id }}</div>
-      </div>
-      <div>
-        <div class="pir-subbar__label">Date</div>
-        <div class="pir-subbar__value">{{ incident.date }}</div>
-      </div>
-    </div>
-
-    <main class="page">
-      <div class="container">
-        <div class="pir-layout">
-          <nav class="pir-nav">
-          <div><b>Overview</b></div>
-<div><b>Customer Impact</b></div>
-<div><b>Detection &amp; Root Cause</b></div>
-<div><b>Actions &amp; Prevention</b></div>
-            </nav>
-
-          <div>
-            {% set show_pager = false %}
-            {% if page.section == 'overview' %}
-            {% include "_pir_overview_section.html" %}
-            {% elif page.section == 'impact' %}
-            {% include "_pir_impact_section.html" %}
-            {% elif page.section == 'detection' %}
-            {% include "_pir_detection_section.html" %}
-            {% elif page.section == 'actions' %}
-            {% include "_pir_actions_section.html" %}
-            {% endif %}
-          </div>
+    <section class="report-body">
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Service</div>
+          <div class="meta-value">{{ incident.service }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Region</div>
+          <div class="meta-value">{{ report_meta.region }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Incident Date</div>
+          <div class="meta-value">{{ incident.date }}</div>
         </div>
       </div>
-    </main>
-  </section>
-  {% endfor %}
+
+      <div class="summary-strip">{{ report_meta.summary }}</div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Severity</div>
+          <div class="kpi-value">{{ report_meta.severity }}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Users Impacted</div>
+          <div class="kpi-value">{{ report_meta.impacted }}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Duration</div>
+          <div class="kpi-value">{{ report_meta.duration }}</div>
+        </div>
+      </div>
+
+      <section class="section">
+        <h2 class="section-title">Overview &amp; Customer Impact</h2>
+        <div class="section-grid">
+          <div class="panel">
+            <h3>Timeline Summary</h3>
+            <p>{{ report_meta.details.timeline_summary }}</p>
+          </div>
+          <div class="panel">
+            <h3>Customer Experience</h3>
+            <p>{{ report_meta.details.customer_experience }}</p>
+          </div>
+          <div class="panel">
+            <h3>Business Impact</h3>
+            <p>{{ report_meta.details.business_impact }}</p>
+          </div>
+          <div class="panel">
+            <h3>Detection / Resolution</h3>
+            <p>Detected in {{ report_meta.details.time_to_detect }} and stabilized in {{ report_meta.details.time_to_resolve }}.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Detection &amp; Root Cause</h2>
+        <div class="section-grid">
+          <div class="panel">
+            <h3>How We Found Out</h3>
+            <p>{{ report_meta.details.detection_method }}</p>
+          </div>
+          <div class="panel">
+            <h3>Reported By</h3>
+            <p>{{ report_meta.details.reported_by }}</p>
+          </div>
+          <div class="panel">
+            <h3>Root Cause</h3>
+            <p>{{ report_meta.details.cause }}</p>
+          </div>
+          <div class="panel">
+            <h3>How It Was Fixed</h3>
+            <p>{{ report_meta.details.fix }}</p>
+          </div>
+        </div>
+
+        <div class="list-card">
+          <h3>Contributing Factors</h3>
+          <ul>
+            {% for factor in report_meta.details.worse_factors %}
+            <li>{{ factor }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="list-card">
+          <h3>Trace Path</h3>
+          <ol>
+            {% for step in report_meta.details.trace_steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Actions &amp; Prevention</h2>
+        <div class="section-grid">
+          <div class="list-card">
+            <h3>Immediate Actions</h3>
+            <ul>
+              {% for item in immediate_actions %}
+              <li><strong>{{ item.title }}:</strong> {{ item.desc }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="list-card">
+            <h3>Long-Term Prevention</h3>
+            <ul>
+              {% for item in prevention %}
+              <li><strong>{{ item.title }}:</strong> {{ item.desc }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        Prepared for {{ report_meta.customer }} · Primary Contact: {{ report_meta.contact }} · Generated by Microsoft Critical Services 365
+      </div>
+    </section>
+  </article>
 </body>
 </html>

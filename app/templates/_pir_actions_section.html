@@ -26,15 +26,15 @@
 
     {% if show_pager %}
     <div class="pir-pager">
-      <a class="btn btn--ghost" href="/pir/detection">&#8592; Detection &amp; Root Cause</a>
+      <a class="btn btn--ghost" href="/pir/detection?ticket={{ ticket }}">&#8592; Detection &amp; Root Cause</a>
       <span></span>
     </div>
 
     <div class="row" aria-label="PIR sections">
-      <a class="btn btn--secondary" href="/pir">Overview</a>
-      <a class="btn btn--secondary" href="/pir/impact">Customer Impact</a>
-      <a class="btn btn--secondary" href="/pir/detection">Detection &amp; Root Cause</a>
-      <a class="btn btn--primary" href="/pir/actions">Actions &amp; Prevention</a>
+      <a class="btn btn--secondary" href="/pir/overview?ticket={{ ticket }}">Overview</a>
+      <a class="btn btn--secondary" href="/pir/impact?ticket={{ ticket }}">Customer Impact</a>
+      <a class="btn btn--secondary" href="/pir/detection?ticket={{ ticket }}">Detection &amp; Root Cause</a>
+      <a class="btn btn--primary" href="/pir/actions?ticket={{ ticket }}">Actions &amp; Prevention</a>
     </div>
     {% endif %}
   </div>

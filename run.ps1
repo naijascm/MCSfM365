@@ -24,5 +24,5 @@ if ($existing) {
     Start-Sleep -Seconds 1
 }
 
-Write-Host "Starting MCS Web App on http://localhost:$Port (--reload)" -ForegroundColor Green
-python -m uvicorn app.main:app --reload --port $Port
+Write-Host "Starting MCS Web App on http://localhost:$Port (--reload app only)" -ForegroundColor Green
+python -m uvicorn app.main:app --reload --reload-dir app --reload-exclude ".venv" --port $Port
