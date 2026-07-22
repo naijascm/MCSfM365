@@ -17,7 +17,7 @@
   <section class="hero">
     <div class="hero__inner">
       <a class="hero__report" href="/report" data-open-report>
-        Report an Issue with the Website
+        Report an Issue with the System
       </a>
       <h1 class="hero__title">Welcome, how can we help you?</h1>
       <p class="hero__subtitle">Good morning, <strong data-user-name>{{ dashboard_user }}</strong></p>
@@ -28,13 +28,13 @@
     <div class="container">
       <!-- Action tiles -->
       <nav class="tiles">
-        <a class="tile tile--primary" href="/portal/new">
-          <span class="tile__circle"><span class="tile__icon tile__icon--plus" aria-hidden="true"></span></span>
-          <span>Create a Ticket</span>
-        </a>
         <a class="tile" href="/pir" data-notif-link="post-incident-report">
           <span class="tile__circle"><span class="tile__icon tile__icon--document" aria-hidden="true"></span><span class="tile__badge" data-notif-badge="post-incident-report" hidden></span></span>
           <span>Post Incident Report</span>
+        </a>
+        <a class="tile tile--primary" href="/portal/new">
+          <span class="tile__circle"><span class="tile__icon tile__icon--plus" aria-hidden="true"></span></span>
+          <span>Create a Ticket</span>
         </a>
         <a class="tile" href="/health" data-notif-link="health-report">
           <span class="tile__circle"><span class="tile__icon tile__icon--pulse" aria-hidden="true"></span><span class="tile__badge" data-notif-badge="health-report" hidden></span></span>
@@ -159,7 +159,7 @@
           <strong>create a ticket</strong> instead.
         </div>
 
-        <form method="post" action="/report">
+        <form id="report-issue-form" method="post" action="/report">
           <div class="field">
             <label class="field__label" for="issue-type">Issue Type <span class="field__opt">(optional)</span></label>
             <select class="select" id="issue-type" name="issue_type">
@@ -194,7 +194,17 @@
 
           <div class="field">
             <label class="field__label" for="email">Contact Email</label>
-            <input class="input" id="email" name="email" type="email" value="john.smith@contoso.com" />
+            <input class="input" id="email" name="email" type="email" value="" />
+          </div>
+
+          <div
+            id="report-validation"
+            class="alert alert--warning"
+            role="alert"
+            aria-live="polite"
+            hidden
+          >
+            Please select an issue type or add a description before submitting.
           </div>
 
           <div class="modal-card__actions">
@@ -347,17 +357,38 @@
       var modal = document.getElementById("report-modal");
       if (!modal) return;
 
+      var form = document.getElementById("report-issue-form");
+      var success = document.getElementById("report-success");
+      var issueType = document.getElementById("issue-type");
+      var desc = document.getElementById("desc");
+      var reportValidation = document.getElementById("report-validation");
+      var defaultPriority = modal.querySelector('input[name="priority"][value="medium"]');
+
+      function hideReportValidation() {
+        if (reportValidation) reportValidation.hidden = true;
+      }
+
+      function resetReportModalState() {
+        if (!form || !success) return;
+        form.hidden = false;
+        success.hidden = true;
+        form.reset();
+        if (defaultPriority) defaultPriority.checked = true;
+        hideReportValidation();
+      }
+
       function openModal(e) {
         if (e) e.preventDefault();
+        resetReportModalState();
         modal.hidden = false;
         document.body.classList.add("modal-open");
-        var desc = document.getElementById("desc");
         if (desc) desc.focus();
       }
 
       function closeModal() {
         modal.hidden = true;
         document.body.classList.remove("modal-open");
+        resetReportModalState();
       }
 
       document.querySelectorAll("[data-open-report]").forEach(function (el) {
@@ -376,11 +407,22 @@
       });
 
       // Intercept form submit and show success message.
-      var form = modal.querySelector("form");
-      var success = document.getElementById("report-success");
       if (form && success) {
+        if (issueType) issueType.addEventListener("change", hideReportValidation);
+        if (desc) desc.addEventListener("input", hideReportValidation);
+
         form.addEventListener("submit", function (e) {
+          var hasIssueType = issueType && issueType.value.trim() !== "";
+          var hasDescription = desc && desc.value.trim().length > 0;
+          if (!hasIssueType && !hasDescription) {
+            e.preventDefault();
+            if (reportValidation) reportValidation.hidden = false;
+            if (issueType) issueType.focus();
+            return;
+          }
+
           e.preventDefault();
+          hideReportValidation();
           form.hidden = true;
           success.hidden = false;
         });
