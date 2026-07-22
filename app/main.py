@@ -71,6 +71,19 @@ HISTORY_STATS = {"resolved": 4, "closed": 2, "avg_resolution": "2.3d", "this_mon
 CANCEL_STATS = {"cancellable": 5, "cancelled_month": 1, "avg_time": "2d"}
 
 
+# Highest ticket number in the seed data; new tickets continue from here.
+_ticket_counter = {"n": max(
+    int(t["id"].split("-")[1]) for t in ACTIVE_TICKETS + HISTORY_TICKETS
+)}
+
+
+# Return the next sequential ticket id in the shared TKT-#### format so newly
+# created tickets look consistent with every other ticket in the portal.
+def next_ticket_id():
+    _ticket_counter["n"] += 1
+    return f"TKT-{_ticket_counter['n']:04d}"
+
+
 # ---- Support Dashboard (landing) data ----
 NEWS = [
     {"date": "Jul 21", "title": "Users can report issues with the website using the new \"Report an Issue with the website\" button.", "tag": "Feature", "tag_kind": "feature"},
@@ -89,7 +102,7 @@ FAQS = [
 
 # ---- Case Details data ----
 CASE = {
-    "id": "EX-2024-0892",
+    "id": "TKT-1000",
     "title": "Exchange Outage",
     "severity": "SEV 1",
     "status": "In Progress",
@@ -437,7 +450,7 @@ async def portal_new_submit(
     # When "Other" is chosen, use the free-text issue the user typed.
     if category == "Other" and category_other.strip():
         category = category_other.strip()
-    new_ticket_id = "TCK-" + hashlib.sha1(f"{subject}{time.time()}".encode()).hexdigest()[:6].upper()
+    new_ticket_id = next_ticket_id()
     return templates.TemplateResponse(
         request=request,
         name="portal_new.html",
