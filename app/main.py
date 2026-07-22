@@ -320,6 +320,7 @@ HEALTH_METRICS = [
     {"label": "Critical Incident Count", "value": "2", "delta": "", "dir": "up", "hint": "this period"},
     {"label": "Recurring Issue Count", "value": "3", "delta": "+1%", "dir": "down", "hint": "vs last 30d"},
     {"label": "Active Monitoring Alerts", "value": "7", "delta": "-3%", "dir": "up", "hint": "vs last week"},
+    {"label": "SLA Compliance Rate", "value": "98.5%", "delta": "+2.1%", "dir": "up", "hint": "vs last 30d"},
 ]
 
 HEALTH_TRENDS = [
@@ -357,7 +358,6 @@ TREND_NOTES = [
 # Sidebar navigation for the Tenant Health Report (label, icon, route, key).
 HEALTH_NAV = [
     {"key": "exec", "label": "Executive Summary", "icon": "&#9889;", "href": "/health"},
-    {"key": "service", "label": "Service Health", "icon": "&#128737;", "href": "/health/service"},
     {"key": "metrics", "label": "Key Metrics", "icon": "&#128202;", "href": "/health/metrics"},
     {"key": "trends", "label": "Historical Trends", "icon": "&#128200;", "href": "/health/trends"},
     {"key": "value", "label": "Customer Value", "icon": "&#127894;", "href": "/health/value"},
@@ -940,13 +940,6 @@ def _health_context(active: str, **extra):
 async def health_exec(request: Request):
     return templates.TemplateResponse(
         request=request, name="health_exec.html", context=_health_context("exec"),
-    )
-
-
-@app.get("/health/service", response_class=HTMLResponse)
-async def health_service(request: Request):
-    return templates.TemplateResponse(
-        request=request, name="health_service.html", context=_health_context("service"),
     )
 
 

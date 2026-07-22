@@ -1,8 +1,9 @@
 {% extends "health_base.html" %}
 
 {% block section %}
-<section class="dash__section">
-  <h1 class="dash__h1">Historical Trends</h1>
+<section class="card">
+  <div class="card__body">
+    <h2 class="card__title">Historical Trends</h2>
   <p class="mini-card__sub" style="margin-bottom: var(--space-3);">Performance Over Time — last 6 months</p>
 
   <!-- At-a-glance summary KPI cards -->
@@ -50,6 +51,7 @@
       <li>{{ note }}</li>
       {% endfor %}
     </ul>
+  </div>
   </div>
 </section>
 {% endblock %}
