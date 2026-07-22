@@ -1502,8 +1502,9 @@ code {
 .dash__side {
   width: 260px;
   flex-shrink: 0;
-  background: #0b1220;
-  color: var(--color-text-inverse);
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-right: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   padding: var(--space-4) 0;
@@ -1512,50 +1513,51 @@ code {
   display: flex; align-items: center; gap: var(--space-2);
   padding: 0 var(--space-4) var(--space-4);
   font-weight: var(--font-weight-bold);
+  color: var(--color-brand-navy);
 }
 .dash__nav { flex: 1; padding: var(--space-2); }
 .dash__back {
   display: inline-block;
   margin: 0 var(--space-4) var(--space-3);
-  color: rgba(255,255,255,0.75);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
 }
-.dash__back:hover { color: #fff; text-decoration: none; }
+.dash__back:hover { color: var(--color-brand-primary); text-decoration: none; }
 .dash__nav-item {
   display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-3);
   border-radius: var(--radius-md);
-  color: rgba(255,255,255,0.75);
+  color: var(--color-text-muted);
   font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-sm);
 }
-.dash__nav-item:hover { text-decoration: none; background: rgba(255,255,255,0.06); color: #fff; }
+.dash__nav-item:hover { text-decoration: none; background: var(--color-surface-accent); color: var(--color-brand-navy); }
 .dash__nav-item--active { background: var(--color-brand-primary); color: #fff; }
-.dash__nav-item--active:hover { background: var(--color-brand-primary); }
+.dash__nav-item--active:hover { background: var(--color-brand-primary); color: #fff; }
 
 /* Collapsible Escalation Journey group */
 .dash__nav-group__head { display: flex; align-items: center; }
 .dash__nav-group__head .dash__nav-item { flex: 1; }
 .dash__nav-caret {
   background: none; border: none; cursor: pointer;
-  color: rgba(255,255,255,0.75);
+  color: var(--color-text-muted);
   padding: var(--space-2) var(--space-3);
   font-size: var(--font-size-sm); line-height: 1;
   transition: transform 0.15s ease;
 }
-.dash__nav-caret:hover { color: #fff; }
+.dash__nav-caret:hover { color: var(--color-brand-primary); }
 .dash__nav-sub { display: none; margin-left: var(--space-4); }
 .dash__nav-group.is-open .dash__nav-sub { display: block; }
 .dash__nav-group.is-open .dash__nav-caret { transform: rotate(180deg); }
 .dash__nav-sub__item { font-size: var(--font-size-sm); }
 .dash__foot {
   padding: var(--space-4);
-  border-top: 1px solid rgba(255,255,255,0.1);
+  border-top: 1px solid var(--color-border);
   font-size: var(--font-size-xs);
-  color: rgba(255,255,255,0.7);
+  color: var(--color-text-muted);
 }
-.dash__foot strong { color: #fff; display: block; }
+.dash__foot strong { color: var(--color-brand-navy); display: block; }
 
 .dash__main { flex: 1; background: var(--color-bg-subtle); min-width: 0; }
 .dash__top {
