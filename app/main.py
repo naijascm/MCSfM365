@@ -276,7 +276,8 @@ async def dashboard(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": [],
+                 "tickets": get_active_tickets(), "active_stats": ACTIVE_STATS},
     )
 
 
@@ -308,7 +309,8 @@ async def dashboard_post(
     response = templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": []},
+        context={"title": "MCS", "news": NEWS, "faqs": FAQS, "nav_items": [],
+                 "tickets": get_active_tickets(), "active_stats": ACTIVE_STATS},
     )
     # Remember the signed-in user so their name shows in the header everywhere.
     response.set_cookie("user_email", email.strip(), max_age=86400, path="/")

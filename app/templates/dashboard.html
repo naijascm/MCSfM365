@@ -50,6 +50,59 @@
         </a>
       </nav>
 
+      <!-- Active tickets timeline surfaced on the main dashboard -->
+      <section class="card mb-5 dash-tickets">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title">Active Tickets</h2>
+            <p class="card__subtitle">Showing {{ tickets|length }} open or in-progress ticket{{ '' if tickets|length == 1 else 's' }}</p>
+          </div>
+          <a class="link-strong" href="/portal">Ticket Timeline &rsaquo;</a>
+        </div>
+
+        {% if tickets %}
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Subject</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Opened</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in tickets %}
+            <tr>
+              <td class="cell-id">{{ t.id }}</td>
+              <td>{{ t.subject }}</td>
+              <td>
+                {% if t.status == "in_progress" %}
+                  <span class="badge badge--open">In Progress</span>
+                {% else %}
+                  <span class="badge badge--warning">Open</span>
+                {% endif %}
+              </td>
+              <td><span class="priority priority--{{ t.priority }}">{{ t.priority|capitalize }}</span></td>
+              <td class="cell-muted">{{ t.opened }}</td>
+              <td><a class="link-strong" href="/portal/case?ticket={{ t.id }}">View</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="card__body">
+          <p class="card__subtitle">You have no active tickets right now. <a class="link-strong" href="/portal/new">Create a ticket</a>.</p>
+        </div>
+        {% endif %}
+
+        <div class="card__footer">
+          <a class="link-strong" href="/portal/new">Create a ticket</a>
+          <a class="link-strong" href="/portal/history">History &rsaquo;</a>
+        </div>
+      </section>
+
       <!-- What's New + FAQ -->
       <div class="grid-2">
         <div class="panel">
