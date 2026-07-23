@@ -1058,3 +1058,10 @@ async def health_value(request: Request):
     return templates.TemplateResponse(
         request=request, name="health_value.html", context=_health_context("value", request),
     )
+
+
+@app.get("/health/service", response_class=HTMLResponse)
+async def health_service(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="health_service.html", context=_health_context("service", request),
+    )

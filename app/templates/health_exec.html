@@ -3,45 +3,51 @@
 {% block section %}
 <section class="card">
   <div class="card__body">
-    <h2 class="card__title">Executive Summary</h2>
-  <div class="exec-grid" style="gap: var(--space-5);">
-    <div class="mini-card dial-wrap" style="grid-row: span 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-      <span class="mini-card__label" style="font-size: var(--font-size-sm);">Overall Health</span>
-      <div class="dial" style="--dial-value: {{ tenant.score }}; --dial-color: var(--color-brand-primary); width: 180px; height: 180px; margin: var(--space-4) 0;">
-        <div class="dial__hole" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
-          <div class="dial__value" style="font-size: 3rem; font-weight: var(--font-weight-bold); margin: 0; text-align: center;">{{ tenant.score }}</div>
-          <div class="dial__scale" style="text-align: center;">/ 100</div>
+    <div class="tabs">
+      <div class="tabs__nav">
+        <button class="tabs__button tabs__button--active" onclick="switchTab(event, 'overview')">Overview</button>
+        <button class="tabs__button" onclick="switchTab(event, 'service-health')">Service Health</button>
+      </div>
+      
+      <div id="overview" class="tabs__content tabs__content--active" style="padding: var(--space-5);">
+        <h2 class="card__title">Executive Summary</h2>
+        <div class="exec-grid" style="gap: var(--space-5);">
+          <div class="mini-card dial-wrap" style="grid-row: span 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+            <span class="mini-card__label" style="font-size: var(--font-size-md);">Overall Health</span>
+            <div class="dial" style="--dial-value: {{ tenant.score }}; --dial-color: var(--color-brand-primary); width: 180px; height: 180px; margin: var(--space-4) 0;">
+              <div class="dial__hole" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <div class="dial__value" style="font-size: 3rem; font-weight: var(--font-weight-bold); margin: 0; text-align: center;">{{ tenant.score }}</div>
+                <div class="dial__scale" style="text-align: center;">/ 100</div>
+              </div>
+            </div>
+            <span style="color: var(--color-brand-primary); font-weight: var(--font-weight-semibold);">&#9679; Good</span>
+          </div>
+          <div class="exec-right">
+            <div class="mini-card">
+              <span class="mini-card__label">Tenant</span>
+              <div class="mini-card__name">{{ tenant.name }}</div>
+              <div class="mini-card__sub">{{ tenant.id }} &middot; {{ tenant.plan }}</div>
+            </div>
+            <div class="exec-right__row">
+              <div class="mini-card">
+                <span class="mini-card__label">Active Cases</span>
+                <div class="mini-card__big">{{ tenant.active_cases }}</div>
+                <div class="mini-card__sub">Open support cases</div>
+              </div>
+              <div class="mini-card mini-card--danger">
+                <span class="mini-card__label">Critical</span>
+                <div class="mini-card__big">{{ tenant.critical }}</div>
+                <div class="mini-card__sub">Immediate action required</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <span style="color: var(--color-brand-primary); font-weight: var(--font-weight-semibold);">&#9679; Good</span>
-    </div>
-    <div class="exec-right">
-      <div class="mini-card">
-        <span class="mini-card__label">Tenant</span>
-        <div class="mini-card__name">{{ tenant.name }}</div>
-        <div class="mini-card__sub">{{ tenant.id }} &middot; {{ tenant.plan }}</div>
-      </div>
-      <div class="exec-right__row">
-        <div class="mini-card">
-          <span class="mini-card__label">Active Cases</span>
-          <div class="mini-card__big">{{ tenant.active_cases }}</div>
-          <div class="mini-card__sub">Open support cases</div>
-        </div>
-        <div class="mini-card mini-card--danger">
-          <span class="mini-card__label">Critical</span>
-          <div class="mini-card__big">{{ tenant.critical }}</div>
-          <div class="mini-card__sub">Immediate action required</div>
-        </div>
-      </div>
-    </div>
-  </div>
-  </div>
-</section>
 
-<section class="card" style="margin-top: var(--space-6);">
-  <div class="card__body">
-    <h2 class="card__title">Service Health</h2>
-  <div class="mini-card">
+      
+      <div id="service-health" class="tabs__content" style="padding: var(--space-5);">
+        <h2 class="card__title">Service Health</h2>
+        <div class="mini-card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: var(--space-3);">
       <strong>Service Availability</strong>
       <div class="avail-legend">
@@ -79,6 +85,24 @@
       </ul>
     </div>
   </div>
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+function switchTab(evt, tabName) {
+  var i, tabcontent, tabbuttons;
+  tabcontent = document.getElementsByClassName("tabs__content");
+  for (i = 0; i < tabcontent.length; i++) {
+    tabcontent[i].classList.remove("tabs__content--active");
+  }
+  tabbuttons = document.getElementsByClassName("tabs__button");
+  for (i = 0; i < tabbuttons.length; i++) {
+    tabbuttons[i].classList.remove("tabs__button--active");
+  }
+  document.getElementById(tabName).classList.add("tabs__content--active");
+  evt.currentTarget.classList.add("tabs__button--active");
+}
+</script>
 {% endblock %}
