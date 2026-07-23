@@ -4,9 +4,9 @@
 <section class="card">
   <div class="card__body">
     <h2 class="card__title">Executive Summary</h2>
-  <div class="exec-grid">
+  <div class="exec-grid" style="gap: var(--space-5);">
     <div class="mini-card dial-wrap" style="grid-row: span 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-      <span class="mini-card__label">Overall Health</span>
+      <span class="mini-card__label" style="font-size: var(--font-size-sm);">Overall Health</span>
       <div class="dial" style="--dial-value: {{ tenant.score }}; --dial-color: var(--color-brand-primary); width: 180px; height: 180px; margin: var(--space-4) 0;">
         <div class="dial__hole" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
           <div class="dial__value" style="font-size: 3rem; font-weight: var(--font-weight-bold); margin: 0; text-align: center;">{{ tenant.score }}</div>
