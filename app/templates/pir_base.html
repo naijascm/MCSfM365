@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  {% with active_nav = "PIR", header_action = {"label": "Download PDF", "href": "/pir/download?ticket=" ~ ticket} %}{% include "_app_header.html" %}{% endwith %}
+  {% with active_nav = "PIR" %}{% include "_app_header.html" %}{% endwith %}
 
   <div class="pir-subbar">
     <div>
@@ -31,6 +31,12 @@
         <aside class="pir-rail" aria-label="PIR navigation rail">
           <div class="pir-rail__back-wrap">
             <a class="pir-nav__back" href="/pir">&larr; Go Back</a>
+          </div>
+
+          <div class="pir-rail__download-wrap">
+            <a class="pir-nav__download" href="/pir/download?ticket={{ ticket }}">
+              <span aria-hidden="true">&#8681;</span> Download PDF
+            </a>
           </div>
 
           <nav class="pir-nav">

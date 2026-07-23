@@ -612,15 +612,20 @@ async def portal_history(request: Request):
 
 
 @app.get("/portal/cancel", response_class=HTMLResponse)
-async def portal_cancel(request: Request):
+async def portal_cancel(request: Request, ticket: str | None = None):
+    active_tickets = get_active_tickets()
+    active_ticket_ids = {t["id"] for t in active_tickets}
+    selected_ticket = ticket if ticket in active_ticket_ids else None
+    visible_tickets = [t for t in active_tickets if t["id"] == selected_ticket] if selected_ticket else active_tickets
     return templates.TemplateResponse(
         request=request,
         name="portal_cancel.html",
         context={
             "title": "MCS",
             "breadcrumb": "Cancel a Ticket",
-            "tickets": get_active_tickets(),
+            "tickets": visible_tickets,
             "stats": CANCEL_STATS,
+            "selected_ticket": selected_ticket,
         },
     )
 
