@@ -314,7 +314,35 @@ PIR_PREVENTION = [
 
 
 # ---- Tenant Health Report data ----
-TENANT = {
+TENANTS = {
+    "jane.cooper@contoso.com": {
+        "name": "Northbridge Financial Group",
+        "id": "TNT-004821",
+        "plan": "Enterprise",
+        "score": 87,
+        "active_cases": 14,
+        "critical": 2,
+    },
+    "mark.davis@contoso.com": {
+        "name": "Acme Corporation",
+        "id": "TNT-003456",
+        "plan": "Premium",
+        "score": 92,
+        "active_cases": 8,
+        "critical": 1,
+    },
+    "sarah.chen@contoso.com": {
+        "name": "TechVision Inc",
+        "id": "TNT-005678",
+        "plan": "Standard",
+        "score": 78,
+        "active_cases": 22,
+        "critical": 3,
+    },
+}
+
+# Default tenant for unknown users
+DEFAULT_TENANT = {
     "name": "Northbridge Financial Group",
     "id": "TNT-004821",
     "plan": "Enterprise",
@@ -322,6 +350,25 @@ TENANT = {
     "active_cases": 14,
     "critical": 2,
 }
+
+def get_tenant_for_user(email: str):
+    """Create a tenant based on the logged-in user's email."""
+    if not email:
+        return DEFAULT_TENANT
+    
+    email = email.strip().lower()
+    # Extract the name from email (e.g., "jane.cooper@contoso.com" -> "Jane Cooper")
+    name_part = email.split("@")[0]  # Get "jane.cooper"
+    full_name = " ".join(word.capitalize() for word in name_part.split("."))  # "Jane Cooper"
+    
+    return {
+        "name": full_name,
+        "id": f"TNT-{hash(email) % 1000000:06d}",
+        "plan": "Enterprise",
+        "score": 87,
+        "active_cases": 14,
+        "critical": 2,
+    }
 
 AVAILABILITY = [
     {"name": "Core Banking API", "pct": "99.8%", "state": "ok"},
@@ -945,7 +992,7 @@ def pir_download(request: Request, ticket: str | None = None):
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
-def _health_context(active: str, **extra):
+def _health_context(active: str, request: Request = None, **extra):
     keys = [item["key"] for item in HEALTH_NAV]
     idx = keys.index(active) if active in keys else 0
     section = HEALTH_NAV[idx]
@@ -957,6 +1004,13 @@ def _health_context(active: str, **extra):
     if idx < len(HEALTH_NAV) - 1:
         n = HEALTH_NAV[idx + 1]
         next_page = {"href": n["href"], "label": n["label"]}
+    
+    # Get the logged-in user's email from the cookie and retrieve their tenant
+    user_email = ""
+    if request:
+        user_email = request.cookies.get("user_email", "")
+    tenant = get_tenant_for_user(user_email) if user_email else DEFAULT_TENANT
+    
     context = {
         "title": "MCS",
         "active": active,
@@ -964,7 +1018,7 @@ def _health_context(active: str, **extra):
         "health_nav": HEALTH_NAV,
         "prev_page": prev_page,
         "next_page": next_page,
-        "tenant": TENANT,
+        "tenant": tenant,
         "availability": AVAILABILITY,
         "cases": HEALTH_CASES,
         "journey": JOURNEY,
@@ -981,26 +1035,26 @@ def _health_context(active: str, **extra):
 @app.get("/health", response_class=HTMLResponse)
 async def health_exec(request: Request):
     return templates.TemplateResponse(
-        request=request, name="health_exec.html", context=_health_context("exec"),
+        request=request, name="health_exec.html", context=_health_context("exec", request),
     )
 
 
 @app.get("/health/metrics", response_class=HTMLResponse)
 async def health_metrics(request: Request):
     return templates.TemplateResponse(
-        request=request, name="health_metrics.html", context=_health_context("metrics"),
+        request=request, name="health_metrics.html", context=_health_context("metrics", request),
     )
 
 
 @app.get("/health/trends", response_class=HTMLResponse)
 async def health_trends(request: Request):
     return templates.TemplateResponse(
-        request=request, name="health_trends.html", context=_health_context("trends"),
+        request=request, name="health_trends.html", context=_health_context("trends", request),
     )
 
 
 @app.get("/health/value", response_class=HTMLResponse)
 async def health_value(request: Request):
     return templates.TemplateResponse(
-        request=request, name="health_value.html", context=_health_context("value"),
+        request=request, name="health_value.html", context=_health_context("value", request),
     )

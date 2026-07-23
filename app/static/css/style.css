@@ -384,9 +384,9 @@ code {
   padding: var(--space-5) var(--space-5) var(--space-4);
 }
 
-.card__body { padding: 0 var(--space-5) var(--space-5); }
+.card__body { padding: var(--space-5) var(--space-5) var(--space-5) var(--space-5); }
 
-.card__title { font-size: var(--font-size-xl); }
+.card__title { font-size: var(--font-size-xl); margin-bottom: var(--space-4); }
 
 .card__subtitle {
   color: var(--color-text-muted);
@@ -1796,16 +1796,16 @@ code {
 /* Executive summary grid */
 .exec-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--space-4); }
 @media (max-width: 860px) { .exec-grid { grid-template-columns: 1fr; } }
-.exec-right { display: grid; grid-template-rows: 1fr 1fr; gap: var(--space-4); }
-.exec-right__row { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); }
+.exec-right { display: grid; grid-template-rows: 1fr 1fr; gap: var(--space-5); }
+.exec-right__row { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-5); }
 
-.mini-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: var(--shadow-sm); }
+.mini-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); box-shadow: var(--shadow-sm); }
 .mini-card--danger { background: #fdf2f2; border-color: #f5c6c7; }
-.mini-card__label { font-size: var(--font-size-xs); letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-muted); font-weight: var(--font-weight-semibold); }
+.mini-card__label { font-size: var(--font-size-xs); letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-muted); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-2); }
 .mini-card--danger .mini-card__label { color: var(--color-danger); }
 .mini-card__big { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); color: var(--color-brand-navy); margin: var(--space-2) 0; }
 .mini-card--danger .mini-card__big { color: var(--color-danger); }
-.mini-card__name { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-brand-navy); }
+.mini-card__name { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-brand-navy); margin-bottom: var(--space-1); }
 .mini-card__sub { color: var(--color-text-muted); font-size: var(--font-size-sm); }
 
 .dial-wrap { display: grid; place-items: center; gap: var(--space-3); padding: var(--space-4); }
