@@ -22,35 +22,58 @@
           </div>
         </div>
         <div class="card__body">
+          <div class="faq-search" style="padding: 0 0 var(--space-3); border: none;">
+            <input
+              id="faq-search"
+              class="faq-search__input"
+              type="search"
+              placeholder="Search questions…"
+              aria-label="Search frequently asked questions"
+              style="max-width: 320px;"
+            />
+          </div>
           <ul class="faq">
             {% for q in faqs %}
             <li class="faq__item faq__item--expand">
               <details class="faq__details">
                 <summary class="faq__summary">
-                  <span class="faq__num">{{ loop.index }}</span>
-                  <span class="faq__q">{{ q }}</span>
+                  <span class="faq__q">{{ q.q }}</span>
                   <span class="faq__chev">&or;</span>
                 </summary>
                 <div class="faq__answer">
-                  {% if loop.index == 1 %}
-                  Use the <strong>Create a Ticket</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.
-                  {% elif loop.index == 2 %}
-                  Visit the <strong>Ticket Details</strong> page to view your submitted tickets, monitor their status, and review updates from the support team.
-                  {% elif loop.index == 3 %}
-                  A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.
-                  {% elif loop.index == 4 %}
-                  A PIR summarizes a significant service incident, including its impact, root cause, resolution, and the actions taken to help prevent similar issues in the future.
-                  {% endif %}
+                  {{ q.a | safe }}
                 </div>
               </details>
             </li>
             {% endfor %}
           </ul>
+          <p id="faq-empty" class="cell-muted" hidden style="padding: var(--space-4); margin: 0;">
+            No questions match your search.
+          </p>
         </div>
       </div>
     </div>
   </main>
 
   <script src="/static/js/user.js"></script>
+  <script>
+    // Filter the FAQ list as the customer types; show an empty state when nothing matches.
+    (function () {
+      var input = document.getElementById("faq-search");
+      if (!input) return;
+      var items = Array.prototype.slice.call(document.querySelectorAll(".faq .faq__item"));
+      var empty = document.getElementById("faq-empty");
+      input.addEventListener("input", function () {
+        var term = input.value.trim().toLowerCase();
+        var visible = 0;
+        items.forEach(function (item) {
+          var match = (item.textContent || "").toLowerCase().indexOf(term) !== -1;
+          item.hidden = term !== "" && !match;
+          if (!item.hidden) visible++;
+        });
+        if (empty) empty.hidden = visible !== 0;
+      });
+    })();
+  </script>
 </body>
 </html>

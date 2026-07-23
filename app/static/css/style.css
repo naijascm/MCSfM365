@@ -427,6 +427,7 @@ code {
   font-weight: var(--font-weight-semibold);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
+  white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -520,6 +521,11 @@ code {
 .table {
   width: 100%;
   border-collapse: collapse;
+}
+
+/* Let wide tables scroll horizontally instead of being clipped by .card overflow. */
+.table-scroll {
+  overflow-x: auto;
 }
 
 .table thead th {

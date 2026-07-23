@@ -4,8 +4,8 @@
 <div class="card container--narrow" style="margin: 0 auto;">
   <div class="card__header">
     <div>
-      <h2 class="card__title">Create a Ticket</h2>
-      <p class="card__subtitle">Open a new support ticket — we'll route it to the right team.</p>
+      <h2 class="card__title">Create an Escalation</h2>
+      <p class="card__subtitle">Open a new support escalation — we'll route it to the right team.</p>
     </div>
   </div>
 
@@ -13,14 +13,14 @@
     {% if submitted %}
     <div style="text-align:center; padding: var(--space-6) var(--space-4);">
       <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">&#10003;</div>
-      <h2 style="margin: 0 0 var(--space-2);">Ticket Created</h2>
+      <h2 style="margin: 0 0 var(--space-2);">Escalation Created</h2>
       <p style="color: var(--color-text-muted); margin: 0 0 var(--space-5);">
-        Your ticket <strong>{{ new_ticket_id }}</strong> has been created. You can track its
-        progress on the Ticket Timeline.
+        Your escalation <strong>{{ new_ticket_id }}</strong> has been created. You can track its
+        progress on the Escalation Timeline.
       </p>
       <div style="display:flex; gap: var(--space-3); justify-content:center;">
         <a class="btn btn--ghost" href="/portal/new">Create another</a>
-        <a class="btn btn--primary" href="/portal">Go to Ticket Timeline &rarr;</a>
+        <a class="btn btn--primary" href="/portal">Go to Escalation Timeline &rarr;</a>
       </div>
     </div>
     {% else %}
@@ -43,9 +43,9 @@
       </div>
 
       <div class="field" id="other-field" hidden>
-        <label class="field__label" for="category_other">Describe your issue <span class="field__req">*</span></label>
+        <label class="field__label" for="category_other">Specify your category <span class="field__req">*</span></label>
         <input class="input" id="category_other" name="category_other" type="text"
-          placeholder="Tell us what your issue is about…" />
+          placeholder="Enter a short category name for your issue…" />
       </div>
 
       <div class="field">
@@ -75,7 +75,7 @@
 
       <div class="modal-card__actions">
         <a class="btn btn--ghost" href="/portal">Cancel</a>
-        <button class="btn btn--primary" type="submit">&#10148; Submit Ticket</button>
+        <button class="btn btn--primary" type="submit">&#10148; Submit Escalation</button>
       </div>
     </form>
     {% endif %}

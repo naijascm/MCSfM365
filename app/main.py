@@ -1,4 +1,5 @@
 import io
+import hashlib
 import re
 import shutil
 import subprocess
@@ -91,16 +92,52 @@ def next_ticket_id():
 # ---- Support Dashboard (landing) data ----
 NEWS = [
     {"date": "Jul 21", "title": "Users can report issues with the website using the new \"Report an Issue with the website\" button.", "tag": "Feature", "tag_kind": "feature"},
-    {"date": "Jul 9", "title": "Case activity now refreshes automatically to show the latest support events.", "tag": "Update", "tag_kind": "update"},
+    {"date": "Jul 9", "title": "Escalation activity now refreshes automatically to show the latest support events.", "tag": "Update", "tag_kind": "update"},
     {"date": "Jul 3", "title": "Post-Incident Report page updated with clearer impact, root cause, and action sections.", "tag": "Update", "tag_kind": "update"},
     {"date": "Jun 28", "title": "Planned maintenance window: The Support Portal will be unavailable from 02:00 to 03:00 UTC.", "tag": "Maintenance", "tag_kind": "maintenance"},
 ]
 
 FAQS = [
-    "How do I submit an support ticket for a M365 product?",
-    "How can I track my support ticket?",
-    "What is a Health Report?",
-    "What is a Post-Incident Report (PIR)?",
+    {
+        "q": "How do I submit a support escalation for a M365 product?",
+        "a": "Use the <strong>Create an Escalation</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.",
+    },
+    {
+        "q": "How can I track my support escalation?",
+        "a": "Visit the <strong>Escalation Timeline</strong> page to view your submitted escalations, monitor their status, and open full details for each escalation.",
+    },
+    {
+        "q": "What is a Health Report?",
+        "a": "A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.",
+    },
+    {
+        "q": "What is a Post-Incident Report (PIR)?",
+        "a": "A PIR summarizes a significant service incident, including its impact, root cause, resolution, and the actions taken to help prevent similar issues in the future.",
+    },
+    {
+        "q": "What do the priority levels mean?",
+        "a": "Priority reflects business impact. <strong>Critical</strong> and <strong>High</strong> are for widespread or urgent outages that need immediate attention, while <strong>Medium</strong> and <strong>Low</strong> are for limited-impact or non-urgent issues.",
+    },
+    {
+        "q": "How do I cancel an escalation I no longer need?",
+        "a": "Open the <strong>Escalation Timeline</strong>, select <strong>Cancel</strong> next to the escalation you want to withdraw, and confirm. Cancelled escalations are removed from your active list.",
+    },
+    {
+        "q": "What does \u201cNudge Engineering\u201d do?",
+        "a": "On an escalation's detail page, <strong>Nudge Engineering</strong> flags the escalation to the engineering team for immediate, priority attention. Use it for critical, time-sensitive issues.",
+    },
+    {
+        "q": "How quickly will I get a response to my escalation?",
+        "a": "Response times depend on the priority you select. Critical escalations are reviewed first, and you can follow live status updates on the escalation's timeline at any time.",
+    },
+    {
+        "q": "How do I report a problem with this website itself?",
+        "a": "Use the <strong>Report a System Issue</strong> button on the dashboard to tell us about problems with the portal &mdash; this is separate from submitting a product escalation.",
+    },
+    {
+        "q": "Who can see the escalations I submit?",
+        "a": "Your escalations are visible to the Microsoft support and engineering teams working your case. They are not shared with other customers.",
+    },
 ]
 
 
@@ -119,9 +156,9 @@ CASE = {
 }
 
 CASE_TIMELINE = [
-    {"kind": "done", "title": "Case Created", "time": "Jun 14, 2024 10:00 AM", "desc": "Case opened by support team automatically via monitoring alert."},
-    {"kind": "", "title": "Case Assigned", "time": "Jun 14, 2024 10:15 AM", "desc": "Assigned to Alex Martinez (L3 Systems Engineer)."},
-    {"kind": "warning", "title": "No Updates Warning", "time": "Jun 15, 2024 10:00 PM", "desc": "System generated: Case has not been updated in 24+ hours."},
+    {"kind": "done", "title": "Escalation Created", "time": "Jun 14, 2024 10:00 AM", "desc": "Escalation opened by support team automatically via monitoring alert."},
+    {"kind": "", "title": "Escalation Assigned", "time": "Jun 14, 2024 10:15 AM", "desc": "Assigned to Alex Martinez (L3 Systems Engineer)."},
+    {"kind": "warning", "title": "No Updates Warning", "time": "Jun 15, 2024 10:00 PM", "desc": "System generated: Escalation has not been updated in 24+ hours."},
 ]
 
 ESCALATION = [
@@ -324,7 +361,7 @@ JOURNEY = [
     {"kind": "done", "name": "Routed to Designated Team", "time": "Jul 11 Â· 15:05"},
     {"kind": "current", "name": "Engineering Investigation", "time": "Jul 11 Â· 17:30"},
     {"kind": "pending", "name": "Mitigation", "time": "Pending"},
-    {"kind": "pending", "name": "Case Resolved & Summary", "time": "Pending"},
+    {"kind": "pending", "name": "Escalation Resolved & Summary", "time": "Pending"},
 ]
 
 HEALTH_METRICS = [
@@ -348,7 +385,7 @@ HEALTH_TRENDS = [
 BENEFITS = [
     {"icon": "\u26a1", "title": "Faster Mitigation", "desc": "Issues can be prioritized and addressed more quickly."},
     {"icon": "\U0001f501", "title": "Easier Access to Engineering Updates", "desc": "Customers gain visibility into engineering progress."},
-    {"icon": "\U0001f6e1", "title": "Greater Visibility", "desc": "Full awareness of case status, escalation stage, and tenant health."},
+    {"icon": "\U0001f6e1", "title": "Greater Visibility", "desc": "Full awareness of escalation status, escalation stage, and tenant health."},
     {"icon": "\U0001f4c8", "title": "Proactive Monitoring", "desc": "Earlier identification of recurring issues and potential risks."},
 ]
 
@@ -496,7 +533,7 @@ def build_timeline(stage, impact):
     if stage >= MAX_STAGE:
         timeline.append({
             "kind": "done", "title": "Issue Resolved", "time": "Jun 16, 2024 11:52 AM",
-            "desc": "Exchange connectivity restored; case resolution finalized.",
+            "desc": "Exchange connectivity restored; escalation resolution finalized.",
         })
     return timeline
 
@@ -534,7 +571,7 @@ async def portal_case(request: Request, stage: int = 0, impact: str | None = Non
         name="portal_case.html",
         context={
             "title": "MCS",
-            "breadcrumb": "Cases / " + case["id"],
+            "breadcrumb": "Escalations / " + case["id"],
             "case": case,
             "timeline": build_timeline(case["stage"], impact),
             "escalation": build_escalation(case["stage"]) if case["requested"] else [],
@@ -559,7 +596,7 @@ async def portal_timeline(request: Request):
         name="portal_timeline.html",
         context={
             "title": "MCS",
-            "breadcrumb": "Ticket Timeline",
+            "breadcrumb": "Escalation Timeline",
             "tickets": get_active_tickets(),
             "stats": ACTIVE_STATS,
         },
@@ -574,7 +611,7 @@ async def portal_new(request: Request):
         name="portal_new.html",
         context={
             "title": "MCS",
-            "breadcrumb": "Create a Ticket",
+            "breadcrumb": "Create an Escalation",
         },
     )
 
@@ -599,7 +636,7 @@ async def portal_new_submit(
         name="portal_new.html",
         context={
             "title": "MCS",
-            "breadcrumb": "Create a Ticket",
+            "breadcrumb": "Create an Escalation",
             "submitted": True,
             "new_ticket_id": new_ticket_id,
         },
@@ -622,7 +659,7 @@ async def portal_cancel(request: Request, ticket: str | None = None):
         name="portal_cancel.html",
         context={
             "title": "MCS",
-            "breadcrumb": "Cancel a Ticket",
+            "breadcrumb": "Cancel an Escalation",
             "tickets": visible_tickets,
             "stats": CANCEL_STATS,
             "selected_ticket": selected_ticket,
@@ -640,7 +677,7 @@ async def portal_cancel_submit(request: Request, ticket: str = Form("")):
         name="portal_cancel.html",
         context={
             "title": "MCS",
-            "breadcrumb": "Cancel a Ticket",
+            "breadcrumb": "Cancel an Escalation",
             "tickets": get_active_tickets(),
             "stats": CANCEL_STATS,
             "cancelled_id": ticket,
