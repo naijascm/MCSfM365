@@ -140,7 +140,7 @@
   <!-- Escalation request modal -->
   <dialog id="escalation-modal" class="modal">
     <form method="post" action="/portal/case/escalate" class="modal-card">
-      <input type="hidden" name="ticket" value="{{ case.id }}" />
+      <input type="hidden" name="escalation" value="{{ case.id }}" />
       <div class="modal-card__head">
         <h3 class="modal-card__title">Nudge Engineering</h3>
         <a href="#" class="modal-card__close" id="close-escalation" aria-label="Close">&times;</a>

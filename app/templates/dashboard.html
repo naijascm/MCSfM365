@@ -57,20 +57,16 @@
             </tr>
           </thead>
           <tbody>
-            {% for t in tickets %}
+            {% for t in escalations %}
             <tr>
               <td class="cell-id">{{ t.id }}</td>
               <td>{{ t.subject }}</td>
               <td>
-                {% if t.status == "in_progress" %}
-                  <span class="badge badge--open">In Progress</span>
-                {% else %}
-                  <span class="badge badge--warning">Open</span>
-                {% endif %}
+                <span class="badge badge--{{ t.status_badge }}">{{ t.status_label }}</span>
               </td>
               <td><span class="priority priority--{{ t.priority }}">{{ t.priority|capitalize }}</span></td>
               <td class="cell-muted">{{ t.opened }}</td>
-              <td><a class="link-strong" href="/portal/case?ticket={{ t.id }}">View Details</a></td>
+              <td><a class="link-strong" href="/portal/case?escalation={{ t.id }}">View Details</a></td>
             </tr>
             {% endfor %}
           </tbody>

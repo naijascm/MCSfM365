@@ -1,3 +1,4 @@
+import csv
 import io
 import hashlib
 import re
@@ -8,6 +9,7 @@ import time
 import textwrap
 import urllib.parse
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 from threading import Lock
 from fastapi import FastAPI, Request, Form, HTTPException
@@ -40,40 +42,175 @@ PIR_PDF_CACHE_LOCK = Lock()
 PIR_PDF_CACHE: dict[str, tuple[float, bytes]] = {}
 
 
-# ---- Sample data for the Support Portal screens ----
-ACTIVE_TICKETS = [
-    {"id": "TKT-1042", "subject": "Login page not loading", "status": "in_progress", "priority": "high", "opened": "2026-07-10"},
-    {"id": "TKT-1039", "subject": "Password reset email not received", "status": "open", "priority": "medium", "opened": "2026-07-09"},
-    {"id": "TKT-1035", "subject": "Dashboard charts missing on mobile", "status": "in_progress", "priority": "low", "opened": "2026-07-08"},
-    {"id": "TKT-1031", "subject": "Export to CSV throws an error", "status": "open", "priority": "high", "opened": "2026-07-07"},
-    {"id": "TKT-1028", "subject": "Notification bell not dismissing", "status": "open", "priority": "low", "opened": "2026-07-06"},
-]
+# ---- Escalation data (single source of truth for the whole portal flow) ----
+# Every escalation screen (dashboard list, timeline, case detail, create and
+# cancel) reads from this synthetic IcM dataset so the pages stay consistent.
+ESCALATIONS_CSV = (
+    Path(__file__).resolve().parents[1]
+    / "M365_Exchange_Synthetic_IcM_Escalations_1000_Updated(Escalations).csv"
+)
 
-ACTIVE_STATS = {"total_open": 3, "in_progress": 2, "high_priority": 2, "avg_age": "4d"}
-
-# Ticket IDs the user has cancelled this session; filtered out of active views.
-CANCELLED_TICKET_IDS = set()
+# Fixed "current time" used to derive a realistic open/resolved mix from the
+# dataset's lifecycle timestamps (the raw data is entirely resolved incidents).
+NOW = datetime(2026, 6, 28)
 
 
-# Active tickets minus any the user has cancelled.
-def get_active_tickets():
-    return [t for t in ACTIVE_TICKETS if t["id"] not in CANCELLED_TICKET_IDS]
+# Map an IcM severity (Sev 0-4) to the portal's priority levels.
+def severity_to_priority(severity):
+    return {
+        "Sev 0": "critical", "Sev 1": "critical", "Sev 2": "high",
+        "Sev 3": "medium", "Sev 4": "low",
+    }.get((severity or "").strip(), "medium")
 
-HISTORY_TICKETS = [
-    {"id": "TKT-1042", "subject": "Login page not loading", "status": "resolved", "opened": "2026-07-10", "closed": "2026-07-11", "duration": "1 day"},
-    {"id": "TKT-1039", "subject": "Password reset email not received", "status": "resolved", "opened": "2026-07-09", "closed": "2026-07-10", "duration": "1 day"},
-    {"id": "TKT-1031", "subject": "Export to CSV throws an error", "status": "closed", "opened": "2026-07-07", "closed": "2026-07-08", "duration": "1 day"},
-    {"id": "TKT-1020", "subject": "Profile picture upload failing", "status": "resolved", "opened": "2026-06-28", "closed": "2026-07-01", "duration": "3 days"},
-    {"id": "TKT-1015", "subject": "Two-factor auth code not working", "status": "closed", "opened": "2026-06-22", "closed": "2026-06-25", "duration": "3 days"},
-    {"id": "TKT-1009", "subject": "Invoice PDF not generating", "status": "resolved", "opened": "2026-06-15", "closed": "2026-06-18", "duration": "3 days"},
-    {"id": "TKT-1004", "subject": "Account locked after update", "status": "resolved", "opened": "2026-06-09", "closed": "2026-06-10", "duration": "1 day"},
-    {"id": "TKT-0998", "subject": "Search results not returning data", "status": "closed", "opened": "2026-06-01", "closed": "2026-06-03", "duration": "2 days"},
-    {"id": "TKT-0991", "subject": "Email notifications duplicating", "status": "resolved", "opened": "2026-05-25", "closed": "2026-05-27", "duration": "2 days"},
-]
 
-HISTORY_STATS = {"resolved": 6, "closed": 3, "avg_resolution": "1.9d", "this_month": 6}
+# Map a portal priority back to a severity label (for user-created escalations).
+def priority_to_severity(priority):
+    return {
+        "critical": "Sev 1", "high": "Sev 2", "medium": "Sev 3", "low": "Sev 4",
+    }.get((priority or "").strip(), "Sev 3")
 
-CANCEL_STATS = {"cancellable": 5, "cancelled_month": 1, "avg_time": "2d"}
+
+# Parse a dataset timestamp; returns None when the cell is blank/unreadable.
+def parse_dt(value):
+    value = (value or "").strip()
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(value, fmt)
+        except ValueError:
+            continue
+    return None
+
+
+# Work out where an escalation sits in its lifecycle relative to NOW.
+def derive_status(row):
+    created = parse_dt(row.get("Created Date"))
+    if not created or created > NOW:
+        return None  # not opened yet as of NOW
+    for col, label, key, badge in (
+        ("Resolved Date", "Resolved", "resolved", "success"),
+        ("Mitigated Date", "Mitigated", "mitigated", "open"),
+        ("Owned", "In Progress", "in_progress", "open"),
+        ("Acknowledged", "Acknowledged", "open", "warning"),
+    ):
+        stamp = parse_dt(row.get(col))
+        if stamp and stamp <= NOW:
+            return {"label": label, "status": key, "badge": badge, "since": stamp}
+    return {"label": "Open", "status": "open", "badge": "warning", "since": created}
+
+
+# Turn one CSV row into the escalation dict the templates expect.
+def build_escalation_record(row):
+    status = derive_status(row)
+    if status is None:
+        return None
+    created = parse_dt(row.get("Created Date"))
+    return {
+        "id": (row.get("ID") or "").strip(),
+        "subject": (row.get("Title") or "").strip(),
+        "description": (row.get("Description") or "").strip(),
+        "status": status["status"],
+        "status_label": status["label"],
+        "status_badge": status["badge"],
+        "priority": severity_to_priority(row.get("Severity")),
+        "severity": (row.get("Severity") or "").strip(),
+        "opened": created.strftime("%Y-%m-%d") if created else "",
+        "service": (row.get("Service") or "").strip(),
+        "area": (row.get("Area") or "").strip(),
+        "environment": (row.get("Environment") or "").strip(),
+        "cloud": (row.get("Cloud Instance") or "").strip(),
+        "owner": (row.get("Owning Team") or "").strip(),
+        "impact": (row.get("Customer Impact") or "").strip(),
+        "resolved": status["status"] == "resolved",
+        "_row": row,
+        "_created": created,
+        "_since": status["since"],
+    }
+
+
+# Load every escalation from the CSV once at startup.
+def load_escalations():
+    records = []
+    with open(ESCALATIONS_CSV, newline="", encoding="utf-8-sig") as handle:
+        for row in csv.DictReader(handle):
+            record = build_escalation_record(row)
+            if record and record["id"]:
+                records.append(record)
+    return records
+
+
+# Keep the flow small and demo-friendly: a curated mix of active + resolved.
+SAMPLE_SIZE = 10
+
+
+# Pick a balanced sample (half active, half resolved) from the full dataset.
+def select_sample(records):
+    active = [r for r in records if not r["resolved"]]
+    resolved = [r for r in records if r["resolved"]]
+    half = SAMPLE_SIZE // 2
+    return active[:half] + resolved[:SAMPLE_SIZE - half]
+
+
+# Give each escalation a simple, user-facing ID (ESC-1001, ESC-1002, ...),
+# keeping the original dataset id available as source_id.
+def assign_display_ids(records, start=1001):
+    for offset, record in enumerate(records):
+        record["source_id"] = record["id"]
+        record["id"] = f"ESC-{start + offset}"
+    return records
+
+
+ALL_ESCALATIONS = assign_display_ids(select_sample(load_escalations()))
+ESCALATIONS_BY_ID = {e["id"]: e for e in ALL_ESCALATIONS}
+
+# Escalations the current user created this session (kept in memory only).
+USER_ESCALATIONS = []
+# Escalation IDs the user has cancelled this session; filtered out of active views.
+CANCELLED_ESCALATION_IDS = set()
+
+# Highest existing ESC id number, used to number user-created escalations.
+_MAX_ESC_ID = max(
+    (int(e["id"].split("-", 1)[-1]) for e in ALL_ESCALATIONS
+     if e["id"].startswith("ESC-") and e["id"].split("-", 1)[-1].isdigit()),
+    default=1000,
+)
+
+
+# Active escalations (not yet resolved), newest first; user-created lead the list.
+def get_active_escalations():
+    active = [e for e in ALL_ESCALATIONS if not e["resolved"]]
+    active.sort(key=lambda e: e.get("_since") or datetime.min, reverse=True)
+    combined = USER_ESCALATIONS + active
+    return [e for e in combined if e["id"] not in CANCELLED_ESCALATION_IDS]
+
+
+# Look up a single escalation (active, resolved, or user-created) by its id.
+def get_escalation_by_id(escalation_id):
+    for e in USER_ESCALATIONS:
+        if e["id"] == escalation_id:
+            return e
+    return ESCALATIONS_BY_ID.get(escalation_id)
+
+
+# Headline counts shown on the escalation timeline stats row.
+def active_stats():
+    active = get_active_escalations()
+    ages = [(NOW - e["_created"]).days for e in active if e.get("_created")]
+    avg_age = round(sum(ages) / len(ages)) if ages else 0
+    return {
+        "total_open": len(active),
+        "in_progress": sum(1 for e in active if e["status"] == "in_progress"),
+        "high_priority": sum(1 for e in active if e["priority"] in ("high", "critical")),
+        "avg_age": f"{avg_age}d",
+    }
+
+
+# Stats shown on the cancel-an-escalation screen.
+def cancel_stats():
+    return {
+        "cancellable": len(get_active_escalations()),
+        "cancelled_month": len(CANCELLED_ESCALATION_IDS),
+        "avg_time": "2d",
+    }
 
 
 # ---- Support Dashboard (landing) data ----
@@ -129,172 +266,95 @@ FAQS = [
 
 
 # ---- Case Details data ----
-CASE = {
-    "id": "EX-2024-0892",
-    "title": "Exchange Outage",
-    "severity": "SEV 1",
-    "status": "In Progress",
-    "priority": "Sev 1",
-    "owner": "Alex Martinez",
-    "description": "Multiple users reporting inability to send or receive emails. Exchange server showing connectivity errors across APAC region. Internal team is investigating backend replication issues.",
-    "last_updated": "36 hrs ago",
-    "created": "Jun 14, 2024",
-    "affected": "2,400+",
-}
-
-CASE_TIMELINE = [
-    {"kind": "done", "title": "Escalation Created", "time": "Jun 14, 2024 10:00 AM", "desc": "Escalation opened by support team automatically via monitoring alert."},
-    {"kind": "", "title": "Escalation Assigned", "time": "Jun 14, 2024 10:15 AM", "desc": "Assigned to Alex Martinez (L3 Systems Engineer)."},
-    {"kind": "warning", "title": "No Updates Warning", "time": "Jun 15, 2024 10:00 PM", "desc": "System generated: Escalation has not been updated in 24+ hours."},
-]
-
-ESCALATION = [
-    {"kind": "done", "label": "Requested", "time": "10:32 AM"},
-    {"kind": "done", "label": "Routed to Engineering", "time": "10:35 AM"},
-    {"kind": "current", "label": "In Progress", "time": "10:40 AM"},
-    {"kind": "pending", "label": "Completed", "time": "â€”"},
-]
-
-QUICK_INFO = {
-    "Product": "Microsoft Exchange",
-    "Environment": "Production",
-    "Region": "APAC",
-    "Contract": "Premier Support",
-}
+# Case detail is built per-escalation from the CSV record (see build_portal_case,
+# build_record_timeline, and build_quick_info further below).
 
 
 # ---- Post-Incident Report data ----
-PIR_REPORTS = [
-    {
-        "ticket": "TKT-1042",
-        "customer": "Northbridge Financial Group",
-        "contact": "jane.cooper@contoso.com",
-        "opened": "2026-07-10 14:01 UTC",
+# PIR_REPORTS is generated below from the resolved escalations so the PIR
+# pages show the same incidents as the rest of the portal.
+
+
+# Format the gap between two timestamps as a short human string.
+def human_duration(start, end):
+    if not start or not end or end < start:
+        return "\u2014"
+    minutes = int((end - start).total_seconds() // 60)
+    days, rem = divmod(minutes, 1440)
+    hours, mins = divmod(rem, 60)
+    parts = []
+    if days:
+        parts.append(f"{days} day{'s' if days != 1 else ''}")
+    if hours:
+        parts.append(f"{hours} hour{'s' if hours != 1 else ''}")
+    if mins and not days:
+        parts.append(f"{mins} minute{'s' if mins != 1 else ''}")
+    return " ".join(parts) or "under 1 minute"
+
+
+# Build a Post-Incident Report from one resolved escalation record. The
+# escalation keeps its ESC id, while the underlying IcM id becomes the incident.
+def build_pir_report(record):
+    row = record.get("_row", {})
+    created = parse_dt(row.get("Created Date"))
+    ack = parse_dt(row.get("Acknowledged"))
+    mitigated = parse_dt(row.get("Mitigated Date"))
+    resolved = parse_dt(row.get("Resolved Date"))
+    root_cause = (row.get("Root Cause") or "").strip() or "Root cause documented in the incident record."
+    tsg = (row.get("TSG") or "").strip()
+    comments = [c.strip() for c in (row.get("Comments") or "").split("|") if c.strip()]
+    service = record.get("service") or "Microsoft 365"
+    area = record.get("area") or ""
+    impact = record.get("impact") or "Customers"
+    timeline_bits = []
+    if ack:
+        timeline_bits.append(f"acknowledged {ack:%b %d %H:%M}")
+    if mitigated:
+        timeline_bits.append(f"mitigated {mitigated:%b %d %H:%M}")
+    if resolved:
+        timeline_bits.append(f"resolved {resolved:%b %d %H:%M}")
+    timeline_summary = ("Incident " + ", ".join(timeline_bits) + ".") if timeline_bits else "Incident lifecycle recorded."
+    return {
+        "escalation": record["id"],
+        "customer": "Microsoft 365 Customer",
+        "contact": "support@microsoft.com",
+        "opened": f"{created:%Y-%m-%d %H:%M} UTC" if created else "\u2014",
         "incident": {
-            "service": "Azure API Gateway",
-            "id": "INC-2026-8714",
-            "date": "2026-07-10 14:03 UTC",
+            "service": service,
+            "id": record.get("source_id") or record["id"],
+            "date": f"{created:%Y-%m-%d %H:%M} UTC" if created else "\u2014",
         },
-        "severity": "SEV 2",
-        "status": "Resolved",
-        "region": "East US",
-        "impacted": "~84,000 users",
-        "duration": "41 minutes",
-        "summary": "Sign-in requests were blocked by a zero-value request-limit setting.",
+        "severity": record["severity"],
+        "status": record["status_label"],
+        "region": record.get("cloud") or record.get("environment") or "Global",
+        "impacted": impact,
+        "duration": human_duration(created, resolved),
+        "summary": record.get("subject") or "Incident summary unavailable.",
         "details": {
-            "affected_services": "Azure API Gateway, Auth Service - East US",
-            "timeline_summary": "Monitoring detected the issue within minutes, rollback started at 14:09 UTC, and service recovered by 14:46 UTC.",
-            "customer_experience": "Users in East US could not sign in to Teams, OneDrive, and Outlook during the incident window.",
-            "business_impact": "Sign-in disruptions affected business-hour productivity and delayed collaboration workflows.",
-            "time_to_detect": "4 minutes",
-            "time_to_resolve": "41 minutes",
-            "detection_method": "Automated error-rate monitoring alerted the on-call engineer.",
-            "reported_by": "On-call engineer via monitoring alert and customer escalation.",
-            "fix_steps": "The team identified the faulty configuration and rolled back the deployment safely.",
-            "customer_comms": "An advisory was posted in Service Health and account teams shared updates with impacted customers.",
-            "simple_explanation": "A sign-in gateway limit was accidentally set to zero, which blocked all requests.",
-            "cause": "A configuration value was set to zero and bypassed pre-deployment validation.",
-            "fix": "Rollback to a validated gateway configuration and verification checks.",
+            "affected_services": ", ".join(p for p in [service, area] if p),
+            "timeline_summary": timeline_summary,
+            "customer_experience": record.get("description") or "Customers experienced a service disruption.",
+            "business_impact": f"Impact scope: {impact}.",
+            "time_to_detect": human_duration(created, ack),
+            "time_to_resolve": human_duration(created, resolved),
+            "detection_method": comments[0] if comments else "Automated monitoring signal.",
+            "reported_by": record.get("owner") or "On-call engineering.",
+            "fix_steps": f"Followed troubleshooting guide: {tsg}." if tsg else "Applied standard mitigation and verified recovery.",
+            "customer_comms": "Updates were shared through Service Health and the account team.",
+            "simple_explanation": root_cause,
+            "cause": root_cause,
+            "fix": f"Mitigation applied per {tsg}." if tsg else "Mitigation applied and service verified.",
             "worse_factors": [
-                "No guardrail for zero-value gateway limits.",
-                "Validation rules did not block the risky config.",
-                "Deployment review checklist missed this scenario.",
+                f"Root cause: {root_cause}",
+                f"Impact scope: {impact}.",
             ],
-            "trace_steps": [
-                "Sign-in failures spiked in East US.",
-                "Gateway logs pointed to rejected requests.",
-                "Config diff identified a zero request-limit value.",
-                "Rollback restored healthy authentication traffic.",
-            ],
+            "trace_steps": comments or ["Incident detected.", "Mitigation applied.", "Service restored."],
         },
-    },
-    {
-        "ticket": "TKT-1039",
-        "customer": "Fabrikam Retail",
-        "contact": "maria.chen@fabrikam.com",
-        "opened": "2026-07-08 09:10 UTC",
-        "incident": {
-            "service": "Microsoft 365 Identity",
-            "id": "INC-2026-8642",
-            "date": "2026-07-08 09:17 UTC",
-        },
-        "severity": "SEV 3",
-        "status": "Resolved",
-        "region": "North America",
-        "impacted": "~12,600 users",
-        "duration": "27 minutes",
-        "summary": "Password reset mail queue delays caused OTP and reset messages to arrive late.",
-        "details": {
-            "affected_services": "Microsoft 365 Identity, Password Reset Mail Queue",
-            "timeline_summary": "Queue saturation was detected quickly, mail workers were scaled up, and backlog cleared in under half an hour.",
-            "customer_experience": "Users requesting password resets saw delayed OTP and reset emails.",
-            "business_impact": "Helpdesk load increased due to login recovery delays across multiple customer teams.",
-            "time_to_detect": "3 minutes",
-            "time_to_resolve": "27 minutes",
-            "detection_method": "Mailbox delivery latency alerts triggered as queue processing time rose.",
-            "reported_by": "Identity SRE and support desk escalations.",
-            "fix_steps": "Engineers increased worker capacity, rebalanced queue partitions, and replayed delayed jobs.",
-            "customer_comms": "Customers were informed via Service Health and direct admin-center messaging.",
-            "simple_explanation": "Reset emails were delayed because the delivery queue became overloaded.",
-            "cause": "A burst of reset requests exceeded queue worker capacity after a traffic spike.",
-            "fix": "Scale-out of queue processors and capacity threshold tuning.",
-            "worse_factors": [
-                "Queue auto-scale threshold was too conservative.",
-                "Alert thresholds focused on failures, not latency.",
-                "Retry burst amplified queue pressure.",
-            ],
-            "trace_steps": [
-                "Reset requests increased sharply.",
-                "Queue depth and latency crossed alert thresholds.",
-                "Worker pool was scaled and partition ownership rebalanced.",
-                "Queued messages drained and normal latency returned.",
-            ],
-        },
-    },
-    {
-        "ticket": "TKT-1031",
-        "customer": "Wingtip Logistics",
-        "contact": "ops@wingtiplogistics.com",
-        "opened": "2026-07-05 18:30 UTC",
-        "incident": {
-            "service": "Power BI Export Service",
-            "id": "INC-2026-8518",
-            "date": "2026-07-05 18:42 UTC",
-        },
-        "severity": "SEV 2",
-        "status": "Mitigated",
-        "region": "Global",
-        "impacted": "Enterprise export jobs",
-        "duration": "1 hour 6 minutes",
-        "summary": "A backend package mismatch caused CSV export jobs to fail with a 500 response.",
-        "details": {
-            "affected_services": "Power BI Export Service, Reporting API",
-            "timeline_summary": "Error rates rose after deployment, rollback reduced failures, and a patched build completed mitigation.",
-            "customer_experience": "Customers saw export failures while generating CSV reports from dashboards.",
-            "business_impact": "Operations and finance teams were temporarily blocked from scheduled reporting workflows.",
-            "time_to_detect": "6 minutes",
-            "time_to_resolve": "1 hour 6 minutes",
-            "detection_method": "API 500-rate alarms fired after export worker rollout.",
-            "reported_by": "Observability alerts and customer incident tickets.",
-            "fix_steps": "The release was rolled back, dependency versions were pinned, and failed exports were replayed.",
-            "customer_comms": "Status updates were posted to Service Health with follow-up guidance for export retries.",
-            "simple_explanation": "A dependency mismatch in the export backend caused report generation failures.",
-            "cause": "Incompatible package versions were deployed to export worker nodes.",
-            "fix": "Rollback and republish with pinned compatible dependencies.",
-            "worse_factors": [
-                "Dependency contract checks were incomplete.",
-                "Canary traffic did not include large export workloads.",
-                "Retry behavior increased load on unhealthy workers.",
-            ],
-            "trace_steps": [
-                "Export API 500 errors increased after deploy.",
-                "Error traces identified dependency mismatch on worker startup.",
-                "Rollback restored baseline success rates.",
-                "Patched build redeployed with version pinning.",
-            ],
-        },
-    },
-]
+    }
+
+
+# Post-Incident Reports for every resolved escalation in the dataset.
+PIR_REPORTS = [build_pir_report(r) for r in ALL_ESCALATIONS if r["resolved"]]
 
 PIR_INCIDENT = PIR_REPORTS[0]["incident"]
 
@@ -513,7 +573,7 @@ async def dashboard(request: Request):
             "title": "MCS",
             "news": NEWS,
             "faqs": FAQS,
-            "tickets": get_active_tickets(),
+            "escalations": get_active_escalations()[:5],
             "nav_items": [],
         },
     )
@@ -551,7 +611,7 @@ async def dashboard_post(
             "title": "MCS",
             "news": NEWS,
             "faqs": FAQS,
-            "tickets": get_active_tickets(),
+            "escalations": get_active_escalations()[:5],
             "nav_items": [],
         },
     )
@@ -586,51 +646,91 @@ def build_escalation(stage):
     return steps
 
 
-# Build the case timeline, appending escalation events based on the stage.
-def build_timeline(stage, impact):
-    timeline = list(CASE_TIMELINE)
+# Build the case timeline from the escalation's real lifecycle timestamps,
+# marking milestones that have already happened (relative to NOW) as done.
+def build_record_timeline(record, stage=0, impact=None):
+    milestones = [
+        ("Created Date", "Escalation Created", "Escalation opened from a monitoring signal."),
+        ("Acknowledged", "Acknowledged", "On-call engineer acknowledged the escalation."),
+        ("Owned", "Owned", f"Ownership taken by {record.get('owner') or 'the engineering team'}."),
+        ("Mitigated Date", "Mitigated", "Customer impact mitigated; monitoring for recovery."),
+        ("Resolved Date", "Resolved", "Root cause addressed and escalation resolved."),
+    ]
+    row = record.get("_row", {})
+    timeline = []
+    for col, title, desc in milestones:
+        stamp = parse_dt(row.get(col))
+        if stamp and stamp <= NOW:
+            timeline.append({
+                "kind": "done", "title": title,
+                "time": stamp.strftime("%b %d, %Y %I:%M %p"), "desc": desc,
+            })
+    # Manual Nudge-to-Engineering events, appended when the user escalates.
     if stage >= 1:
         label = (impact or "critical").capitalize()
         timeline.append({
-            "kind": "done", "title": "Escalation Requested", "time": "Jun 16, 2024 10:32 AM",
+            "kind": "done", "title": "Escalation Requested",
+            "time": NOW.strftime("%b %d, %Y %I:%M %p"),
             "desc": f"Escalation submitted to Engineering ({label} impact).",
         })
-    if stage >= MAX_STAGE:
+    if stage >= MAX_STAGE and not record["resolved"]:
         timeline.append({
-            "kind": "done", "title": "Issue Resolved", "time": "Jun 16, 2024 11:52 AM",
-            "desc": "Exchange connectivity restored; escalation resolution finalized.",
+            "kind": "done", "title": "Issue Resolved",
+            "time": NOW.strftime("%b %d, %Y %I:%M %p"),
+            "desc": "Engineering confirmed resolution of the escalation.",
         })
+    # Highlight the most recent event as the current step for open escalations.
+    if timeline and not record["resolved"] and stage < MAX_STAGE:
+        timeline[-1]["kind"] = "current"
     return timeline
 
 
-# Assemble the case dict for the current escalation stage (0 = not requested,
-# 1-3 = escalation in progress, 4 = resolved). When a ticket is supplied, the
-# case reflects that ticket's id/subject/priority/status instead of the sample.
-def build_portal_case(stage=0, impact=None, ticket=None):
+# Quick-info panel values pulled straight from the escalation record.
+def build_quick_info(record):
+    return {
+        "Service": record.get("service") or "—",
+        "Area": record.get("area") or "—",
+        "Environment": record.get("environment") or "—",
+        "Cloud Instance": record.get("cloud") or "—",
+    }
+
+
+# Assemble the case dict for a specific escalation record. `stage` drives the
+# manual Nudge-to-Engineering flow (0 = not requested, 1-3 = in progress,
+# 4 = resolved); already-resolved records are shown as resolved regardless.
+def build_portal_case(record, stage=0, impact=None):
     stage = max(0, min(stage, MAX_STAGE))
-    resolved = stage >= MAX_STAGE
-    case = dict(CASE)
-    case["status"] = "Resolved" if resolved else "In Progress"
-    case["resolved"] = resolved
-    case["requested"] = stage >= 1
-    case["stage"] = stage
-    case["max_stage"] = MAX_STAGE
-    case["impact"] = impact or ""
-    if ticket:
-        case["id"] = ticket["id"]
-        case["title"] = ticket["subject"]
-        case["priority"] = ticket["priority"].capitalize()
-        case["description"] = ticket["subject"]
-        case["created"] = ticket["opened"]
-        if not resolved:
-            case["status"] = "In Progress" if ticket["status"] == "in_progress" else "Open"
-    return case
+    resolved = record["resolved"] or stage >= MAX_STAGE
+    since = record.get("_since")
+    age_hrs = int((NOW - since).total_seconds() // 3600) if since else 0
+    return {
+        "id": record["id"],
+        "title": record["subject"],
+        "severity": record["severity"],
+        "status": "Resolved" if resolved else record["status_label"],
+        "priority": record["priority"].capitalize(),
+        "owner": record.get("owner") or "Unassigned",
+        "description": record.get("description") or record["subject"],
+        "last_updated": f"{age_hrs} hrs ago" if age_hrs else "recently",
+        "created": record.get("opened"),
+        "affected": record.get("impact") or "Under assessment",
+        "resolved": resolved,
+        "requested": stage >= 1,
+        "stage": stage,
+        "max_stage": MAX_STAGE,
+        "impact": impact or "",
+    }
 
 
 @app.get("/portal/case", response_class=HTMLResponse)
-async def portal_case(request: Request, stage: int = 0, impact: str | None = None, ticket: str | None = None):
-    ticket_obj = next((t for t in ACTIVE_TICKETS if t["id"] == ticket), None)
-    case = build_portal_case(stage, impact, ticket_obj)
+async def portal_case(request: Request, stage: int | None = None, impact: str | None = None, escalation: str | None = None):
+    record = get_escalation_by_id(escalation) if escalation else None
+    if record is None:
+        active = get_active_escalations()
+        record = active[0] if active else ALL_ESCALATIONS[0]
+    # Resolved escalations open in their finished state; open ones start un-nudged.
+    effective_stage = stage if stage is not None else (MAX_STAGE if record["resolved"] else 0)
+    case = build_portal_case(record, effective_stage, impact)
     return templates.TemplateResponse(
         request=request,
         name="portal_case.html",
@@ -638,19 +738,19 @@ async def portal_case(request: Request, stage: int = 0, impact: str | None = Non
             "title": "MCS",
             "breadcrumb": "Escalations / " + case["id"],
             "case": case,
-            "timeline": build_timeline(case["stage"], impact),
+            "timeline": build_record_timeline(record, case["stage"], impact),
             "escalation": build_escalation(case["stage"]) if case["requested"] else [],
-            "quick_info": QUICK_INFO,
+            "quick_info": build_quick_info(record),
         },
     )
 
 
 # Submit an escalation request, then redirect into the in-progress flow (stage 1).
 @app.post("/portal/case/escalate")
-async def portal_case_escalate(request: Request, impact: str = Form("critical"), ticket: str = Form("")):
+async def portal_case_escalate(request: Request, impact: str = Form("critical"), escalation: str = Form("")):
     url = f"/portal/case?stage=1&impact={impact}"
-    if ticket:
-        url += f"&ticket={ticket}"
+    if escalation:
+        url += f"&escalation={escalation}"
     return RedirectResponse(url=url, status_code=303)
 
 
@@ -662,13 +762,13 @@ async def portal_timeline(request: Request):
         context={
             "title": "MCS",
             "breadcrumb": "Escalation Timeline",
-            "tickets": get_active_tickets(),
-            "stats": ACTIVE_STATS,
+            "escalations": get_active_escalations(),
+            "stats": active_stats(),
         },
     )
 
 
-# Show the Create a Ticket form.
+# Show the Create an Escalation form.
 @app.get("/portal/new", response_class=HTMLResponse)
 async def portal_new(request: Request):
     return templates.TemplateResponse(
@@ -681,7 +781,7 @@ async def portal_new(request: Request):
     )
 
 
-# Handle the Create a Ticket submission and show a confirmation with a new ticket id.
+# Handle the Create an Escalation submission and confirm with a new escalation id.
 @app.post("/portal/new", response_class=HTMLResponse)
 async def portal_new_submit(
     request: Request,
@@ -695,7 +795,32 @@ async def portal_new_submit(
     # When "Other" is chosen, use the free-text issue the user typed.
     if category == "Other" and category_other.strip():
         category = category_other.strip()
-    new_ticket_id = "TCK-" + hashlib.sha1(f"{subject}{time.time()}".encode()).hexdigest()[:6].upper()
+    # Give the new escalation an ESC id and add it to the in-memory list so it
+    # appears consistently on the dashboard, timeline, and cancel screens.
+    new_escalation_id = f"ESC-{_MAX_ESC_ID + len(USER_ESCALATIONS) + 1}"
+    record = {
+        "id": new_escalation_id,
+        "subject": subject.strip() or "New escalation",
+        "description": description.strip() or subject.strip() or "No description provided.",
+        "status": "open",
+        "status_label": "Open",
+        "status_badge": "warning",
+        "priority": priority,
+        "severity": priority_to_severity(priority),
+        "opened": NOW.strftime("%Y-%m-%d"),
+        "service": category.strip() or "General",
+        "area": "",
+        "environment": "Production",
+        "cloud": "",
+        "owner": "Unassigned",
+        "impact": "Under assessment",
+        "resolved": False,
+        "_row": {"Created Date": NOW.strftime("%Y-%m-%d %H:%M")},
+        "_created": NOW,
+        "_since": NOW,
+    }
+    USER_ESCALATIONS.insert(0, record)
+    ESCALATIONS_BY_ID[new_escalation_id] = record
     return templates.TemplateResponse(
         request=request,
         name="portal_new.html",
@@ -703,7 +828,7 @@ async def portal_new_submit(
             "title": "MCS",
             "breadcrumb": "Create an Escalation",
             "submitted": True,
-            "new_ticket_id": new_ticket_id,
+            "new_escalation_id": new_escalation_id,
         },
     )
 
@@ -714,38 +839,38 @@ async def portal_history(request: Request):
 
 
 @app.get("/portal/cancel", response_class=HTMLResponse)
-async def portal_cancel(request: Request, ticket: str | None = None):
-    active_tickets = get_active_tickets()
-    active_ticket_ids = {t["id"] for t in active_tickets}
-    selected_ticket = ticket if ticket in active_ticket_ids else None
-    visible_tickets = [t for t in active_tickets if t["id"] == selected_ticket] if selected_ticket else active_tickets
+async def portal_cancel(request: Request, escalation: str | None = None):
+    active = get_active_escalations()
+    active_ids = {e["id"] for e in active}
+    selected = escalation if escalation in active_ids else None
+    visible = [e for e in active if e["id"] == selected] if selected else active
     return templates.TemplateResponse(
         request=request,
         name="portal_cancel.html",
         context={
             "title": "MCS",
             "breadcrumb": "Cancel an Escalation",
-            "tickets": visible_tickets,
-            "stats": CANCEL_STATS,
-            "selected_ticket": selected_ticket,
+            "escalations": visible,
+            "stats": cancel_stats(),
+            "selected_escalation": selected,
         },
     )
 
 
-# Handle a cancellation: remove the ticket from active views and confirm.
+# Handle a cancellation: remove the escalation from active views and confirm.
 @app.post("/portal/cancel", response_class=HTMLResponse)
-async def portal_cancel_submit(request: Request, ticket: str = Form("")):
-    if ticket:
-        CANCELLED_TICKET_IDS.add(ticket)
+async def portal_cancel_submit(request: Request, escalation: str = Form("")):
+    if escalation:
+        CANCELLED_ESCALATION_IDS.add(escalation)
     return templates.TemplateResponse(
         request=request,
         name="portal_cancel.html",
         context={
             "title": "MCS",
             "breadcrumb": "Cancel an Escalation",
-            "tickets": get_active_tickets(),
-            "stats": CANCEL_STATS,
-            "cancelled_id": ticket,
+            "escalations": get_active_escalations(),
+            "stats": cancel_stats(),
+            "cancelled_id": escalation,
         },
     )
 
@@ -764,24 +889,24 @@ async def report_post(request: Request):
     )
 
 
-def _pir_report_for_ticket(ticket: str | None):
-    if ticket:
+def _pir_report_for_escalation(escalation: str | None):
+    if escalation:
         for report in PIR_REPORTS:
-            if report["ticket"] == ticket:
+            if report["escalation"] == escalation:
                 return report
         return None
     return PIR_REPORTS[0]
 
 
-def _pir_context(active: str, ticket: str | None = None, **extra):
-    selected = _pir_report_for_ticket(ticket)
+def _pir_context(active: str, escalation: str | None = None, **extra):
+    selected = _pir_report_for_escalation(escalation)
     if selected is None:
-        raise HTTPException(status_code=404, detail=f"No PIR is available for ticket '{ticket}'.")
+        raise HTTPException(status_code=404, detail=f"No PIR is available for escalation '{escalation}'.")
     context = {
         "title": "MCS",
         "incident": selected["incident"],
         "active": active,
-        "ticket": selected["ticket"],
+        "escalation": selected["escalation"],
         "report_meta": selected,
     }
     context.update(extra)
@@ -909,7 +1034,7 @@ def _set_cached_pir_pdf(cache_key: str, content: bytes):
 
 
 @app.get("/pir", response_class=HTMLResponse)
-async def pir_ticket_list(request: Request):
+async def pir_escalation_list(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="pir_index.html",
@@ -921,40 +1046,40 @@ async def pir_ticket_list(request: Request):
 
 
 @app.get("/pir/overview", response_class=HTMLResponse)
-async def pir_overview(request: Request, ticket: str | None = None):
+async def pir_overview(request: Request, escalation: str | None = None):
     return templates.TemplateResponse(
         request=request,
         name="pir_overview.html",
-        context=_pir_context("overview", ticket=ticket),
+        context=_pir_context("overview", escalation=escalation),
     )
 
 
 @app.get("/pir/impact", response_class=HTMLResponse)
-async def pir_impact(request: Request, ticket: str | None = None):
+async def pir_impact(request: Request, escalation: str | None = None):
     return templates.TemplateResponse(
         request=request,
         name="pir_impact.html",
-        context=_pir_context("impact", ticket=ticket),
+        context=_pir_context("impact", escalation=escalation),
     )
 
 
 @app.get("/pir/detection", response_class=HTMLResponse)
-async def pir_detection(request: Request, ticket: str | None = None):
+async def pir_detection(request: Request, escalation: str | None = None):
     return templates.TemplateResponse(
         request=request,
         name="pir_detection.html",
-        context=_pir_context("detection", ticket=ticket),
+        context=_pir_context("detection", escalation=escalation),
     )
 
 
 @app.get("/pir/actions", response_class=HTMLResponse)
-async def pir_actions(request: Request, ticket: str | None = None):
+async def pir_actions(request: Request, escalation: str | None = None):
     return templates.TemplateResponse(
         request=request,
         name="pir_actions.html",
         context=_pir_context(
             "actions",
-            ticket=ticket,
+            escalation=escalation,
             immediate_actions=PIR_IMMEDIATE_ACTIONS,
             prevention=PIR_PREVENTION,
         ),
@@ -962,25 +1087,25 @@ async def pir_actions(request: Request, ticket: str | None = None):
 
 
 @app.get("/pir/base", response_class=HTMLResponse)
-async def pir_base_preview(request: Request, ticket: str | None = None):
+async def pir_base_preview(request: Request, escalation: str | None = None):
     return templates.TemplateResponse(
         request=request,
         name="pir_base.html",
-        context=_pir_context("overview", ticket=ticket),
+        context=_pir_context("overview", escalation=escalation),
     )
 
 
 @app.get("/pir/print", response_class=HTMLResponse)
-async def pir_print(request: Request, ticket: str | None = None):
-    selected = _pir_report_for_ticket(ticket)
+async def pir_print(request: Request, escalation: str | None = None):
+    selected = _pir_report_for_escalation(escalation)
     if selected is None:
-        raise HTTPException(status_code=404, detail=f"No PIR is available for ticket '{ticket}'.")
+        raise HTTPException(status_code=404, detail=f"No PIR is available for escalation '{escalation}'.")
     return templates.TemplateResponse(
         request=request,
         name="pir_print.html",
         context={
             "title": "MCS",
-            "ticket": selected["ticket"],
+            "escalation": selected["escalation"],
             "incident": selected["incident"],
             "report_meta": selected,
             "immediate_actions": PIR_IMMEDIATE_ACTIONS,
@@ -991,10 +1116,10 @@ async def pir_print(request: Request, ticket: str | None = None):
 
 
 @app.get("/pir/download")
-def pir_download(request: Request, ticket: str | None = None):
-    selected = _pir_report_for_ticket(ticket)
+def pir_download(request: Request, escalation: str | None = None):
+    selected = _pir_report_for_escalation(escalation)
     if selected is None:
-        raise HTTPException(status_code=404, detail=f"No PIR is available for ticket '{ticket}'.")
+        raise HTTPException(status_code=404, detail=f"No PIR is available for escalation '{escalation}'.")
     incident = selected["incident"]
     cache_key = f"pir::{incident['id']}"
     cached_content = _get_cached_pir_pdf(cache_key)
@@ -1006,14 +1131,14 @@ def pir_download(request: Request, ticket: str | None = None):
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
 
-    source_url = str(request.base_url).rstrip("/") + f"/pir/print?ticket={selected['ticket']}"
+    source_url = str(request.base_url).rstrip("/") + f"/pir/print?escalation={selected['escalation']}"
     try:
         content = build_pir_pdf_wysiwyg(source_url)
     except Exception:
         try:
             content = build_pir_pdf_fallback(incident)
         except Exception:
-            return RedirectResponse(url=f"/pir/print?ticket={selected['ticket']}", status_code=307)
+            return RedirectResponse(url=f"/pir/print?escalation={selected['escalation']}", status_code=307)
 
     _set_cached_pir_pdf(cache_key, content)
     filename = f"pir-{incident['id'].lower()}-full-report.pdf"
