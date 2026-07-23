@@ -30,7 +30,7 @@
     <ul class="select-list">
       {% for t in tickets %}
       <li class="select-list__item">
-        <input type="radio" name="ticket" id="{{ t.id }}" value="{{ t.id }}" />
+        <input type="radio" name="ticket" id="{{ t.id }}" value="{{ t.id }}" {% if selected_ticket == t.id %}checked{% endif %} />
         <label class="select-list__id" for="{{ t.id }}">{{ t.id }}</label>
         <label for="{{ t.id }}">{{ t.subject }}</label>
         <span class="select-list__date">{{ t.opened }}</span>
@@ -39,7 +39,7 @@
     </ul>
 
     <div class="card__footer">
-      <button class="btn btn--primary" type="submit" id="cancel-submit" disabled>Cancel Selected Ticket</button>
+      <button class="btn btn--primary" type="submit" id="cancel-submit" {% if not selected_ticket %}disabled{% endif %}>Cancel Selected Ticket</button>
     </div>
   </form>
 </div>

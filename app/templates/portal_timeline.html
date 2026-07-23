@@ -1,5 +1,9 @@
 {% extends "portal_base.html" %}
 
+{% block topbar %}
+  {% with active_nav = "Cases" %}{% include "_app_header.html" %}{% endwith %}
+{% endblock %}
+
 {% block content %}
 <div class="card mb-5">
   <div class="card__header">
@@ -17,7 +21,8 @@
         <th>Status</th>
         <th>Priority</th>
         <th>Opened</th>
-        <th>Action</th>
+        <th>View</th>
+        <th>Cancel</th>
       </tr>
     </thead>
     <tbody>
@@ -35,14 +40,11 @@
         <td><span class="priority priority--{{ t.priority }}">{{ t.priority|capitalize }}</span></td>
         <td class="cell-muted">{{ t.opened }}</td>
         <td><a class="link-strong" href="/portal/case?ticket={{ t.id }}">View</a></td>
+        <td><a class="link-strong link-danger" href="/portal/cancel?ticket={{ t.id }}">Cancel</a></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
-
-  <div class="card__footer">
-    <a class="link-strong link-danger" href="/portal/cancel">Cancel a ticket</a>
-  </div>
 </div>
 
 <div class="stats">
