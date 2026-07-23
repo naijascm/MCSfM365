@@ -18,4 +18,48 @@
   </div>
   </div>
 </section>
+
+<section class="card" style="margin-top: var(--space-6);">
+  <div class="card__body">
+    <h2 class="card__title">Service Health</h2>
+  <div class="mini-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: var(--space-3);">
+      <strong>Service Availability</strong>
+      <div class="avail-legend">
+        <span><span class="d d--ok"></span> operational</span>
+        <span><span class="d d--warn"></span> degraded</span>
+        <span><span class="d d--bad"></span> interrupted</span>
+      </div>
+    </div>
+    <div class="avail-grid">
+      {% for s in availability %}
+      <div class="avail-row">
+        <span class="avail-row__name"><span class="d d--{{ s.state }}"></span> {{ s.name }}</span>
+        <span class="avail-row__pct">{{ s.pct }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="subgrid">
+      <div>
+        <div class="subgrid__head">Interruptions</div>
+        <div class="subgrid__row"><span><span class="d d--bad"></span> Data Sync Service</span><span style="color:var(--color-danger); font-weight:var(--font-weight-bold);">Ongoing</span></div>
+        <div class="subgrid__row"><span><span class="d d--warn"></span> Payment Processing</span><span>4h 33m</span></div>
+      </div>
+      <div>
+        <div class="subgrid__head">Performance</div>
+        <div class="subgrid__row"><span><span class="d d--warn"></span> Reporting Engine</span><span>P95 8.2s</span></div>
+        <div class="subgrid__row"><span><span class="d d--warn"></span> Payment Processing</span><span>P95 2.1s</span></div>
+      </div>
+    </div>
+    <div class="risk-flags">
+      <div class="risk-flags__head">Risk Flags</div>
+      <ul>
+        <li>Data Sync Service degradation may impact end-of-day reconciliation batches.</li>
+        <li>Payment Processing error rate trending upward — monitoring for further escalation.</li>
+        <li>Three recurring issue patterns identified over the past 45 days.</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</section>
 {% endblock %}
