@@ -34,7 +34,7 @@
         </a>
         <a class="tile tile--primary" href="/portal/new">
           <span class="tile__circle"><span class="tile__icon tile__icon--plus" aria-hidden="true"></span></span>
-          <span>Create a Ticket</span>
+          <span>Create an Escalation</span>
         </a>
         <a class="tile" href="/health" data-notif-link="health-report">
           <span class="tile__circle"><span class="tile__icon tile__icon--pulse" aria-hidden="true"></span><span class="tile__badge" data-notif-badge="health-report" hidden></span></span>
@@ -43,11 +43,11 @@
       </nav>
 
       <section class="panel dashboard-section dashboard-section--active-cases" aria-labelledby="active-cases-title">
-        <div class="panel__head" id="active-cases-title">Active Cases Timeline</div>
+        <div class="panel__head" id="active-cases-title">Active Escalations Timeline</div>
         <table class="table">
           <thead>
             <tr>
-              <th>Ticket ID</th>
+              <th>Escalation ID</th>
               <th>Subject</th>
               <th>Status</th>
               <th>Priority</th>
@@ -75,7 +75,7 @@
           </tbody>
         </table>
         <div class="card__footer">
-          <a class="link-strong" href="/portal">Open Full Ticket Timeline &rsaquo;</a>
+          <a class="link-strong" href="/portal">Open Full Escalation Timeline &rsaquo;</a>
         </div>
       </section>
 
@@ -113,28 +113,23 @@
           </div>
           <div class="panel__scroll panel__scroll--faq" aria-label="Frequently asked questions list">
             <ul class="faq">
-              {% for q in faqs %}
+              {% for q in faqs[:4] %}
               <li class="faq__item faq__item--expand">
                 <details class="faq__details">
                   <summary class="faq__summary">
-                    <span class="faq__q">{{ q }}</span>
+                    <span class="faq__q">{{ q.q }}</span>
                     <span class="faq__chev">&or;</span>
                   </summary>
                   <div class="faq__answer">
-                    {% if loop.index == 1 %}
-                    Use the <strong>Create a Ticket</strong> form to submit an escalation request. Provide a description of the issue and any relevant details to help our team investigate and respond more efficiently.
-                    {% elif loop.index == 2 %}
-                    Visit the <strong>Ticket Timeline</strong> page to view your submitted tickets, monitor their status, and open full details for each case.
-                    {% elif loop.index == 3 %}
-                    A Health Report provides insights into the overall health and status of your Microsoft 365 environment, helping you stay informed about service performance and trends.
-                    {% elif loop.index == 4 %}
-                    A PIR summarizes a significant service incident, including its impact, root cause, resolution, and the actions taken to help prevent similar issues in the future.
-                    {% endif %}
+                    {{ q.a | safe }}
                   </div>
                 </details>
               </li>
               {% endfor %}
             </ul>
+          </div>
+          <div class="card__footer">
+            <a class="link-strong" href="/faq">View all FAQs &rsaquo;</a>
           </div>
         </div>
       </div>
@@ -156,7 +151,7 @@
         <div class="alert alert--warning">
           Use this form to report issues with the application itself.
           For issues related to Microsoft 365 products or services, please
-          <strong>create a ticket</strong> instead.
+          <strong>create an escalation</strong> instead.
         </div>
 
         <form id="report-issue-form" method="post" action="/report">
@@ -164,8 +159,8 @@
             <label class="field__label" for="issue-type">Issue Type <span class="field__opt">(optional)</span></label>
             <select class="select" id="issue-type" name="issue_type">
               <option value="">Select an issue type…</option>
-              <option>Missing ticket</option>
-              <option>Ticket has not been resolved</option>
+              <option>Missing escalation</option>
+              <option>Escalation has not been resolved</option>
               <option>Buttons are not redirecting correctly</option>
               <option>Unable to download the PIR document</option>
               <option>Health report is not displaying data</option>
