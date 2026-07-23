@@ -1,22 +1,22 @@
 {% extends "portal_base.html" %}
 
 {% block topbar %}
-  {% with active_nav = "Cases" %}{% include "_app_header.html" %}{% endwith %}
+  {% with active_nav = "Escalations" %}{% include "_app_header.html" %}{% endwith %}
 {% endblock %}
 
 {% block content %}
 <div class="card mb-5">
   <div class="card__header">
     <div>
-      <h2 class="card__title">Active Tickets</h2>
-      <p class="card__subtitle">Showing {{ tickets|length }} open or in-progress tickets</p>
+      <h2 class="card__title">Active Escalations</h2>
+      <p class="card__subtitle">Showing {{ tickets|length }} open or in-progress escalations</p>
     </div>
   </div>
 
   <table class="table">
     <thead>
       <tr>
-        <th>Ticket ID</th>
+        <th>Escalation ID</th>
         <th>Subject</th>
         <th>Status</th>
         <th>Priority</th>
@@ -66,7 +66,7 @@
   <div class="stat">
     <div class="stat__label">Avg. Age</div>
     <div class="stat__value stat__value--navy">{{ stats.avg_age }}</div>
-    <div class="stat__hint">Across all active tickets</div>
+    <div class="stat__hint">Across all active escalations</div>
   </div>
 </div>
 {% endblock %}

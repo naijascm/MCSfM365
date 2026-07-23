@@ -5,14 +5,14 @@
 <div class="card mb-5">
   <div class="card__body" style="text-align:center; padding: var(--space-6) var(--space-4);">
     <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">&#10003;</div>
-    <h2 style="margin: 0 0 var(--space-2);">Ticket Cancelled</h2>
+    <h2 style="margin: 0 0 var(--space-2);">Escalation Cancelled</h2>
     <p style="color: var(--color-text-muted); margin: 0 0 var(--space-5);">
-      Ticket <strong>{{ cancelled_id }}</strong> has been cancelled. You'll receive a
+      Escalation <strong>{{ cancelled_id }}</strong> has been cancelled. You'll receive a
       confirmation email shortly.
     </p>
     <div style="display:flex; gap: var(--space-3); justify-content:center;">
       <a class="btn btn--ghost" href="/portal/cancel">Cancel another</a>
-      <a class="btn btn--primary" href="/portal">Back to My Tickets &rarr;</a>
+      <a class="btn btn--primary" href="/portal">Back to My Escalations &rarr;</a>
     </div>
   </div>
 </div>
@@ -20,10 +20,10 @@
 <div class="card mb-5">
   <div class="card__header">
     <div>
-      <h2 class="card__title">Cancel a Ticket</h2>
-      <p class="card__subtitle">Select a ticket below to cancel</p>
+      <h2 class="card__title">Cancel an Escalation</h2>
+      <p class="card__subtitle">Select an escalation below to cancel</p>
     </div>
-    <a class="link-strong" href="/portal">&larr; My Tickets</a>
+    <a class="link-strong" href="/portal">&larr; My Escalations</a>
   </div>
 
   <form method="post" action="/portal/cancel" id="cancel-form">
@@ -39,7 +39,7 @@
     </ul>
 
     <div class="card__footer">
-      <button class="btn btn--primary" type="submit" id="cancel-submit" {% if not selected_ticket %}disabled{% endif %}>Cancel Selected Ticket</button>
+      <button class="btn btn--primary" type="submit" id="cancel-submit" {% if not selected_ticket %}disabled{% endif %}>Cancel Selected Escalation</button>
     </div>
   </form>
 </div>
@@ -47,7 +47,7 @@
 
 <div class="stats">
   <div class="stat">
-    <div class="stat__label">Cancellable Tickets</div>
+    <div class="stat__label">Cancellable Escalations</div>
     <div class="stat__value stat__value--navy">{{ stats.cancellable }}</div>
     <div class="stat__hint">Open or in-progress only</div>
   </div>

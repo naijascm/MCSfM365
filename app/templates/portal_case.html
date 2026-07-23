@@ -2,7 +2,7 @@
 
 {# Case detail page uses the shared global header + footer. #}
 {% block topbar %}
-{% with active_nav = "Cases", header_user = "Jane Cooper", header_initials = "JC" %}{% include "_app_header.html" %}{% endwith %}
+{% with active_nav = "Escalations", header_user = "Jane Cooper", header_initials = "JC" %}{% include "_app_header.html" %}{% endwith %}
 {% endblock %}
 
 {% block footer %}
@@ -45,11 +45,11 @@
 
           {% if case.resolved %}
           <div class="alert alert--success">
-            This case has been resolved. A post-incident report is available.
+            This escalation has been resolved. A post-incident report is available.
           </div>
           {% else %}
           <div class="alert alert--warning">
-            Last updated {{ case.last_updated }} — this case exceeds the standard response interval for Sev 1 issues.
+            Last updated {{ case.last_updated }} — this escalation exceeds the standard response interval for Sev 1 issues.
           </div>
           {% endif %}
 
@@ -61,7 +61,7 @@
 
       <div class="card">
         <div class="card__header">
-          <h3 class="card__title">Case Timeline</h3>
+          <h3 class="card__title">Escalation Timeline</h3>
         </div>
         <ul class="timeline">
           {% for e in timeline %}
@@ -87,7 +87,7 @@
         <div style="padding: var(--space-4);">
           {% if case.resolved %}
             <div class="alert alert--success" style="margin: 0;">
-              Escalation resolved — the case has been closed.
+              Escalation resolved — the escalation has been closed.
             </div>
             <a class="link-strong" href="/pir" style="display: inline-block; margin-top: var(--space-3);">View Post-Incident Report</a>
           {% elif case.requested %}
@@ -97,9 +97,9 @@
             </p>
             <button type="button" class="btn btn--secondary btn--sm" id="auto-refresh-toggle" aria-pressed="false">Auto Refresh: Off</button>
           {% else %}
-            <button type="button" class="btn btn--primary btn--block" id="open-escalation">Request Priority Escalation</button>
+            <button type="button" class="btn btn--primary btn--block" id="open-escalation">Nudge Engineering</button>
             <p class="cell-muted" style="font-size: var(--font-size-sm); margin-top: var(--space-3); margin-bottom: 0;">
-              For critical issues requiring immediate attention from senior management.
+              For critical issues requiring immediate attention from Engineering.
             </p>
           {% endif %}
         </div>
@@ -142,10 +142,13 @@
     <form method="post" action="/portal/case/escalate" class="modal-card">
       <input type="hidden" name="ticket" value="{{ case.id }}" />
       <div class="modal-card__head">
-        <h3 class="modal-card__title">Request Priority Escalation</h3>
+        <h3 class="modal-card__title">Nudge Engineering</h3>
         <a href="#" class="modal-card__close" id="close-escalation" aria-label="Close">&times;</a>
       </div>
       <div class="modal-card__body">
+        <p class="cell-muted" style="font-size: var(--font-size-sm); margin: 0 0 var(--space-4);">
+          This flags your escalation to Engineering for immediate, priority attention. Set the business impact and add any context below.
+        </p>
         <div class="field">
           <label class="field__label">Business Impact <span class="field__req">*</span></label>
           <div class="pillset">
