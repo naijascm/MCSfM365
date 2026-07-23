@@ -16,8 +16,9 @@
 
   <section class="hero">
     <div class="hero__inner">
-      <a class="hero__report" href="/report" data-open-report>
-        Report an Issue with the System
+      <a class="hero__report" href="/report" data-open-report aria-label="Report an issue with the system">
+        <span class="hero__report-icon" aria-hidden="true">&#9888;</span>
+        <span class="hero__report-help" aria-hidden="true">Help?</span>
       </a>
       <h1 class="hero__title">Welcome, how can we help you?</h1>
       <p class="hero__subtitle">Good morning, <strong data-user-name>{{ dashboard_user }}</strong></p>
@@ -32,7 +33,7 @@
           <span class="tile__circle"><span class="tile__icon tile__icon--document" aria-hidden="true"></span><span class="tile__badge" data-notif-badge="post-incident-report" hidden></span></span>
           <span>Post Incident Report</span>
         </a>
-        <a class="tile tile--primary" href="/portal/new">
+        <a class="tile tile--primary" href="/portal/new" data-open-escalation>
           <span class="tile__circle"><span class="tile__icon tile__icon--plus" aria-hidden="true"></span></span>
           <span>Create an Escalation</span>
         </a>
@@ -136,9 +137,7 @@
     </div>
   </main>
 
-  {% with footer_action = {"href": "/login", "label": "Log Off", "icon": "&#9099;"} %}
-    {% include "_app_footer.html" %}
-  {% endwith %}
+  {% include "_app_footer.html" %}
   <!-- Report a System Issue modal (opens from the "Report a system issue" link) -->
   <div class="modal-overlay" id="report-modal" hidden>
     <div class="card modal-card" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
@@ -213,6 +212,77 @@
           <h2 style="margin: 0 0 var(--space-2);">Report Submitted</h2>
           <p style="color: var(--color-text-muted); margin: 0 0 var(--space-5);">Your report has been successfully submitted. Our team will review it shortly and work to get it resolved as soon as possible.</p>
           <button class="btn btn--primary" type="button" data-close-report>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="escalation-modal" hidden>
+    <div class="card modal-card" role="dialog" aria-modal="true" aria-labelledby="escalation-modal-title">
+      <div class="modal-card__head">
+        <h1 class="modal-card__title" id="escalation-modal-title">Create an Escalation</h1>
+        <a class="modal-card__close" href="#" data-close-escalation aria-label="Close">&times;</a>
+      </div>
+
+      <div class="modal-card__body">
+        <form id="escalation-form" method="post" action="/portal/new">
+          <div class="field">
+            <label class="field__label" for="esc-subject">Subject <span class="field__req">*</span></label>
+            <input class="input" id="esc-subject" name="subject" type="text" placeholder="Brief summary of the issue" required />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="esc-category">Category</label>
+            <select class="select" id="esc-category" name="category">
+              <option>Sign-in &amp; Access</option>
+              <option>Email &amp; Exchange</option>
+              <option>Teams &amp; Collaboration</option>
+              <option>Billing &amp; Licensing</option>
+              <option>Performance &amp; Availability</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field" id="esc-other-field" hidden>
+            <label class="field__label" for="esc-category-other">Specify your category <span class="field__req">*</span></label>
+            <input class="input" id="esc-category-other" name="category_other" type="text" placeholder="Enter a short category name for your issue..." />
+          </div>
+
+          <div class="field">
+            <span class="field__label">Priority</span>
+            <div class="pillset">
+              <input type="radio" id="esc-low" name="priority" value="low" />
+              <label for="esc-low">Low</label>
+              <input type="radio" id="esc-med" name="priority" value="medium" checked />
+              <label for="esc-med">Medium</label>
+              <input type="radio" id="esc-high" name="priority" value="high" />
+              <label for="esc-high">High</label>
+              <input type="radio" id="esc-crit" name="priority" value="critical" />
+              <label for="esc-crit">Critical</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="esc-description">Description <span class="field__req">*</span></label>
+            <textarea class="input textarea" id="esc-description" name="description" placeholder="Describe the issue - what happened, when it started, and any error messages..." required></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="esc-contact">Contact Email</label>
+            <input class="input" id="esc-contact" name="contact" type="email" value="jane.cooper@contoso.com" />
+          </div>
+
+          <div class="modal-card__actions">
+            <button class="btn btn--ghost" type="button" data-close-escalation>Cancel</button>
+            <button class="btn btn--primary" type="submit">Submit Escalation</button>
+          </div>
+        </form>
+
+        <div id="escalation-success" hidden style="text-align:center; padding: var(--space-6) var(--space-4);">
+          <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">&#10003;</div>
+          <h2 style="margin: 0 0 var(--space-2);">Escalation Submitted</h2>
+          <p style="color: var(--color-text-muted); margin: 0 0 var(--space-5);">Your escalation has been successfully submitted. You can track updates in the timeline.</p>
+          <button class="btn btn--primary" type="button" data-close-escalation>Close</button>
         </div>
       </div>
     </div>
@@ -420,6 +490,82 @@
           hideReportValidation();
           form.hidden = true;
           success.hidden = false;
+        });
+      }
+
+      var escalationModal = document.getElementById("escalation-modal");
+      var escalationForm = document.getElementById("escalation-form");
+      var escalationSuccess = document.getElementById("escalation-success");
+      var escalationSubject = document.getElementById("esc-subject");
+      var escalationCategory = document.getElementById("esc-category");
+      var escalationOtherField = document.getElementById("esc-other-field");
+      var escalationOtherInput = document.getElementById("esc-category-other");
+
+      function toggleEscalationOther() {
+        if (!escalationCategory || !escalationOtherField || !escalationOtherInput) return;
+        var isOther = escalationCategory.value === "Other";
+        escalationOtherField.hidden = !isOther;
+        escalationOtherInput.required = isOther;
+        if (!isOther) escalationOtherInput.value = "";
+      }
+
+      function resetEscalationModalState() {
+        if (!escalationForm || !escalationSuccess) return;
+        escalationForm.hidden = false;
+        escalationSuccess.hidden = true;
+        escalationForm.reset();
+        toggleEscalationOther();
+      }
+
+      function openEscalationModal(e) {
+        if (e) e.preventDefault();
+        if (!escalationModal) return;
+        resetEscalationModalState();
+        escalationModal.hidden = false;
+        document.body.classList.add("modal-open");
+        if (escalationSubject) escalationSubject.focus();
+      }
+
+      function closeEscalationModal() {
+        if (!escalationModal) return;
+        escalationModal.hidden = true;
+        document.body.classList.remove("modal-open");
+        resetEscalationModalState();
+      }
+
+      document.querySelectorAll("[data-open-escalation]").forEach(function (el) {
+        el.addEventListener("click", openEscalationModal);
+      });
+      document.querySelectorAll("[data-close-escalation]").forEach(function (el) {
+        el.addEventListener("click", function (e) { e.preventDefault(); closeEscalationModal(); });
+      });
+
+      if (escalationCategory) {
+        escalationCategory.addEventListener("change", toggleEscalationOther);
+        toggleEscalationOther();
+      }
+
+      if (escalationModal) {
+        escalationModal.addEventListener("click", function (e) {
+          if (e.target === escalationModal) closeEscalationModal();
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !escalationModal.hidden) closeEscalationModal();
+        });
+      }
+
+      if (escalationForm && escalationSuccess) {
+        escalationForm.addEventListener("submit", function (e) {
+          if (!escalationForm.checkValidity()) {
+            e.preventDefault();
+            escalationForm.reportValidity();
+            return;
+          }
+
+          e.preventDefault();
+          escalationForm.hidden = true;
+          escalationSuccess.hidden = false;
         });
       }
     })();
