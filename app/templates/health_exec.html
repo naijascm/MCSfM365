@@ -1,15 +1,16 @@
 {% extends "health_base.html" %}
 
 {% block section %}
-<section class="dash__section">
-  <h1 class="dash__h1">Executive Summary</h1>
+<section class="card">
+  <div class="card__body">
+    <h2 class="card__title">Executive Summary</h2>
   <div class="exec-grid">
-    <div class="mini-card dial-wrap">
+    <div class="mini-card dial-wrap" style="grid-row: span 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
       <span class="mini-card__label">Overall Health</span>
-      <div class="dial" style="--dial-value: {{ tenant.score }}; --dial-color: var(--color-brand-primary);">
-        <div class="dial__hole">
-          <div class="dial__value">{{ tenant.score }}</div>
-          <div class="dial__scale">/ 100</div>
+      <div class="dial" style="--dial-value: {{ tenant.score }}; --dial-color: var(--color-brand-primary); width: 180px; height: 180px; margin: var(--space-4) 0;">
+        <div class="dial__hole" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+          <div class="dial__value" style="font-size: 3rem; font-weight: var(--font-weight-bold); margin: 0; text-align: center;">{{ tenant.score }}</div>
+          <div class="dial__scale" style="text-align: center;">/ 100</div>
         </div>
       </div>
       <span style="color: var(--color-brand-primary); font-weight: var(--font-weight-semibold);">&#9679; Good</span>
@@ -34,36 +35,50 @@
       </div>
     </div>
   </div>
-</section>
-
-<section class="dash__section">
-  <h2 class="dash__h2">Key Tenant Metrics</h2>
-  <p class="mini-card__sub" style="margin-bottom: var(--space-3);">Operational Performance</p>
-  <div class="metric-grid">
-    {% for m in metrics %}
-    <div class="metric-card">
-      <div class="metric-card__label">{{ m.label }}</div>
-      <div class="metric-card__value">{{ m.value }}</div>
-      {% if m.delta %}<span class="delta delta--{{ m.dir }}">{{ m.delta }}</span>{% endif %}
-      <span class="metric-card__hint">{{ m.hint }}</span>
-    </div>
-    {% endfor %}
   </div>
 </section>
 
-<section class="dash__section">
-  <h2 class="dash__h2">Customer Value</h2>
-  <p class="mini-card__sub" style="margin-bottom: var(--space-3);">Benefits of the Tenant Health Report</p>
-  <div class="benefits">
-    {% for b in benefits %}
-    <div class="benefit">
-      <div class="benefit__icon">{{ b.icon }}</div>
-      <div>
-        <div class="benefit__title">{{ b.title }}</div>
-        <div class="benefit__desc">{{ b.desc }}</div>
+<section class="card" style="margin-top: var(--space-6);">
+  <div class="card__body">
+    <h2 class="card__title">Service Health</h2>
+  <div class="mini-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: var(--space-3);">
+      <strong>Service Availability</strong>
+      <div class="avail-legend">
+        <span><span class="d d--ok"></span> operational</span>
+        <span><span class="d d--warn"></span> degraded</span>
+        <span><span class="d d--bad"></span> interrupted</span>
       </div>
     </div>
-    {% endfor %}
+    <div class="avail-grid">
+      {% for s in availability %}
+      <div class="avail-row">
+        <span class="avail-row__name"><span class="d d--{{ s.state }}"></span> {{ s.name }}</span>
+        <span class="avail-row__pct">{{ s.pct }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="subgrid">
+      <div>
+        <div class="subgrid__head">Interruptions</div>
+        <div class="subgrid__row"><span><span class="d d--bad"></span> Data Sync Service</span><span style="color:var(--color-danger); font-weight:var(--font-weight-bold);">Ongoing</span></div>
+        <div class="subgrid__row"><span><span class="d d--warn"></span> Payment Processing</span><span>4h 33m</span></div>
+      </div>
+      <div>
+        <div class="subgrid__head">Performance</div>
+        <div class="subgrid__row"><span><span class="d d--warn"></span> Reporting Engine</span><span>P95 8.2s</span></div>
+        <div class="subgrid__row"><span><span class="d d--warn"></span> Payment Processing</span><span>P95 2.1s</span></div>
+      </div>
+    </div>
+    <div class="risk-flags">
+      <div class="risk-flags__head">Risk Flags</div>
+      <ul>
+        <li>Data Sync Service degradation may impact end-of-day reconciliation batches.</li>
+        <li>Payment Processing error rate trending upward — monitoring for further escalation.</li>
+        <li>Three recurring issue patterns identified over the past 45 days.</li>
+      </ul>
+    </div>
+  </div>
   </div>
 </section>
 {% endblock %}

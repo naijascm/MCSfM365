@@ -991,13 +991,19 @@ code {
 
 /* ---- Action tiles (circular) ---- */
 .tiles {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: var(--space-5);
-  padding: 0 0 var(--space-6) 0;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-3) var(--space-6);
   margin-top: -2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .tile {
@@ -1007,11 +1013,39 @@ code {
   gap: var(--space-3);
   text-align: center;
   width: 140px;
+  padding: var(--space-2);
   color: var(--color-brand-navy);
   font-weight: var(--font-weight-semibold);
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
 .tile:hover { text-decoration: none; color: var(--color-brand-primary); }
+
+.tile:focus,
+.tile:focus-visible {
+  outline: none !important;
+}
+
+.tile:hover {
+  transform: translateY(-2px);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tile:focus-visible {
+  transform: translateY(-2px);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tile:focus,
+.tile:active {
+  transform: translateY(-2px);
+  background: transparent !important;
+  box-shadow: none !important;
+}
 
 /* Reserve equal label height (room for two lines) so every circle
    aligns on the same line even when a label wraps, e.g. "Post Incident Report". */
@@ -1027,18 +1061,43 @@ code {
   width: 132px;
   height: 132px;
   border-radius: var(--radius-pill);
-  background: var(--color-brand-primary);
+  background: linear-gradient(160deg, #0f6cbd 0%, #115ea3 100%);
+  border: 2px solid #d6e9fa;
   color: var(--color-text-inverse);
   display: grid;
   place-items: center;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 8px 16px rgba(17, 66, 122, 0.26);
   position: relative;
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
-.tile:hover .tile__circle { transform: translateY(-3px); background: var(--color-brand-primary-hover); }
+.tile:hover .tile__circle,
+.tile:focus-visible .tile__circle {
+  transform: translateY(-2px);
+  background: linear-gradient(160deg, #115ea3 0%, #0f548f 100%);
+  box-shadow:
+    0 0 0 4px rgba(142, 198, 255, 0.7),
+    0 12px 22px rgba(17, 66, 122, 0.3);
+}
 
-.tile--primary .tile__circle { width: 184px; height: 184px; }
+.tile:focus-visible .tile__circle {
+  box-shadow:
+    0 0 0 4px rgba(142, 198, 255, 0.9),
+    0 12px 22px rgba(17, 66, 122, 0.3);
+}
+
+.tile:focus .tile__circle,
+.tile:active .tile__circle {
+  box-shadow:
+    0 0 0 4px rgba(142, 198, 255, 0.9),
+    0 12px 22px rgba(17, 66, 122, 0.3);
+}
+
+.tile--primary {
+  margin-inline: var(--space-3);
+}
+
+.tile--primary .tile__circle { width: 170px; height: 170px; }
 
 .tile__icon {
   width: 44px;
@@ -1101,18 +1160,21 @@ code {
 }
 
 .tile__icon--pulse::before {
-  inset: 5px;
+  width: 30px;
+  height: 30px;
+  left: 7px;
+  top: 7px;
   border: 3px solid #fff;
-  border-radius: 999px;
+  border-radius: 10px;
 }
 
 .tile__icon--pulse::after {
-  width: 30px;
-  height: 3px;
-  left: 7px;
-  top: 20px;
+  width: 18px;
+  height: 18px;
+  left: 13px;
+  top: 13px;
   background: #fff;
-  clip-path: polygon(0 50%, 20% 50%, 30% 20%, 40% 78%, 52% 35%, 62% 50%, 100% 50%, 100% 100%, 0 100%);
+  clip-path: polygon(38% 0, 62% 0, 62% 38%, 100% 38%, 100% 62%, 62% 62%, 62% 100%, 38% 100%, 38% 62%, 0 62%, 0 38%, 38% 38%);
 }
 
 .tile__badge {
@@ -1714,7 +1776,7 @@ code {
 .dash__content { padding: var(--space-5); max-width: 1100px; }
 .dash__section { margin-bottom: var(--space-6); }
 .dash__pager { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
-.dash__h1 { font-size: var(--font-size-xl); color: var(--color-brand-navy); margin: 0 0 var(--space-4); }
+.dash__h1 { font-size: var(--font-size-xl); background: #000; color: #fff; margin: 0 0 var(--space-4); padding: var(--space-4) var(--space-5); margin-left: -var(--space-5); margin-right: -var(--space-5); margin-top: -var(--space-5); font-weight: var(--font-weight-semibold); }
 .dash__h2 { font-size: var(--font-size-lg); color: var(--color-brand-navy); margin: 0 0 var(--space-3); }
 
 /* Executive summary grid */
@@ -1808,13 +1870,13 @@ code {
   margin-top: var(--space-4);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--color-brand-primary);
+  background: #0b4f8a;
   color: var(--color-text-inverse);
   font-weight: var(--font-weight-semibold);
   box-shadow: var(--shadow-sm);
   transition: transform 0.15s ease, background 0.15s ease;
 }
-.hero__report:hover { text-decoration: none; transform: translateY(-2px); background: var(--color-brand-primary-hover); }
+.hero__report:hover { text-decoration: none; transform: translateY(-2px); background: #083f6c; }
 
 /* ---- Center + emphasize the primary "Report an Issue" tile ---- */
 .tile--primary {
@@ -1859,3 +1921,37 @@ code {
   box-shadow: var(--shadow-lg);
 }
 body.modal-open { overflow: hidden; }
+
+/* ---- Health Report (PIR-style layout) ---- */
+.health-subbar {
+  display: flex;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+.health-subbar > div { display: flex; gap: var(--space-6); }
+.health-subbar__label { color: var(--color-text-muted); font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: 0.05em; font-weight: var(--font-weight-semibold); }
+.health-subbar__value { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+
+.health-layout { display: grid; grid-template-columns: 200px 1fr; gap: var(--space-5); }
+@media (max-width: 768px) { .health-layout { grid-template-columns: 1fr; } }
+
+.health-nav { display: flex; flex-direction: column; gap: var(--space-2); }
+.health-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.health-nav__item:hover { background: var(--color-surface-accent); }
+.health-nav__item--active { background: var(--color-brand-primary); color: var(--color-text-inverse); font-weight: var(--font-weight-semibold); }
+
+.health-content { }
+.health-pager { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-5); margin-top: var(--space-5); border-top: 1px solid var(--color-border); }

@@ -333,6 +333,7 @@ HEALTH_METRICS = [
     {"label": "Critical Incident Count", "value": "2", "delta": "", "dir": "up", "hint": "this period"},
     {"label": "Recurring Issue Count", "value": "3", "delta": "+1%", "dir": "down", "hint": "vs last 30d"},
     {"label": "Active Monitoring Alerts", "value": "7", "delta": "-3%", "dir": "up", "hint": "vs last week"},
+    {"label": "SLA Compliance Rate", "value": "98.5%", "delta": "+2.1%", "dir": "up", "hint": "vs last 30d"},
 ]
 
 HEALTH_TRENDS = [
@@ -369,8 +370,8 @@ TREND_NOTES = [
 
 # Sidebar navigation for the Tenant Health Report (label, icon, route, key).
 HEALTH_NAV = [
-    {"key": "exec", "label": "Overview", "icon": "&#9889;", "href": "/health"},
-    {"key": "service", "label": "Service Health", "icon": "&#128737;", "href": "/health/service"},
+    {"key": "exec", "label": "Executive Summary", "icon": "&#9889;", "href": "/health"},
+    {"key": "metrics", "label": "Key Metrics", "icon": "&#128202;", "href": "/health/metrics"},
     {"key": "trends", "label": "Historical Trends", "icon": "&#128200;", "href": "/health/trends"},
 ]
 
@@ -954,18 +955,11 @@ async def health_exec(request: Request):
     )
 
 
-@app.get("/health/service", response_class=HTMLResponse)
-async def health_service(request: Request):
-    return templates.TemplateResponse(
-        request=request, name="health_service.html", context=_health_context("service"),
-    )
-
-
-# Key Metrics and Customer Value are now part of the combined Overview page;
-# keep these paths working by redirecting any old links to /health.
-@app.get("/health/metrics")
+@app.get("/health/metrics", response_class=HTMLResponse)
 async def health_metrics(request: Request):
-    return RedirectResponse(url="/health", status_code=302)
+    return templates.TemplateResponse(
+        request=request, name="health_metrics.html", context=_health_context("metrics"),
+    )
 
 
 @app.get("/health/trends", response_class=HTMLResponse)
@@ -975,6 +969,8 @@ async def health_trends(request: Request):
     )
 
 
-@app.get("/health/value")
+@app.get("/health/value", response_class=HTMLResponse)
 async def health_value(request: Request):
-    return RedirectResponse(url="/health", status_code=302)
+    return templates.TemplateResponse(
+        request=request, name="health_value.html", context=_health_context("value"),
+    )

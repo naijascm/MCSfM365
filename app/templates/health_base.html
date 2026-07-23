@@ -8,59 +8,48 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  {% with active_nav = "Reports", back_href = "/dashboard" %}{% include "_app_header.html" %}{% endwith %}
-  <div class="dash">
-    <!-- Sidebar -->
-    <aside class="dash__side">
-      <div class="dash__brand"><span aria-hidden="true">&#128200;</span> MCSFM365</div>
-      <nav class="dash__nav">
-        {% for item in health_nav %}
-          <a class="dash__nav-item {% if item.key == active %}dash__nav-item--active{% endif %}" href="{{ item.href }}">{{ item.icon|safe }} {{ item.label }}</a>
-        {% endfor %}
-      </nav>
-      <div class="dash__foot">
-        <strong>{{ tenant.name }}</strong>
-        {{ tenant.id }}
-        <div style="margin-top: var(--space-2);">&#9679; Score: {{ tenant.score }}/100</div>
-      </div>
-    </aside>
+  {% with active_nav = "Health Report" %}{% include "_app_header.html" %}{% endwith %}
 
-    <!-- Main -->
-    <div class="dash__main">
-      <div class="dash__top">
-        <div>MCSFM365 <span style="opacity:.5;">/</span> Tenant Health Report</div>
-        <div style="display:flex; align-items:center; gap: var(--space-4);">
-          <span class="dash__live">Live</span>
-          <span class="dash__tenant-pill">{{ tenant.name }}</span>
-        </div>
-      </div>
+  <div class="health-subbar">
+    <div>
+      <div class="health-subbar__label">Tenant</div>
+      <div class="health-subbar__value">{{ tenant.name }}</div>
+    </div>
+    <div>
+      <div class="health-subbar__label">Tenant ID</div>
+      <div class="health-subbar__value">{{ tenant.id }}</div>
+    </div>
+    <div>
+      <div class="health-subbar__label">Score</div>
+      <div class="health-subbar__value">{{ tenant.score }} / 100</div>
+    </div>
+  </div>
 
-      <div class="dash__content">
-        {% block section %}{% endblock %}
+  <main class="page">
+    <div class="container">
+      <div class="health-layout">
+        <nav class="health-nav">
+          {% for item in health_nav %}
+          <a class="health-nav__item {% if item.key == active %}health-nav__item--active{% endif %}" href="{{ item.href }}">{{ item.icon|safe }} {{ item.label }}</a>
+          {% endfor %}
+        </nav>
 
-        <div class="dash__pager">
-          {% if prev_page %}
-          <a class="btn btn--ghost" href="{{ prev_page.href }}">&larr; {{ prev_page.label }}</a>
-          {% else %}<span></span>{% endif %}
-          {% if next_page %}
-          <a class="btn btn--primary" href="{{ next_page.href }}">{{ next_page.label }} &rarr;</a>
-          {% else %}<span></span>{% endif %}
+        <div class="health-content">
+          {% block section %}{% endblock %}
+
+          <div class="health-pager">
+            {% if prev_page %}
+            <a class="btn btn--ghost" href="{{ prev_page.href }}">&larr; {{ prev_page.label }}</a>
+            {% else %}<span></span>{% endif %}
+            {% if next_page %}
+            <a class="btn btn--primary" href="{{ next_page.href }}">{{ next_page.label }} &rarr;</a>
+            {% else %}<span></span>{% endif %}
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </main>
+
   <script src="/static/js/user.js"></script>
-  <script>
-    // Toggle the Escalation Journey dropdown (Key Metrics + Historical Trends).
-    (function () {
-      var caret = document.querySelector(".dash__nav-caret");
-      if (!caret) return;
-      var group = caret.closest(".dash__nav-group");
-      caret.addEventListener("click", function () {
-        var open = group.classList.toggle("is-open");
-        caret.setAttribute("aria-expanded", open ? "true" : "false");
-      });
-    })();
-  </script>
 </body>
 </html>
