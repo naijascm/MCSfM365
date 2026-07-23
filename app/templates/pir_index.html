@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PIR Ticket Reports</title>
+  <title>PIR Reports</title>
   <link rel="stylesheet" href="/static/css/theme.css" />
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
@@ -16,16 +16,16 @@
         <div class="card__header">
           <div>
             <h2 class="card__title">Post-Incident Reports</h2>
-            <p class="card__subtitle">Select a ticket to view its PIR details and recommended actions.</p>
+            <p class="card__subtitle">Select an escalation to view its PIR details and recommended actions.</p>
           </div>
           <a class="link-strong" href="/dashboard">&times; Close</a>
         </div>
 
         <div class="table-scroll">
-        <table class="table" aria-label="PIR tickets">
+        <table class="table" aria-label="PIR escalations">
           <thead>
             <tr>
-              <th>Ticket</th>
+              <th>Escalation ID</th>
               <th>Incident</th>
               <th>Service</th>
               <th>Severity</th>
@@ -38,8 +38,8 @@
           </thead>
           <tbody>
             {% for report in pir_reports %}
-            <tr class="table-row-link" data-href="/pir/overview?ticket={{ report.ticket }}" tabindex="0" role="link" aria-label="Open full report for ticket {{ report.ticket }}">
-              <td class="cell-id">{{ report.ticket }}</td>
+            <tr class="table-row-link" data-href="/pir/overview?escalation={{ report.escalation }}" tabindex="0" role="link" aria-label="Open full report for escalation {{ report.escalation }}">
+              <td class="cell-id">{{ report.escalation }}</td>
               <td class="cell-id">{{ report.incident.id }}</td>
               <td>{{ report.incident.service }}</td>
               <td>{{ report.severity }}</td>
@@ -56,10 +56,10 @@
               <td class="cell-muted">{{ report.impacted }}</td>
               <td class="cell-muted">{{ report.duration }}</td>
               <td>
-                <a class="btn btn--primary btn--sm" href="/pir/overview?ticket={{ report.ticket }}">View Full Report</a>
+                <a class="btn btn--primary btn--sm" href="/pir/overview?escalation={{ report.escalation }}">View Full Report</a>
               </td>
             </tr>
-            <tr class="table-row-link" data-href="/pir/overview?ticket={{ report.ticket }}" tabindex="0" role="link" aria-label="Open full report for ticket {{ report.ticket }} summary">
+            <tr class="table-row-link" data-href="/pir/overview?escalation={{ report.escalation }}" tabindex="0" role="link" aria-label="Open full report for escalation {{ report.escalation }} summary">
               <td colspan="9" class="cell-muted">{{ report.summary }}</td>
             </tr>
             {% endfor %}

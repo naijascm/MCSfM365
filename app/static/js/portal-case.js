@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const stage = parseInt(root.dataset.stage || "0", 10);
   const maxStage = parseInt(root.dataset.maxStage || "4", 10);
   const impact = root.dataset.impact;
+  const caseId = root.dataset.caseId;
 
   // ----- Escalation request modal open/close -----
   const modal = document.getElementById("escalation-modal");
@@ -31,11 +32,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const REFRESH_MS = 3000;
   let timer = null;
 
-  // Build the URL for the next escalation stage, preserving the impact param.
+  // Build the URL for the next escalation stage, preserving impact + escalation id.
   const nextUrl = () => {
     const p = new URLSearchParams();
     p.set("stage", String(stage + 1));
     if (impact) p.set("impact", impact);
+    if (caseId) p.set("escalation", caseId);
     return `/portal/case?${p.toString()}`;
   };
 

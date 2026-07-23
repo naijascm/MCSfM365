@@ -34,16 +34,16 @@
           </div>
 
           <div class="pir-rail__download-wrap">
-            <a class="pir-nav__download" href="/pir/download?ticket={{ ticket }}">
+            <a class="pir-nav__download" href="/pir/download?escalation={{ escalation }}">
               <span aria-hidden="true">&#8681;</span> Download PDF
             </a>
           </div>
 
           <nav class="pir-nav">
-            <a class="pir-nav__item {% if active == 'overview' %}pir-nav__item--active{% endif %}" href="/pir/overview?ticket={{ ticket }}">Overview</a>
-            <a class="pir-nav__item {% if active == 'impact' %}pir-nav__item--active{% endif %}" href="/pir/impact?ticket={{ ticket }}">Customer Impact</a>
-            <a class="pir-nav__item {% if active == 'detection' %}pir-nav__item--active{% endif %}" href="/pir/detection?ticket={{ ticket }}">Detection &amp; Root Cause</a>
-            <a class="pir-nav__item {% if active == 'actions' %}pir-nav__item--active{% endif %}" href="/pir/actions?ticket={{ ticket }}">Actions &amp; Prevention</a>
+            <a class="pir-nav__item {% if active == 'overview' %}pir-nav__item--active{% endif %}" href="/pir/overview?escalation={{ escalation }}">Overview</a>
+            <a class="pir-nav__item {% if active == 'impact' %}pir-nav__item--active{% endif %}" href="/pir/impact?escalation={{ escalation }}">Customer Impact</a>
+            <a class="pir-nav__item {% if active == 'detection' %}pir-nav__item--active{% endif %}" href="/pir/detection?escalation={{ escalation }}">Detection &amp; Root Cause</a>
+            <a class="pir-nav__item {% if active == 'actions' %}pir-nav__item--active{% endif %}" href="/pir/actions?escalation={{ escalation }}">Actions &amp; Prevention</a>
           </nav>
         </aside>
 

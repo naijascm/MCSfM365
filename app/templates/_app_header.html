@@ -15,8 +15,9 @@
 {% if nav_items is not defined %}
 {% set nav_items = [
   {"label": "Escalations", "href": "/portal"},
+  {"label": "Service Health", "href": "/health/service"},
   {"label": "PIR", "href": "/pir"},
-  {"label": "FAQ", "href": "/dashboard#faq-section"}
+  {"label": "FAQ", "href": "/faq"}
 ] %}
 {% endif %}
 <header class="app-header">
@@ -26,7 +27,7 @@
     {% endif %}
     <a class="app-header__brand" href="/dashboard">
       <span class="app-header__logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-      <span class="app-header__wordmark">Microsoft Critical Services 365</span>
+      <span class="app-header__wordmark">Mission Critical Services for M365</span>
     </a>
     <nav class="app-header__nav">
       {% for item in nav_items %}
@@ -39,17 +40,29 @@
         <span aria-hidden="true">&#8681;</span> {{ header_action.label }}
       </a>
       {% endif %}
-      <div class="app-header__identity">
-        <span class="app-header__username" data-user-name>{{ header_user|default("Jane Cooper", true) }}</span>
-        {% if header_secondary_action %}
-        <a
-          class="app-header__quick-action"
-          href="{{ header_secondary_action.href }}"
-          {% if header_secondary_action.open_report %}data-open-report{% endif %}
-        >{{ header_secondary_action.label }}</a>
-        {% endif %}
+      <div class="app-header__profile" tabindex="0" aria-label="User profile">
+        <div class="app-header__identity">
+          <span class="app-header__username" data-user-name>{{ header_user|default("Jane Cooper", true) }}</span>
+          {% if header_secondary_action %}
+          <a
+            class="app-header__quick-action"
+            href="{{ header_secondary_action.href }}"
+            {% if header_secondary_action.open_report %}data-open-report{% endif %}
+          >{{ header_secondary_action.label }}</a>
+          {% endif %}
+        </div>
+        <span class="avatar" aria-hidden="true" data-user-initials>{{ header_initials|default("JC", true) }}</span>
+        <div class="app-header__profile-menu" role="menu" aria-label="Profile options">
+          <div class="app-header__profile-summary">
+            <strong data-user-name>{{ header_user|default("Jane Cooper", true) }}</strong>
+            <span>jane.cooper@microsoft.com</span>
+            <span>Customer Success Manager</span>
+          </div>
+          <a class="app-header__profile-item" role="menuitem" href="#">Profile Settings</a>
+          <a class="app-header__profile-item" role="menuitem" href="#">Notification Preferences</a>
+          <a class="app-header__profile-item" role="menuitem" href="/login">Log Off</a>
+        </div>
       </div>
-      <span class="avatar" aria-hidden="true" data-user-initials>{{ header_initials|default("JC", true) }}</span>
     </div>
   </div>
 </header>
