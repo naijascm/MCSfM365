@@ -482,6 +482,11 @@ code {
 
 /* ---- Priority text ---- */
 .priority { font-weight: var(--font-weight-bold); }
+.priority--critical {
+  color: var(--color-danger);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
 .priority--high { color: var(--color-danger); }
 .priority--medium { color: var(--color-warning); }
 .priority--low {

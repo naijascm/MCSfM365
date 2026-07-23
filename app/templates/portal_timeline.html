@@ -9,7 +9,7 @@
   <div class="card__header">
     <div>
       <h2 class="card__title">Active Escalations</h2>
-      <p class="card__subtitle">Showing {{ tickets|length }} open or in-progress escalations</p>
+      <p class="card__subtitle">Showing {{ escalations|length }} open or in-progress escalations</p>
     </div>
   </div>
 
@@ -26,21 +26,17 @@
       </tr>
     </thead>
     <tbody>
-      {% for t in tickets %}
+      {% for t in escalations %}
       <tr>
         <td class="cell-id">{{ t.id }}</td>
         <td>{{ t.subject }}</td>
         <td>
-          {% if t.status == "in_progress" %}
-            <span class="badge badge--open">In Progress</span>
-          {% else %}
-            <span class="badge badge--warning">Open</span>
-          {% endif %}
+          <span class="badge badge--{{ t.status_badge }}">{{ t.status_label }}</span>
         </td>
         <td><span class="priority priority--{{ t.priority }}">{{ t.priority|capitalize }}</span></td>
         <td class="cell-muted">{{ t.opened }}</td>
-        <td><a class="link-strong" href="/portal/case?ticket={{ t.id }}">View</a></td>
-        <td><a class="link-strong link-danger" href="/portal/cancel?ticket={{ t.id }}">Cancel</a></td>
+        <td><a class="link-strong" href="/portal/case?escalation={{ t.id }}">View</a></td>
+        <td><a class="link-strong link-danger" href="/portal/cancel?escalation={{ t.id }}">Cancel</a></td>
       </tr>
       {% endfor %}
     </tbody>
