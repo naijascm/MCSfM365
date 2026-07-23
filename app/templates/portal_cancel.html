@@ -1,5 +1,11 @@
 {% extends "portal_base.html" %}
 
+{% block topbar %}
+  {% with active_nav = "Escalations" %}
+    {% include "_app_header.html" %}
+  {% endwith %}
+{% endblock %}
+
 {% block content %}
 {% if cancelled_id %}
 <div class="card mb-5">
