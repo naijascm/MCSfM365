@@ -346,10 +346,40 @@ DEFAULT_TENANT = {
     "name": "Northbridge Financial Group",
     "id": "TNT-004821",
     "plan": "Enterprise",
-    "score": 87,
-    "active_cases": 14,
+    "score": 87,  # Will be recalculated dynamically
+    "active_cases": 7,
     "critical": 2,
 }
+
+def calculate_health_score():
+    """Calculate health score dynamically based on cases, services, and SLA compliance."""
+    score = 100.0
+    
+    # Deduct points for critical cases (-5 per critical)
+    critical_count = sum(1 for case in HEALTH_CASES if case["priority"] == "critical")
+    score -= critical_count * 5
+    
+    # Deduct points for high priority cases (-3 per high)
+    high_count = sum(1 for case in HEALTH_CASES if case["priority"] == "high")
+    score -= high_count * 3
+    
+    # Deduct points for degraded or interrupted services
+    for service in AVAILABILITY:
+        if service["state"] == "warn":
+            score -= 2
+        elif service["state"] == "bad":
+            score -= 5
+    
+    # Adjust based on SLA compliance (if below 98%, deduct additional points)
+    sla_metric = next((m for m in HEALTH_METRICS if "SLA" in m["label"]), None)
+    if sla_metric:
+        sla_value = float(sla_metric["value"].rstrip("%"))
+        if sla_value < 98:
+            score -= (98 - sla_value) * 1.5
+    
+    # Ensure score is between 0 and 100
+    return max(0, min(100, round(score)))
+
 
 def get_tenant_for_user(email: str):
     """Create a tenant based on the logged-in user's email."""
@@ -365,9 +395,9 @@ def get_tenant_for_user(email: str):
         "name": full_name,
         "id": f"TNT-{hash(email) % 1000000:06d}",
         "plan": "Enterprise",
-        "score": 87,
-        "active_cases": 14,
-        "critical": 2,
+        "score": calculate_health_score(),
+        "active_cases": len(HEALTH_CASES),
+        "critical": sum(1 for case in HEALTH_CASES if case["priority"] == "critical"),
     }
 
 AVAILABILITY = [
@@ -1009,7 +1039,19 @@ def _health_context(active: str, request: Request = None, **extra):
     user_email = ""
     if request:
         user_email = request.cookies.get("user_email", "")
-    tenant = get_tenant_for_user(user_email) if user_email else DEFAULT_TENANT
+    
+    # Calculate dynamic tenant with current health score
+    if user_email:
+        tenant = get_tenant_for_user(user_email)
+    else:
+        tenant = {
+            "name": DEFAULT_TENANT["name"],
+            "id": DEFAULT_TENANT["id"],
+            "plan": DEFAULT_TENANT["plan"],
+            "score": calculate_health_score(),
+            "active_cases": len(HEALTH_CASES),
+            "critical": sum(1 for case in HEALTH_CASES if case["priority"] == "critical"),
+        }
     
     context = {
         "title": "MCS",
