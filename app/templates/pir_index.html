@@ -33,7 +33,6 @@
               <th>Region</th>
               <th>Impacted</th>
               <th>Duration</th>
-              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -55,12 +54,9 @@
               <td class="cell-muted">{{ report.region }}</td>
               <td class="cell-muted">{{ report.impacted }}</td>
               <td class="cell-muted">{{ report.duration }}</td>
-              <td>
-                <a class="btn btn--primary btn--sm" href="/pir/overview?escalation={{ report.escalation }}">View Full Report</a>
-              </td>
             </tr>
             <tr class="table-row-link" data-href="/pir/overview?escalation={{ report.escalation }}" tabindex="0" role="link" aria-label="Open full report for escalation {{ report.escalation }} summary">
-              <td colspan="9" class="cell-muted">{{ report.summary }}</td>
+              <td colspan="8" class="cell-muted">{{ report.summary }}</td>
             </tr>
             {% endfor %}
           </tbody>

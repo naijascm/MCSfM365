@@ -5,22 +5,22 @@
   <div class="card__body">
     <div class="tabs">
       <div class="tabs__nav">
-        <button class="tabs__button tabs__button--active" onclick="switchTab(event, 'overview')">Overview</button>
-        <button class="tabs__button" onclick="switchTab(event, 'service-health')">Service Health</button>
+        <button class="tabs__button {% if default_health_tab != 'service-health' %}tabs__button--active{% endif %}" onclick="switchTab(event, 'overview')">Overview</button>
+        <button class="tabs__button {% if default_health_tab == 'service-health' %}tabs__button--active{% endif %}" onclick="switchTab(event, 'service-health')">Service Health</button>
       </div>
       
-      <div id="overview" class="tabs__content tabs__content--active" style="padding: var(--space-5);">
+      <div id="overview" class="tabs__content {% if default_health_tab != 'service-health' %}tabs__content--active{% endif %}" style="padding: var(--space-5);">
         <h2 class="card__title">Executive Summary</h2>
         <div class="exec-grid" style="gap: var(--space-5);">
           <div class="mini-card dial-wrap" style="grid-row: span 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
             <span class="mini-card__label" style="font-size: var(--font-size-md);">Overall Health</span>
-            <div class="dial" style="--dial-value: {{ tenant.score }}; --dial-color: var(--color-brand-primary); width: 180px; height: 180px; margin: var(--space-4) 0;">
+            <div class="dial" style="--dial-value: {{ tenant.score }}; --dial-color: {{ score_indicator.color }}; width: 180px; height: 180px; margin: var(--space-4) 0;">
               <div class="dial__hole" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
                 <div class="dial__value" style="font-size: 3rem; font-weight: var(--font-weight-bold); margin: 0; text-align: center;">{{ tenant.score }}</div>
                 <div class="dial__scale" style="text-align: center;">/ 100</div>
               </div>
             </div>
-            <span style="color: var(--color-brand-primary); font-weight: var(--font-weight-semibold);">&#9679; Good</span>
+            <span style="color: {{ score_indicator.color }}; font-weight: var(--font-weight-semibold);">&#9679; {{ score_indicator.label }}</span>
           </div>
           <div class="exec-right">
             <div class="mini-card">
@@ -42,10 +42,20 @@
             </div>
           </div>
         </div>
+
+        <div class="mini-card" style="margin-top: var(--space-5);">
+          <span class="mini-card__label">What Your Health Score Means</span>
+          <div class="subgrid" style="margin-top: var(--space-2); grid-template-columns: 1fr;">
+            <div class="subgrid__row"><span><span class="d d--ok"></span> 90-100 · Excellent</span><span>Your services are performing well with minimal disruption risk.</span></div>
+            <div class="subgrid__row"><span><span class="d d--ok"></span> 75-89 · Good</span><span>You may see minor issues, but your environment is generally healthy.</span></div>
+            <div class="subgrid__row"><span><span class="d d--warn"></span> 60-74 · Watch</span><span>You may notice slower performance or intermittent issues; review active escalations.</span></div>
+            <div class="subgrid__row"><span><span class="d d--bad"></span> 0-59 · Critical</span><span>Your users are likely impacted now; immediate action is recommended.</span></div>
+          </div>
+        </div>
       </div>
 
       
-      <div id="service-health" class="tabs__content" style="padding: var(--space-5);">
+      <div id="service-health" class="tabs__content {% if default_health_tab == 'service-health' %}tabs__content--active{% endif %}" style="padding: var(--space-5);">
         <h2 class="card__title">Service Health</h2>
         <div class="mini-card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: var(--space-3);">
@@ -67,21 +77,23 @@
     <div class="subgrid">
       <div>
         <div class="subgrid__head">Interruptions</div>
-        <div class="subgrid__row"><span><span class="d d--bad"></span> Data Sync Service</span><span style="color:var(--color-danger); font-weight:var(--font-weight-bold);">Ongoing</span></div>
-        <div class="subgrid__row"><span><span class="d d--warn"></span> Payment Processing</span><span>4h 33m</span></div>
+        {% for item in interruptions %}
+        <div class="subgrid__row"><span><span class="d d--{{ item.state }}"></span> {{ item.name }}</span><span>{{ item.detail }}</span></div>
+        {% endfor %}
       </div>
       <div>
         <div class="subgrid__head">Performance</div>
-        <div class="subgrid__row"><span><span class="d d--warn"></span> Reporting Engine</span><span>P95 8.2s</span></div>
-        <div class="subgrid__row"><span><span class="d d--warn"></span> Payment Processing</span><span>P95 2.1s</span></div>
+        {% for item in performance %}
+        <div class="subgrid__row"><span><span class="d d--{{ item.state }}"></span> {{ item.name }}</span><span>{{ item.detail }}</span></div>
+        {% endfor %}
       </div>
     </div>
     <div class="risk-flags">
       <div class="risk-flags__head">Risk Flags</div>
       <ul>
-        <li>Data Sync Service degradation may impact end-of-day reconciliation batches.</li>
-        <li>Payment Processing error rate trending upward — monitoring for further escalation.</li>
-        <li>Three recurring issue patterns identified over the past 45 days.</li>
+        {% for flag in risk_flags %}
+        <li>{{ flag }}</li>
+        {% endfor %}
       </ul>
     </div>
   </div>

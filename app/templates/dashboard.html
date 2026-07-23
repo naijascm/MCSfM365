@@ -265,7 +265,7 @@
 
           <div class="field">
             <label class="field__label" for="esc-contact">Contact Email</label>
-            <input class="input" id="esc-contact" name="contact" type="email" value="jane.cooper@contoso.com" />
+            <input class="input" id="esc-contact" name="contact" type="email" value="" placeholder="you@microsoft.com" />
           </div>
 
           <div class="modal-card__actions">
@@ -560,8 +560,25 @@
           }
 
           e.preventDefault();
-          escalationForm.hidden = true;
-          escalationSuccess.hidden = false;
+          var submitBtn = escalationForm.querySelector('button[type="submit"]');
+          if (submitBtn) submitBtn.disabled = true;
+
+          fetch(escalationForm.action, {
+            method: "POST",
+            body: new FormData(escalationForm),
+            credentials: "same-origin"
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("Failed to submit escalation");
+              escalationForm.hidden = true;
+              escalationSuccess.hidden = false;
+            })
+            .catch(function () {
+              alert("Unable to submit escalation right now. Please try again.");
+            })
+            .finally(function () {
+              if (submitBtn) submitBtn.disabled = false;
+            });
         });
       }
     })();

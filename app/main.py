@@ -1,6 +1,7 @@
 import csv
 import io
 import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -166,6 +167,8 @@ ESCALATIONS_BY_ID = {e["id"]: e for e in ALL_ESCALATIONS}
 USER_ESCALATIONS = []
 # Escalation IDs the user has cancelled this session; filtered out of active views.
 CANCELLED_ESCALATION_IDS = set()
+USER_STATE_LOCK = Lock()
+USER_STATE_PATH = Path(__file__).resolve().parent / "data" / "user_escalations_state.json"
 
 # Highest existing ESC id number, used to number user-created escalations.
 _MAX_ESC_ID = max(
@@ -175,11 +178,63 @@ _MAX_ESC_ID = max(
 )
 
 
+def _serialize_ticket(record):
+    ticket = dict(record)
+    created = ticket.get("_created")
+    since = ticket.get("_since")
+    ticket["_created"] = created.strftime("%Y-%m-%d %H:%M:%S") if isinstance(created, datetime) else ""
+    ticket["_since"] = since.strftime("%Y-%m-%d %H:%M:%S") if isinstance(since, datetime) else ""
+    return ticket
+
+
+def _deserialize_ticket(record):
+    ticket = dict(record)
+    ticket["_created"] = parse_dt(ticket.get("_created"))
+    ticket["_since"] = parse_dt(ticket.get("_since"))
+    return ticket
+
+
+def save_user_state():
+    USER_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "user_escalations": [_serialize_ticket(e) for e in USER_ESCALATIONS],
+        "cancelled_ids": sorted(CANCELLED_ESCALATION_IDS),
+    }
+    with USER_STATE_LOCK:
+        USER_STATE_PATH.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+def load_user_state():
+    if not USER_STATE_PATH.exists():
+        return
+    try:
+        with USER_STATE_LOCK:
+            payload = json.loads(USER_STATE_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return
+
+    USER_ESCALATIONS.clear()
+    for raw in payload.get("user_escalations", []):
+        ticket = _deserialize_ticket(raw)
+        ticket_id = ticket.get("id")
+        if not ticket_id:
+            continue
+        USER_ESCALATIONS.append(ticket)
+        ESCALATIONS_BY_ID[ticket_id] = ticket
+
+    CANCELLED_ESCALATION_IDS.clear()
+    CANCELLED_ESCALATION_IDS.update(payload.get("cancelled_ids", []))
+
+
+load_user_state()
+
+
 # Active escalations (not yet resolved), newest first; user-created lead the list.
 def get_active_escalations():
     active = [e for e in ALL_ESCALATIONS if not e["resolved"]]
     active.sort(key=lambda e: e.get("_since") or datetime.min, reverse=True)
-    combined = USER_ESCALATIONS + active
+    user_active = [e for e in USER_ESCALATIONS if not e.get("resolved")]
+    combined = user_active + active
     return [e for e in combined if e["id"] not in CANCELLED_ESCALATION_IDS]
 
 
@@ -271,8 +326,8 @@ FAQS = [
 
 
 # ---- Post-Incident Report data ----
-# PIR_REPORTS is generated below from the resolved escalations so the PIR
-# pages show the same incidents as the rest of the portal.
+# PIR views are generated dynamically from whatever escalations are currently
+# resolved so the PIR pathway stays in sync with ticket lifecycle state.
 
 
 # Format the gap between two timestamps as a short human string.
@@ -353,10 +408,80 @@ def build_pir_report(record):
     }
 
 
-# Post-Incident Reports for every resolved escalation in the dataset.
-PIR_REPORTS = [build_pir_report(r) for r in ALL_ESCALATIONS if r["resolved"]]
+def get_pir_reports():
+    """Build PIR reports from all currently resolved escalations."""
+    records = ALL_ESCALATIONS + USER_ESCALATIONS
+    resolved = [record for record in records if record.get("resolved")]
+    resolved.sort(key=lambda r: r.get("_since") or datetime.min, reverse=True)
+    return [build_pir_report(record) for record in resolved]
 
-PIR_INCIDENT = PIR_REPORTS[0]["incident"]
+
+def mark_escalation_resolved(record):
+    """Persist a ticket as resolved so it follows the same PIR path as others."""
+    if record.get("resolved"):
+        return
+
+    now_stamp = NOW.strftime("%Y-%m-%d %H:%M")
+    record["resolved"] = True
+    record["status"] = "resolved"
+    record["status_label"] = "Resolved"
+    record["status_badge"] = "success"
+    record["_since"] = NOW
+
+    row = record.setdefault("_row", {})
+    if not row.get("Created Date"):
+        row["Created Date"] = now_stamp
+    if not row.get("Acknowledged"):
+        row["Acknowledged"] = now_stamp
+    if not row.get("Owned"):
+        row["Owned"] = now_stamp
+    if not row.get("Mitigated Date"):
+        row["Mitigated Date"] = now_stamp
+    row["Resolved Date"] = now_stamp
+
+    if record in USER_ESCALATIONS:
+        save_user_state()
+
+
+def mark_escalation_status(record, status):
+    """Persist lifecycle status updates so Health score reflects escalation progress."""
+    if status == "resolved":
+        mark_escalation_resolved(record)
+        return
+
+    now_stamp = NOW.strftime("%Y-%m-%d %H:%M")
+    row = record.setdefault("_row", {})
+    record["resolved"] = False
+    record["status"] = status
+    record["_since"] = NOW
+
+    if status == "mitigated":
+        record["status_label"] = "Mitigated"
+        record["status_badge"] = "open"
+        row["Mitigated Date"] = row.get("Mitigated Date") or now_stamp
+    elif status == "in_progress":
+        record["status_label"] = "In Progress"
+        record["status_badge"] = "open"
+        row["Owned"] = row.get("Owned") or now_stamp
+    else:
+        record["status"] = "open"
+        record["status_label"] = "Open"
+        record["status_badge"] = "warning"
+
+    if record in USER_ESCALATIONS:
+        save_user_state()
+
+
+def apply_stage_to_escalation(record, stage):
+    """Map portal escalation stages to ticket lifecycle statuses."""
+    if stage >= MAX_STAGE:
+        mark_escalation_status(record, "resolved")
+    elif stage >= 3:
+        mark_escalation_status(record, "mitigated")
+    elif stage >= 1:
+        mark_escalation_status(record, "in_progress")
+    else:
+        mark_escalation_status(record, "open")
 
 PIR_IMMEDIATE_ACTIONS = [
     {"title": "Audit your current deployment configs", "desc": "Review all gateway and auth service settings for zero or null values in request-limit fields before your next deployment."},
@@ -412,36 +537,123 @@ DEFAULT_TENANT = {
 }
 
 def calculate_health_score():
-    """Calculate health score dynamically based on cases, services, and SLA compliance."""
+    """Calculate health score from live escalation ticket status + severity."""
+    tickets = get_health_tickets()
+    service_health = build_service_health_data(tickets)
+    return calculate_health_score_from_inputs(tickets, service_health["availability"])
+
+
+def calculate_health_score_from_inputs(tickets, availability):
+    """Calculate health score from ticket lifecycle + service availability."""
+    if not tickets:
+        return 100
+
+    status_penalty = {
+        "open": 12,
+        "in_progress": 8,
+        "mitigated": 4,
+        "resolved": 0,
+    }
+    severity_weight = {
+        "critical": 1.0,
+        "high": 0.7,
+        "medium": 0.45,
+        "low": 0.25,
+    }
+
     score = 100.0
-    
-    # Deduct points for critical cases (-5 per critical)
-    critical_count = sum(1 for case in HEALTH_CASES if case["priority"] == "critical")
-    score -= critical_count * 5
-    
-    # Deduct points for high priority cases (-3 per high)
-    high_count = sum(1 for case in HEALTH_CASES if case["priority"] == "high")
-    score -= high_count * 3
-    
-    # Deduct points for degraded or interrupted services
-    for service in AVAILABILITY:
+    for ticket in tickets:
+        penalty = status_penalty.get(ticket.get("status", "open"), 10)
+        weight = severity_weight.get(ticket.get("priority", "medium"), 0.45)
+        score -= penalty * weight
+
+    # Reward closure progress so resolved tickets improve the score.
+    resolved_count = sum(1 for t in tickets if t.get("status") == "resolved")
+    score += (resolved_count / len(tickets)) * 10
+
+    # Service interruptions/degradation still impact the overall health number.
+    for service in availability:
         if service["state"] == "warn":
             score -= 2
         elif service["state"] == "bad":
             score -= 5
-    
-    # Adjust based on SLA compliance (if below 98%, deduct additional points)
-    sla_metric = next((m for m in HEALTH_METRICS if "SLA" in m["label"]), None)
-    if sla_metric:
-        sla_value = float(sla_metric["value"].rstrip("%"))
-        if sla_value < 98:
-            score -= (98 - sla_value) * 1.5
-    
-    # Ensure score is between 0 and 100
+
     return max(0, min(100, round(score)))
 
 
-def get_tenant_for_user(email: str):
+def get_health_tickets():
+    """Return all visible escalation tickets (dataset + user-created)."""
+    combined = USER_ESCALATIONS + ALL_ESCALATIONS
+    return [ticket for ticket in combined if ticket["id"] not in CANCELLED_ESCALATION_IDS]
+
+
+def get_ticket_health_counts(tickets):
+    """Summarize ticket counts for score cards and metrics."""
+    status_counts = {
+        "open": 0,
+        "in_progress": 0,
+        "mitigated": 0,
+        "resolved": 0,
+    }
+    for ticket in tickets:
+        key = ticket.get("status", "open")
+        if key in status_counts:
+            status_counts[key] += 1
+
+    active_cases = status_counts["open"] + status_counts["in_progress"] + status_counts["mitigated"]
+    critical_active = sum(
+        1
+        for ticket in tickets
+        if ticket.get("priority") == "critical" and ticket.get("status") != "resolved"
+    )
+    return {
+        "active_cases": active_cases,
+        "critical_active": critical_active,
+        "status_counts": status_counts,
+    }
+
+
+def get_score_indicator(score):
+    """Map numeric score to a user-facing health band and color token."""
+    if score >= 90:
+        return {"label": "Excellent", "color": "var(--color-success)"}
+    if score >= 75:
+        return {"label": "Good", "color": "var(--color-brand-primary)"}
+    if score >= 60:
+        return {"label": "Watch", "color": "var(--color-warning)"}
+    return {"label": "Critical", "color": "var(--color-danger)"}
+
+
+def build_active_ticket_timeline(status_counts):
+    """Build a simple lifecycle timeline using current ticket state counts."""
+    steps = [
+        {"key": "open", "label": "Open", "dot": "warn"},
+        {"key": "in_progress", "label": "In Progress", "dot": "warn"},
+        {"key": "mitigated", "label": "Mitigated", "dot": "ok"},
+        {"key": "resolved", "label": "Resolved", "dot": "ok"},
+    ]
+    present = [index for index, step in enumerate(steps) if status_counts.get(step["key"], 0) > 0]
+    current_idx = max(present) if present else 0
+    timeline = []
+    for index, step in enumerate(steps):
+        if index < current_idx:
+            kind = "done"
+        elif index == current_idx:
+            kind = "current"
+        else:
+            kind = "pending"
+        timeline.append(
+            {
+                "label": step["label"],
+                "count": status_counts.get(step["key"], 0),
+                "kind": kind,
+                "dot": step["dot"],
+            }
+        )
+    return timeline
+
+
+def get_tenant_for_user(email: str, tickets=None, availability=None):
     """Create a tenant based on the logged-in user's email."""
     if not email:
         return DEFAULT_TENANT
@@ -451,14 +663,303 @@ def get_tenant_for_user(email: str):
     name_part = email.split("@")[0]  # Get "jane.cooper"
     full_name = " ".join(word.capitalize() for word in name_part.split("."))  # "Jane Cooper"
     
+    tickets = tickets if tickets is not None else get_health_tickets()
+    availability = availability if availability is not None else build_service_health_data(tickets)["availability"]
+    ticket_counts = get_ticket_health_counts(tickets)
     return {
         "name": full_name,
         "id": f"TNT-{hash(email) % 1000000:06d}",
         "plan": "Enterprise",
-        "score": calculate_health_score(),
-        "active_cases": len(HEALTH_CASES),
-        "critical": sum(1 for case in HEALTH_CASES if case["priority"] == "critical"),
+        "score": calculate_health_score_from_inputs(tickets, availability),
+        "active_cases": ticket_counts["active_cases"],
+        "critical": ticket_counts["critical_active"],
     }
+
+
+def ticket_created_datetime(ticket):
+    created = ticket.get("_created")
+    if isinstance(created, datetime):
+        return created
+    return parse_dt(ticket.get("_row", {}).get("Created Date"))
+
+
+def ticket_resolved_datetime(ticket):
+    return parse_dt(ticket.get("_row", {}).get("Resolved Date"))
+
+
+def average_response_hours(tickets):
+    values = []
+    for ticket in tickets:
+        created = ticket_created_datetime(ticket)
+        ack = parse_dt(ticket.get("_row", {}).get("Acknowledged"))
+        if created and ack and ack >= created:
+            values.append((ack - created).total_seconds() / 3600)
+    return round(sum(values) / len(values), 1) if values else 0.0
+
+
+def average_resolution_hours(tickets):
+    values = []
+    for ticket in tickets:
+        created = ticket_created_datetime(ticket)
+        resolved = ticket_resolved_datetime(ticket)
+        if created and resolved and resolved >= created:
+            values.append((resolved - created).total_seconds() / 3600)
+    return round(sum(values) / len(values), 1) if values else 0.0
+
+
+def build_service_health_data(tickets):
+    """Generate service-health panels directly from ticket lifecycle state."""
+    service_map = {}
+    for ticket in tickets:
+        service = (ticket.get("service") or "General Service").strip()
+        entry = service_map.setdefault(
+            service,
+            {"open": 0, "in_progress": 0, "mitigated": 0, "resolved": 0, "critical_active": 0},
+        )
+        status = ticket.get("status", "open")
+        if status in entry:
+            entry[status] += 1
+        if ticket.get("priority") == "critical" and status != "resolved":
+            entry["critical_active"] += 1
+
+    availability = []
+    for service, counts in service_map.items():
+        open_like = counts["open"] + counts["in_progress"] + counts["mitigated"]
+        penalty = (counts["open"] * 3.5) + (counts["in_progress"] * 2.5) + (counts["mitigated"] * 1.0) + (counts["critical_active"] * 4)
+        pct = max(84.0, min(100.0, 100.0 - penalty))
+        if counts["critical_active"] > 0 or pct < 92:
+            state = "bad"
+        elif open_like > 0 or pct < 97:
+            state = "warn"
+        else:
+            state = "ok"
+        availability.append({"name": service, "pct": f"{pct:.1f}%", "state": state, "counts": counts})
+
+    if not availability:
+        availability = [{"name": "General Service", "pct": "100.0%", "state": "ok", "counts": {"open": 0, "in_progress": 0, "mitigated": 0, "resolved": 0, "critical_active": 0}}]
+
+    state_order = {"bad": 0, "warn": 1, "ok": 2}
+    availability.sort(key=lambda item: (state_order.get(item["state"], 3), item["name"]))
+
+    interruptions = []
+    for item in availability:
+        if item["state"] == "ok":
+            continue
+        counts = item["counts"]
+        summary = f"Open {counts['open'] + counts['in_progress']}"
+        if counts["critical_active"] > 0:
+            summary += f" · Critical {counts['critical_active']}"
+        interruptions.append({"name": item["name"], "detail": summary, "state": item["state"]})
+
+    top_resolution = sorted(
+        availability,
+        key=lambda item: item["counts"]["resolved"],
+        reverse=True,
+    )
+    performance = [
+        {
+            "name": item["name"],
+            "detail": f"Resolved {item['counts']['resolved']} tickets",
+            "state": "ok" if item["counts"]["resolved"] > 0 else "warn",
+        }
+        for item in top_resolution[:2]
+    ]
+
+    ticket_counts = get_ticket_health_counts(tickets)
+    pir_reports = get_pir_reports()
+    risk_flags = []
+    if ticket_counts["critical_active"]:
+        risk_flags.append(f"{ticket_counts['critical_active']} critical active ticket(s) currently need immediate attention.")
+    if ticket_counts["status_counts"]["open"] + ticket_counts["status_counts"]["in_progress"] >= 3:
+        risk_flags.append("Open and in-progress volume is elevated; monitor customer impact closely.")
+    if len(pir_reports) >= 3:
+        risk_flags.append(f"{len(pir_reports)} incidents have required PIR follow-up, signaling recurring reliability pressure.")
+    if not risk_flags:
+        risk_flags.append("No immediate risk flags detected from current ticket and PIR trends.")
+
+    sla = round(sum(float(item["pct"].rstrip("%")) for item in availability) / len(availability), 1)
+    return {
+        "availability": availability,
+        "interruptions": interruptions[:3],
+        "performance": performance,
+        "risk_flags": risk_flags,
+        "sla": sla,
+    }
+
+
+def build_health_metrics(tickets, status_counts):
+    """Render a metrics list that reflects the latest ticket state counts."""
+    active_alerts = status_counts["open"] + status_counts["in_progress"]
+    service_health = build_service_health_data(tickets)
+    critical_active = sum(
+        1
+        for ticket in tickets
+        if ticket.get("priority") == "critical" and ticket.get("status") != "resolved"
+    )
+    avg_response = average_response_hours(tickets)
+    avg_resolution = average_resolution_hours(tickets)
+    return [
+        {"label": "Avg Response Time", "value": f"{avg_response:.1f}h", "delta": "", "dir": "up", "hint": "from ticket acknowledgements"},
+        {"label": "Avg Resolution Time", "value": f"{avg_resolution:.1f}h", "delta": "", "dir": "up", "hint": "from resolved ticket lifecycle"},
+        {
+            "label": "Critical Incident Count",
+            "value": str(critical_active),
+            "delta": "",
+            "dir": "up",
+            "hint": "active incidents",
+        },
+        {"label": "Recurring Issue Count", "value": str(sum(1 for item in build_health_trends(tickets)["rows"] if item["rec"] > 0)), "delta": "", "dir": "down", "hint": "months with repeat service incidents"},
+        {
+            "label": "Active Monitoring Alerts",
+            "value": str(active_alerts),
+            "delta": "",
+            "dir": "up",
+            "hint": "live from open/in-progress tickets",
+        },
+        {"label": "SLA Compliance Rate", "value": f"{service_health['sla']:.1f}%", "delta": "", "dir": "up", "hint": "derived from service availability"},
+    ]
+
+
+def build_health_trends(tickets):
+    """Build six-month trend rows from ticket creation and resolution timestamps."""
+    month_pairs = []
+    year = NOW.year
+    month = NOW.month
+    for _ in range(6):
+        month_pairs.append((year, month))
+        month -= 1
+        if month == 0:
+            month = 12
+            year -= 1
+    month_pairs.reverse()
+
+    month_data = {f"{y:04d}-{m:02d}": {"inc": 0, "rec": 0, "res_hours": []} for y, m in month_pairs}
+
+    for ticket in tickets:
+        created = ticket_created_datetime(ticket)
+        if created is None:
+            continue
+        key = f"{created.year:04d}-{created.month:02d}"
+        if key in month_data:
+            month_data[key]["inc"] += 1
+
+    for key in month_data:
+        y, m = key.split("-")
+        y = int(y)
+        m = int(m)
+        service_counts = {}
+        for ticket in tickets:
+            created = ticket_created_datetime(ticket)
+            if not created or created.year != y or created.month != m:
+                continue
+            service = (ticket.get("service") or "General Service").strip()
+            service_counts[service] = service_counts.get(service, 0) + 1
+            created_dt = ticket_created_datetime(ticket)
+            resolved_dt = ticket_resolved_datetime(ticket)
+            if created_dt and resolved_dt and resolved_dt >= created_dt:
+                month_data[key]["res_hours"].append((resolved_dt - created_dt).total_seconds() / 3600)
+        month_data[key]["rec"] = sum(max(0, count - 1) for count in service_counts.values())
+
+    max_inc = max((month_data[key]["inc"] for key in month_data), default=1) or 1
+    max_rec = max((month_data[key]["rec"] for key in month_data), default=1) or 1
+    max_res = max((round(sum(d["res_hours"]) / len(d["res_hours"])) if d["res_hours"] else 0 for d in month_data.values()), default=1) or 1
+
+    rows = []
+    for y, m in month_pairs:
+        key = f"{y:04d}-{m:02d}"
+        data = month_data[key]
+        res = round(sum(data["res_hours"]) / len(data["res_hours"])) if data["res_hours"] else 0
+        health = max(45, min(100, 100 - (data["inc"] * 4) - (data["rec"] * 3) - (res / 8)))
+        rows.append(
+            {
+                "month": datetime(y, m, 1).strftime("%b"),
+                "inc": data["inc"],
+                "inc_w": round((data["inc"] / max_inc) * 100) if max_inc else 0,
+                "rec": data["rec"],
+                "rec_w": round((data["rec"] / max_rec) * 100) if max_rec else 0,
+                "health": round(health),
+                "res": res,
+                "res_w": round((res / max_res) * 100) if max_res else 0,
+            }
+        )
+    return {"rows": rows}
+
+
+def build_trend_summary(trends):
+    rows = trends
+    if not rows:
+        return []
+    avg_health = round(sum(r["health"] for r in rows) / len(rows), 1)
+    total_inc = sum(r["inc"] for r in rows)
+    total_rec = sum(r["rec"] for r in rows)
+    avg_res = round(sum(r["res"] for r in rows) / len(rows), 1)
+    first = rows[0]
+    last = rows[-1]
+    health_delta = last["health"] - first["health"]
+    rec_delta = last["rec"] - first["rec"]
+    return [
+        {"label": "Avg Health Score", "value": f"{avg_health}", "delta": f"{health_delta:+}", "dir": "up" if health_delta >= 0 else "down", "hint": "6-month average"},
+        {"label": "Total Incidents", "value": str(total_inc), "delta": f"{last['inc'] - first['inc']:+}", "dir": "up" if last["inc"] <= first["inc"] else "down", "hint": "change from first to latest month"},
+        {"label": "Recurring Issues", "value": str(total_rec), "delta": f"{rec_delta:+}", "dir": "up" if rec_delta <= 0 else "down", "hint": "repeat service patterns"},
+        {"label": "Avg Resolution", "value": f"{avg_res}h", "delta": f"{last['res'] - first['res']:+}h", "dir": "up" if last["res"] <= first["res"] else "down", "hint": "mean resolved time"},
+    ]
+
+
+def build_trend_notes(trends, pir_reports):
+    if not trends:
+        return ["Not enough ticket history yet to generate trend observations."]
+    highest_inc = max(trends, key=lambda row: row["inc"])
+    strongest_health = max(trends, key=lambda row: row["health"])
+    latest = trends[-1]
+    return [
+        f"Incident volume peaked in {highest_inc['month']} with {highest_inc['inc']} ticket(s).",
+        f"Best monthly health score was {strongest_health['health']} in {strongest_health['month']}.",
+        f"Latest month shows {latest['rec']} recurring issue signal(s) across related services.",
+        f"{len(pir_reports)} resolved incident(s) currently have PIR coverage feeding these trends.",
+    ]
+
+
+def build_metric_insights(tickets, metrics, pir_reports):
+    metric_map = {metric["label"]: metric["value"] for metric in metrics}
+    return [
+        {
+            "title": "Response Time Trend",
+            "desc": f"Average response time is {metric_map.get('Avg Response Time', '0h')} based on ticket acknowledgements in the active timeline.",
+        },
+        {
+            "title": "Resolution Efficiency",
+            "desc": f"Average resolution time is {metric_map.get('Avg Resolution Time', '0h')}; resolved tickets feed PIR generation and trend scoring.",
+        },
+        {
+            "title": "Incident Management",
+            "desc": f"There are {metric_map.get('Critical Incident Count', '0')} critical active incident(s) and {len(pir_reports)} resolved incident(s) documented in PIR.",
+        },
+    ]
+
+
+def build_customer_benefits(ticket_counts, pir_reports):
+    return [
+        {
+            "icon": "\u26a1",
+            "title": "Faster Mitigation",
+            "desc": f"{ticket_counts['status_counts']['mitigated']} mitigated ticket(s) show where risk has already been reduced.",
+        },
+        {
+            "icon": "\U0001f501",
+            "title": "Engineering Visibility",
+            "desc": f"{ticket_counts['status_counts']['in_progress']} in-progress ticket(s) provide live engineering-status transparency.",
+        },
+        {
+            "icon": "\U0001f6e1",
+            "title": "Closed-Loop Learning",
+            "desc": f"{len(pir_reports)} resolved ticket(s) are linked to PIR outcomes for root-cause and prevention tracking.",
+        },
+        {
+            "icon": "\U0001f4c8",
+            "title": "Trend-Based Planning",
+            "desc": "Health trends are now computed directly from ticket lifecycle and PIR resolution history.",
+        },
+    ]
 
 AVAILABILITY = [
     {"name": "Core Banking API", "pct": "99.8%", "state": "ok"},
@@ -730,6 +1231,14 @@ async def portal_case(request: Request, stage: int | None = None, impact: str | 
         record = active[0] if active else ALL_ESCALATIONS[0]
     # Resolved escalations open in their finished state; open ones start un-nudged.
     effective_stage = stage if stage is not None else (MAX_STAGE if record["resolved"] else 0)
+    if stage is not None:
+        apply_stage_to_escalation(record, effective_stage)
+
+    if effective_stage >= MAX_STAGE:
+        mark_escalation_resolved(record)
+        # Closing a ticket sends users directly into this ticket's PIR pathway.
+        return RedirectResponse(url=f"/pir/overview?escalation={record['id']}", status_code=303)
+
     case = build_portal_case(record, effective_stage, impact)
     return templates.TemplateResponse(
         request=request,
@@ -821,16 +1330,8 @@ async def portal_new_submit(
     }
     USER_ESCALATIONS.insert(0, record)
     ESCALATIONS_BY_ID[new_escalation_id] = record
-    return templates.TemplateResponse(
-        request=request,
-        name="portal_new.html",
-        context={
-            "title": "MCS",
-            "breadcrumb": "Create an Escalation",
-            "submitted": True,
-            "new_escalation_id": new_escalation_id,
-        },
-    )
+    save_user_state()
+    return RedirectResponse(url="/portal", status_code=303)
 
 
 @app.get("/portal/history", response_class=HTMLResponse)
@@ -862,6 +1363,7 @@ async def portal_cancel(request: Request, escalation: str | None = None):
 async def portal_cancel_submit(request: Request, escalation: str = Form("")):
     if escalation:
         CANCELLED_ESCALATION_IDS.add(escalation)
+        save_user_state()
     return templates.TemplateResponse(
         request=request,
         name="portal_cancel.html",
@@ -890,12 +1392,15 @@ async def report_post(request: Request):
 
 
 def _pir_report_for_escalation(escalation: str | None):
+    reports = get_pir_reports()
+    if not reports:
+        return None
     if escalation:
-        for report in PIR_REPORTS:
+        for report in reports:
             if report["escalation"] == escalation:
                 return report
         return None
-    return PIR_REPORTS[0]
+    return reports[0]
 
 
 def _pir_context(active: str, escalation: str | None = None, **extra):
@@ -1040,7 +1545,7 @@ async def pir_escalation_list(request: Request):
         name="pir_index.html",
         context={
             "title": "MCS",
-            "pir_reports": PIR_REPORTS,
+            "pir_reports": get_pir_reports(),
         },
     )
 
@@ -1165,18 +1670,33 @@ def _health_context(active: str, request: Request = None, **extra):
     if request:
         user_email = request.cookies.get("user_email", "")
     
-    # Calculate dynamic tenant with current health score
+    tickets = get_health_tickets()
+    ticket_counts = get_ticket_health_counts(tickets)
+    service_health = build_service_health_data(tickets)
+    pir_reports = get_pir_reports()
+    trends_payload = build_health_trends(tickets)
+    trend_rows = trends_payload["rows"]
+    trend_summary = build_trend_summary(trend_rows)
+    trend_notes = build_trend_notes(trend_rows, pir_reports)
+    metrics = build_health_metrics(tickets, ticket_counts["status_counts"])
+    metric_insights = build_metric_insights(tickets, metrics, pir_reports)
+    benefits = build_customer_benefits(ticket_counts, pir_reports)
+
+    # Calculate dynamic tenant with current health score + ticket totals.
     if user_email:
-        tenant = get_tenant_for_user(user_email)
+        tenant = get_tenant_for_user(user_email, tickets=tickets, availability=service_health["availability"])
     else:
         tenant = {
             "name": DEFAULT_TENANT["name"],
             "id": DEFAULT_TENANT["id"],
             "plan": DEFAULT_TENANT["plan"],
-            "score": calculate_health_score(),
-            "active_cases": len(HEALTH_CASES),
-            "critical": sum(1 for case in HEALTH_CASES if case["priority"] == "critical"),
+            "score": calculate_health_score_from_inputs(tickets, service_health["availability"]),
+            "active_cases": ticket_counts["active_cases"],
+            "critical": ticket_counts["critical_active"],
         }
+
+    score_indicator = get_score_indicator(tenant["score"])
+    ticket_timeline = build_active_ticket_timeline(ticket_counts["status_counts"])
     
     context = {
         "title": "MCS",
@@ -1186,14 +1706,20 @@ def _health_context(active: str, request: Request = None, **extra):
         "prev_page": prev_page,
         "next_page": next_page,
         "tenant": tenant,
-        "availability": AVAILABILITY,
-        "cases": HEALTH_CASES,
+        "availability": service_health["availability"],
+        "interruptions": service_health["interruptions"],
+        "performance": service_health["performance"],
+        "risk_flags": service_health["risk_flags"],
+        "cases": tickets,
         "journey": JOURNEY,
-        "metrics": HEALTH_METRICS,
-        "trends": HEALTH_TRENDS,
-        "trend_summary": TREND_SUMMARY,
-        "trend_notes": TREND_NOTES,
-        "benefits": BENEFITS,
+        "metrics": metrics,
+        "metric_insights": metric_insights,
+        "trends": trend_rows,
+        "trend_summary": trend_summary,
+        "trend_notes": trend_notes,
+        "benefits": benefits,
+        "score_indicator": score_indicator,
+        "ticket_timeline": ticket_timeline,
     }
     context.update(extra)
     return context
@@ -1202,7 +1728,9 @@ def _health_context(active: str, request: Request = None, **extra):
 @app.get("/health", response_class=HTMLResponse)
 async def health_exec(request: Request):
     return templates.TemplateResponse(
-        request=request, name="health_exec.html", context=_health_context("exec", request),
+        request=request,
+        name="health_exec.html",
+        context=_health_context("exec", request, default_health_tab="overview"),
     )
 
 
@@ -1230,5 +1758,7 @@ async def health_value(request: Request):
 @app.get("/health/service", response_class=HTMLResponse)
 async def health_service(request: Request):
     return templates.TemplateResponse(
-        request=request, name="health_service.html", context=_health_context("service", request),
+        request=request,
+        name="health_exec.html",
+        context=_health_context("exec", request, default_health_tab="service-health"),
     )
