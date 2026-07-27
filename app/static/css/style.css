@@ -398,7 +398,7 @@ code {
   .app-footer__action { margin-left: 0; }
   .app-footer__copy { margin-left: 0; }
 }
-/* ---- Selectable list (Cancel a Ticket) ---- */
+/* ---- Selectable list (Cancel an Escalation) ---- */
 .select-list { list-style: none; }
 
 .select-list__item {
