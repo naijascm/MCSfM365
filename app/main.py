@@ -1235,9 +1235,10 @@ async def portal_case(request: Request, stage: int | None = None, impact: str | 
         apply_stage_to_escalation(record, effective_stage)
 
     if effective_stage >= MAX_STAGE:
+        # Persist the closure, then render the resolved case page so the user
+        # sees the confirmation and a "View Post-Incident Report" link instead
+        # of being redirected straight into the PIR.
         mark_escalation_resolved(record)
-        # Closing a ticket sends users directly into this ticket's PIR pathway.
-        return RedirectResponse(url=f"/pir/overview?escalation={record['id']}", status_code=303)
 
     case = build_portal_case(record, effective_stage, impact)
     return templates.TemplateResponse(
