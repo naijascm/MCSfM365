@@ -759,7 +759,7 @@ def build_service_health_data(tickets):
     performance = [
         {
             "name": item["name"],
-            "detail": f"Resolved {item['counts']['resolved']} tickets",
+            "detail": f"Resolved {item['counts']['resolved']} escalations",
             "state": "ok" if item["counts"]["resolved"] > 0 else "warn",
         }
         for item in top_resolution[:2]
@@ -769,13 +769,13 @@ def build_service_health_data(tickets):
     pir_reports = get_pir_reports()
     risk_flags = []
     if ticket_counts["critical_active"]:
-        risk_flags.append(f"{ticket_counts['critical_active']} critical active ticket(s) currently need immediate attention.")
+        risk_flags.append(f"{ticket_counts['critical_active']} critical active escalation(s) currently need immediate attention.")
     if ticket_counts["status_counts"]["open"] + ticket_counts["status_counts"]["in_progress"] >= 3:
         risk_flags.append("Open and in-progress volume is elevated; monitor customer impact closely.")
     if len(pir_reports) >= 3:
         risk_flags.append(f"{len(pir_reports)} incidents have required PIR follow-up, signaling recurring reliability pressure.")
     if not risk_flags:
-        risk_flags.append("No immediate risk flags detected from current ticket and PIR trends.")
+        risk_flags.append("No immediate risk flags detected from current escalation and PIR trends.")
 
     sla = round(sum(float(item["pct"].rstrip("%")) for item in availability) / len(availability), 1)
     return {
@@ -788,7 +788,7 @@ def build_service_health_data(tickets):
 
 
 def build_health_metrics(tickets, status_counts):
-    """Render a metrics list that reflects the latest ticket state counts."""
+    """Render a metrics list that reflects the latest escalation state counts."""
     active_alerts = status_counts["open"] + status_counts["in_progress"]
     service_health = build_service_health_data(tickets)
     critical_active = sum(
@@ -799,8 +799,8 @@ def build_health_metrics(tickets, status_counts):
     avg_response = average_response_hours(tickets)
     avg_resolution = average_resolution_hours(tickets)
     return [
-        {"label": "Avg Response Time", "value": f"{avg_response:.1f}h", "delta": "", "dir": "up", "hint": "from ticket acknowledgements"},
-        {"label": "Avg Resolution Time", "value": f"{avg_resolution:.1f}h", "delta": "", "dir": "up", "hint": "from resolved ticket lifecycle"},
+        {"label": "Avg Response Time", "value": f"{avg_response:.1f}h", "delta": "", "dir": "up", "hint": "from escalation acknowledgements"},
+        {"label": "Avg Resolution Time", "value": f"{avg_resolution:.1f}h", "delta": "", "dir": "up", "hint": "from resolved escalation lifecycle"},
         {
             "label": "Critical Incident Count",
             "value": str(critical_active),
@@ -814,14 +814,14 @@ def build_health_metrics(tickets, status_counts):
             "value": str(active_alerts),
             "delta": "",
             "dir": "up",
-            "hint": "live from open/in-progress tickets",
+            "hint": "live from open/in-progress escalations",
         },
         {"label": "SLA Compliance Rate", "value": f"{service_health['sla']:.1f}%", "delta": "", "dir": "up", "hint": "derived from service availability"},
     ]
 
 
 def build_health_trends(tickets):
-    """Build six-month trend rows from ticket creation and resolution timestamps."""
+    """Build six-month trend rows from escalation creation and resolution timestamps."""
     month_pairs = []
     year = NOW.year
     month = NOW.month
@@ -907,12 +907,12 @@ def build_trend_summary(trends):
 
 def build_trend_notes(trends, pir_reports):
     if not trends:
-        return ["Not enough ticket history yet to generate trend observations."]
+        return ["Not enough escalation history yet to generate trend observations."]
     highest_inc = max(trends, key=lambda row: row["inc"])
     strongest_health = max(trends, key=lambda row: row["health"])
     latest = trends[-1]
     return [
-        f"Incident volume peaked in {highest_inc['month']} with {highest_inc['inc']} ticket(s).",
+        f"Incident volume peaked in {highest_inc['month']} with {highest_inc['inc']} escalation(s).",
         f"Best monthly health score was {strongest_health['health']} in {strongest_health['month']}.",
         f"Latest month shows {latest['rec']} recurring issue signal(s) across related services.",
         f"{len(pir_reports)} resolved incident(s) currently have PIR coverage feeding these trends.",
@@ -924,11 +924,11 @@ def build_metric_insights(tickets, metrics, pir_reports):
     return [
         {
             "title": "Response Time Trend",
-            "desc": f"Average response time is {metric_map.get('Avg Response Time', '0h')} based on ticket acknowledgements in the active timeline.",
+            "desc": f"Average response time is {metric_map.get('Avg Response Time', '0h')} based on escalation acknowledgements in the active timeline.",
         },
         {
             "title": "Resolution Efficiency",
-            "desc": f"Average resolution time is {metric_map.get('Avg Resolution Time', '0h')}; resolved tickets feed PIR generation and trend scoring.",
+            "desc": f"Average resolution time is {metric_map.get('Avg Resolution Time', '0h')}; resolved escalations feed PIR generation and trend scoring.",
         },
         {
             "title": "Incident Management",
@@ -942,22 +942,22 @@ def build_customer_benefits(ticket_counts, pir_reports):
         {
             "icon": "\u26a1",
             "title": "Faster Mitigation",
-            "desc": f"{ticket_counts['status_counts']['mitigated']} mitigated ticket(s) show where risk has already been reduced.",
+            "desc": f"{ticket_counts['status_counts']['mitigated']} mitigated escalation(s) show where risk has already been reduced.",
         },
         {
             "icon": "\U0001f501",
             "title": "Engineering Visibility",
-            "desc": f"{ticket_counts['status_counts']['in_progress']} in-progress ticket(s) provide live engineering-status transparency.",
+            "desc": f"{ticket_counts['status_counts']['in_progress']} in-progress escalation(s) provide live engineering-status transparency.",
         },
         {
             "icon": "\U0001f6e1",
             "title": "Closed-Loop Learning",
-            "desc": f"{len(pir_reports)} resolved ticket(s) are linked to PIR outcomes for root-cause and prevention tracking.",
+            "desc": f"{len(pir_reports)} resolved escalation(s) are linked to PIR outcomes for root-cause and prevention tracking.",
         },
         {
             "icon": "\U0001f4c8",
             "title": "Trend-Based Planning",
-            "desc": "Health trends are now computed directly from ticket lifecycle and PIR resolution history.",
+            "desc": "Health trends are now computed directly from escalation lifecycle and PIR resolution history.",
         },
     ]
 
@@ -1196,6 +1196,73 @@ def build_quick_info(record):
     }
 
 
+def build_route_path(record, stage=0):
+    status_to_stage = {
+        "open": 1,
+        "in_progress": 2,
+        "mitigated": 3,
+        "resolved": 4,
+    }
+    progress_stage = max(stage, status_to_stage.get(record.get("status", ""), 1))
+    if record.get("resolved"):
+        progress_stage = MAX_STAGE
+
+    path = [
+        {
+            "label": "Intake and Validation",
+            "destination": "Support Triage Queue",
+            "outcome": "Escalation is validated and assigned an owner.",
+        },
+        {
+            "label": "Engineering Engagement",
+            "destination": record.get("owner") or "Engineering On-Call",
+            "outcome": "Escalation is routed to the service team for investigation.",
+        },
+        {
+            "label": "Mitigation and Recovery",
+            "destination": "Service Operations Bridge",
+            "outcome": "Customer impact is reduced while permanent fixes are applied.",
+        },
+        {
+            "label": "Closure and PIR",
+            "destination": "Post-Incident Review",
+            "outcome": "Escalation closes and transitions into final incident reporting.",
+        },
+    ]
+
+    for index, item in enumerate(path, start=1):
+        if progress_stage >= MAX_STAGE or progress_stage > index:
+            item["kind"] = "done"
+            item["status"] = "Completed"
+        elif progress_stage == index:
+            item["kind"] = "current"
+            item["status"] = "Current"
+        else:
+            item["kind"] = "pending"
+            item["status"] = "Pending"
+
+    current_step = next((item for item in path if item["kind"] == "current"), path[-1])
+    next_step = next((item for item in path if item["kind"] == "pending"), None)
+    endpoint = {
+        "current_stage": current_step["label"] if not record.get("resolved") else "Completed",
+        "current_destination": current_step["destination"] if not record.get("resolved") else "Post-Incident Review",
+        "next_stage": next_step["label"] if next_step else "Closed",
+        "end_state": "Escalation resolved and closed with PIR available." if record.get("resolved") else "Escalation closes after mitigation validation, then transitions to PIR.",
+    }
+    return path, endpoint
+
+
+def infer_stage_from_record(record):
+    if record.get("resolved"):
+        return MAX_STAGE
+    return {
+        "open": 1,
+        "in_progress": 2,
+        "mitigated": 3,
+        "resolved": 4,
+    }.get(record.get("status", ""), 1)
+
+
 # Assemble the case dict for a specific escalation record. `stage` drives the
 # manual Nudge-to-Engineering flow (0 = not requested, 1-3 = in progress,
 # 4 = resolved); already-resolved records are shown as resolved regardless.
@@ -1226,6 +1293,8 @@ def build_portal_case(record, stage=0, impact=None):
 @app.get("/portal/case", response_class=HTMLResponse)
 async def portal_case(request: Request, stage: int | None = None, impact: str | None = None, escalation: str | None = None):
     record = get_escalation_by_id(escalation) if escalation else None
+    if escalation and record is None:
+        raise HTTPException(status_code=404, detail="Escalation not found")
     if record is None:
         active = get_active_escalations()
         record = active[0] if active else ALL_ESCALATIONS[0]
@@ -1336,8 +1405,37 @@ async def portal_new_submit(
 
 
 @app.get("/portal/history", response_class=HTMLResponse)
-async def portal_history(request: Request):
-    return RedirectResponse(url="/portal", status_code=302)
+async def portal_history(
+    request: Request,
+    escalation: str | None = None,
+    stage: int | None = None,
+    impact: str | None = None,
+):
+    record = get_escalation_by_id(escalation) if escalation else None
+    if escalation and record is None:
+        raise HTTPException(status_code=404, detail="Escalation not found")
+    if record is None:
+        active = get_active_escalations()
+        record = active[0] if active else ALL_ESCALATIONS[0]
+
+    # Keep full timeline aligned with the ticket's real lifecycle state even
+    # when no explicit stage query parameter is supplied.
+    effective_stage = stage if stage is not None else infer_stage_from_record(record)
+    case = build_portal_case(record, effective_stage, impact)
+    route_path, endpoint = build_route_path(record, effective_stage)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="portal_history.html",
+        context={
+            "title": "MCS",
+            "breadcrumb": f"Escalations / {case['id']} / Timeline",
+            "case": case,
+            "timeline": build_record_timeline(record, effective_stage, impact),
+            "route_path": route_path,
+            "endpoint": endpoint,
+        },
+    )
 
 
 @app.get("/portal/cancel", response_class=HTMLResponse)

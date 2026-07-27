@@ -21,7 +21,7 @@
         <th>Status</th>
         <th>Priority</th>
         <th>Opened</th>
-        <th>View</th>
+        <th>View Details</th>
         <th>Cancel</th>
       </tr>
     </thead>
@@ -35,7 +35,7 @@
         </td>
         <td><span class="priority priority--{{ t.priority }}">{{ t.priority|capitalize }}</span></td>
         <td class="cell-muted">{{ t.opened }}</td>
-        <td><a class="link-strong" href="/portal/case?escalation={{ t.id }}">View</a></td>
+        <td><a class="link-strong" href="/portal/case?escalation={{ t.id }}">View Details</a></td>
         <td><a class="link-strong link-danger" href="/portal/cancel?escalation={{ t.id }}">Cancel</a></td>
       </tr>
       {% endfor %}

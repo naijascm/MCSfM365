@@ -1,4 +1,6 @@
 {
   "user_escalations": [],
-  "cancelled_ids": []
+  "cancelled_ids": [
+    "ESC-1003"
+  ]
 }
