@@ -55,8 +55,7 @@
         <div class="app-header__profile-menu" role="menu" aria-label="Profile options">
           <div class="app-header__profile-summary">
             <strong data-user-name>{{ header_user|default("Jane Cooper", true) }}</strong>
-            <span>jane.cooper@microsoft.com</span>
-            <span>Customer Success Manager</span>
+            <span data-user-email>{{ header_email|default("jane.cooper@microsoft.com", true) }}</span>
           </div>
           <a class="app-header__profile-item" role="menuitem" href="#">Profile Settings</a>
           <a class="app-header__profile-item" role="menuitem" href="#">Notification Preferences</a>
@@ -67,3 +66,13 @@
   </div>
 </header>
 <script src="/static/js/user.js"></script>
+<script>
+  (function () {
+    var match = document.cookie.match(/(?:^|; )user_email=([^;]*)/);
+    if (!match) return;
+    var email = decodeURIComponent(match[1]).replace(/^"|"$/g, "");
+    document.querySelectorAll("[data-user-email]").forEach(function (el) {
+      el.textContent = email;
+    });
+  })();
+</script>

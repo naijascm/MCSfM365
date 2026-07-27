@@ -89,7 +89,7 @@
             <div class="alert alert--success" style="margin: 0;">
               Escalation resolved — the escalation has been closed.
             </div>
-            <a class="link-strong" href="/pir" style="display: inline-block; margin-top: var(--space-3);">View Post-Incident Report</a>
+            <a class="link-strong" href="/pir/overview?escalation={{ case.id }}" style="display: inline-block; margin-top: var(--space-3);">View Post-Incident Report</a>
           {% elif case.requested %}
             <p style="font-weight: var(--font-weight-semibold); margin: 0 0 var(--space-2);">Escalation in progress</p>
             <p class="cell-muted" style="font-size: var(--font-size-sm); margin: 0 0 var(--space-3);">

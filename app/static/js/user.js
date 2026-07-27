@@ -1,6 +1,7 @@
 // Reads the signed-in user's email from the `user_email` cookie and renders a
-// friendly display name + avatar initials into any element that opts in with
-// the [data-user-name] / [data-user-initials] attributes. Shared across pages.
+// friendly display name, email, and avatar initials into elements that opt in
+// with the [data-user-name] / [data-user-email] / [data-user-initials]
+// attributes. Shared across pages.
 (function () {
   function readCookie(name) {
     var match = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
@@ -39,6 +40,9 @@
 
     document.querySelectorAll("[data-user-name]").forEach(function (el) {
       el.textContent = name;
+    });
+    document.querySelectorAll("[data-user-email]").forEach(function (el) {
+      el.textContent = email;
     });
     document.querySelectorAll("[data-user-initials]").forEach(function (el) {
       el.textContent = initials;
