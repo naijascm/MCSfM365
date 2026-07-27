@@ -729,6 +729,10 @@ async def portal_case(request: Request, stage: int | None = None, impact: str | 
         record = active[0] if active else ALL_ESCALATIONS[0]
     # Resolved escalations open in their finished state; open ones start un-nudged.
     effective_stage = stage if stage is not None else (MAX_STAGE if record["resolved"] else 0)
+    # Reaching the final stage completes the escalation: resolve it so it leaves
+    # the active timeline and its Post-Incident Report becomes available.
+    if effective_stage >= MAX_STAGE and not record["resolved"]:
+        resolve_escalation(record["id"])
     case = build_portal_case(record, effective_stage, impact)
     return templates.TemplateResponse(
         request=request,
