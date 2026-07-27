@@ -753,6 +753,40 @@ async def portal_case_escalate(request: Request, impact: str = Form("critical"),
     return RedirectResponse(url=url, status_code=303)
 
 
+# Mark an escalation as resolved: update its record and, if newly resolved,
+# generate its Post-Incident Report so it appears on the PIR page. Resolved
+# escalations drop out of get_active_escalations(), removing them from the
+# dashboard and escalation timeline.
+def resolve_escalation(escalation_id):
+    record = get_escalation_by_id(escalation_id)
+    if record is None or record.get("resolved"):
+        return False
+    record["resolved"] = True
+    record["status"] = "resolved"
+    record["status_label"] = "Resolved"
+    record["status_badge"] = "success"
+    record["_since"] = NOW
+    # Stamp a resolved time so the PIR duration and timeline read correctly.
+    row = record.setdefault("_row", {})
+    row.setdefault("Created Date", (record.get("opened") or NOW.strftime("%Y-%m-%d")))
+    row["Resolved Date"] = NOW.strftime("%Y-%m-%d %H:%M")
+    # Add a PIR for this escalation if one isn't already listed.
+    if not any(report["escalation"] == record["id"] for report in PIR_REPORTS):
+        PIR_REPORTS.insert(0, build_pir_report(record))
+    return True
+
+
+# Handle a "Mark as Resolved" action from the case page: resolve the escalation
+# and return to the case, which now shows its resolved state and PIR link.
+@app.post("/portal/case/resolve")
+async def portal_case_resolve(request: Request, escalation: str = Form("")):
+    resolve_escalation(escalation)
+    url = "/portal/case"
+    if escalation:
+        url += f"?escalation={escalation}"
+    return RedirectResponse(url=url, status_code=303)
+
+
 @app.get("/portal", response_class=HTMLResponse)
 async def portal_timeline(request: Request):
     return templates.TemplateResponse(
@@ -886,6 +920,139 @@ async def report_post(request: Request):
     return templates.TemplateResponse(
         request=request, name="report.html", context={"title": "MCS"},
     )
+
+
+# ---- Informational / legal footer pages ----
+# Each entry drives the shared info_page.html template.
+INFO_PAGES = {
+    "privacy": {
+        "page_title": "Privacy & Cookies",
+        "page_subtitle": "How Mission Critical Services for M365 handles your information.",
+        "updated": "July 2026",
+        "sections": [
+            {"body": [
+                "This portal is an internal Microsoft tool for managing customer escalations, service health, and post-incident reports. We are committed to protecting the privacy of the people who use it.",
+            ]},
+            {"heading": "Information we collect", "body": [
+                "We collect only the information needed to operate the portal and support your escalations:",
+            ], "bullets": [
+                "Your sign-in email, used to personalize your experience and attribute the escalations you create.",
+                "Escalation and incident details you submit, so our teams can investigate and respond.",
+                "Basic usage information used to keep the service reliable and secure.",
+            ]},
+            {"heading": "Cookies", "body": [
+                "We use a small number of essential cookies to keep you signed in and to remember your session. These cookies are required for the portal to function and are not used for advertising.",
+            ]},
+            {"heading": "How we use your information", "body": [
+                "Your information is used to route and resolve escalations, generate post-incident reports, and improve the reliability of Microsoft 365 services. We do not sell your information.",
+            ]},
+            {"heading": "Contact", "body": [
+                "For privacy questions, please reach out through the <a href=\"/contact\" class=\"link-strong\">Contact Support</a> page.",
+            ]},
+        ],
+    },
+    "terms": {
+        "page_title": "Terms of Use",
+        "page_subtitle": "The terms that govern your use of this portal.",
+        "updated": "July 2026",
+        "sections": [
+            {"body": [
+                "By accessing Mission Critical Services for M365, you agree to these Terms of Use. If you do not agree, please do not use the portal.",
+            ]},
+            {"heading": "Acceptable use", "body": [
+                "This portal is provided for legitimate incident-management and service-health activities. You agree to:",
+            ], "bullets": [
+                "Use the portal only for authorized business purposes.",
+                "Provide accurate information when creating or updating escalations.",
+                "Keep your sign-in credentials confidential and not share your access.",
+                "Not attempt to disrupt, reverse-engineer, or gain unauthorized access to the service.",
+            ]},
+            {"heading": "Content and data", "body": [
+                "Information submitted through the portal remains subject to Microsoft's internal data-handling policies. Do not submit real customer personal data or secrets where they are not required.",
+            ]},
+            {"heading": "Availability", "body": [
+                "We work to keep the portal available and accurate, but it is provided on an \"as is\" basis and may change or be unavailable during maintenance.",
+            ]},
+            {"heading": "Changes to these terms", "body": [
+                "We may update these terms from time to time. Continued use of the portal after an update constitutes acceptance of the revised terms.",
+            ]},
+        ],
+    },
+    "accessibility": {
+        "page_title": "Accessibility",
+        "page_subtitle": "Our commitment to an inclusive experience for everyone.",
+        "updated": "July 2026",
+        "sections": [
+            {"body": [
+                "Microsoft is committed to making its products and services accessible to everyone. We aim for this portal to meet Web Content Accessibility Guidelines (WCAG) 2.1 Level AA.",
+            ]},
+            {"heading": "Accessibility features", "body": [
+                "The portal is designed to support a wide range of assistive technologies:",
+            ], "bullets": [
+                "Full keyboard navigation across pages, tables, and interactive controls.",
+                "Semantic markup and ARIA labels for screen-reader compatibility.",
+                "Sufficient color contrast and clear focus indicators.",
+                "Responsive layouts that adapt to zoom and different screen sizes.",
+            ]},
+            {"heading": "Ongoing improvement", "body": [
+                "Accessibility is an ongoing effort. We regularly review the portal and welcome feedback that helps us improve.",
+            ]},
+            {"heading": "Report an accessibility issue", "body": [
+                "If you encounter a barrier, please let us know through the <a href=\"/contact\" class=\"link-strong\">Contact Support</a> page so we can address it.",
+            ]},
+        ],
+    },
+    "contact": {
+        "page_title": "Contact Support",
+        "page_subtitle": "Get help with the portal or an active escalation.",
+        "sections": [
+            {"body": [
+                "Our support team is here to help. Choose the option that best fits your need.",
+            ]},
+            {"heading": "Portal support", "body": [
+                "For issues with the portal itself — sign-in problems, errors, or unexpected behavior — use the <a href=\"/report\" class=\"link-strong\">Report a System Issue</a> tool, or email us:",
+            ], "bullets": [
+                "Email: <a href=\"mailto:support@microsoft.com\" class=\"link-strong\">support@microsoft.com</a>",
+                "Hours: 24 hours a day, 7 days a week.",
+            ]},
+            {"heading": "Escalation help", "body": [
+                "To open a new product escalation, use <a href=\"/portal/new\" class=\"link-strong\">Create an Escalation</a>. To track an existing one, visit the <a href=\"/portal\" class=\"link-strong\">Escalation Timeline</a>.",
+            ]},
+            {"heading": "Response times", "body": [
+                "Response times depend on the priority of your escalation. Critical issues are reviewed first, and you can follow live status updates on each escalation's timeline.",
+            ]},
+        ],
+    },
+}
+
+
+def _render_info_page(request: Request, key: str, active_nav: str = ""):
+    page = INFO_PAGES[key]
+    return templates.TemplateResponse(
+        request=request,
+        name="info_page.html",
+        context={"title": "MCS", "active_nav": active_nav, **page},
+    )
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy_page(request: Request):
+    return _render_info_page(request, "privacy")
+
+
+@app.get("/terms", response_class=HTMLResponse)
+async def terms_page(request: Request):
+    return _render_info_page(request, "terms")
+
+
+@app.get("/accessibility", response_class=HTMLResponse)
+async def accessibility_page(request: Request):
+    return _render_info_page(request, "accessibility")
+
+
+@app.get("/contact", response_class=HTMLResponse)
+async def contact_page(request: Request):
+    return _render_info_page(request, "contact")
 
 
 def _pir_report_for_escalation(escalation: str | None):

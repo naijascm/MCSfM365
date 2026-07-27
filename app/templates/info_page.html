@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} — {{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  {% with active_nav = active_nav|default("") %}
+    {% include "_app_header.html" %}
+  {% endwith %}
+
+  <main class="page">
+    <div class="container container--narrow">
+      <div class="card">
+        <div class="card__header">
+          <div>
+            <h1 class="card__title">{{ page_title }}</h1>
+            {% if page_subtitle %}<p class="card__subtitle">{{ page_subtitle }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="card__body">
+          {% if updated %}
+          <p class="cell-muted" style="margin: 0 0 var(--space-4);">Last updated {{ updated }}</p>
+          {% endif %}
+          {% for section in sections %}
+            {% if section.heading %}
+            <h2 class="card__title" style="font-size: var(--font-size-lg); margin: var(--space-4) 0 var(--space-2);">{{ section.heading }}</h2>
+            {% endif %}
+            {% for para in section.body %}
+            <p style="margin: 0 0 var(--space-3); line-height: 1.6;">{{ para | safe }}</p>
+            {% endfor %}
+            {% if section.bullets %}
+            <ul style="margin: 0 0 var(--space-3); padding-left: var(--space-5); line-height: 1.6;">
+              {% for item in section.bullets %}
+              <li style="margin-bottom: var(--space-2);">{{ item | safe }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </main>
+
+  {% include "_app_footer.html" %}
+</body>
+</html>
