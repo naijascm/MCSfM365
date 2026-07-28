@@ -76,7 +76,7 @@
           {% endfor %}
         </ul>
         <div class="card__footer" style="justify-content: flex-start;">
-          <a class="link-strong" href="/portal">View Full Timeline</a>
+          <a class="link-strong" href="/portal/history?escalation={{ case.id }}&stage={{ case.stage }}{% if case.impact %}&impact={{ case.impact }}{% endif %}">View Full Timeline</a>
         </div>
       </div>
     </div>

@@ -1,0 +1,97 @@
+{% extends "portal_base.html" %}
+
+{% block topbar %}
+  {% with active_nav = "Escalations", header_user = "Jane Cooper", header_initials = "JC" %}{% include "_app_header.html" %}{% endwith %}
+{% endblock %}
+
+{% block footer %}
+{% include "_app_footer.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="stats mb-5">
+  <div class="stat">
+    <div class="stat__label">Current Stage</div>
+    <div class="stat__value stat__value--info">{{ endpoint.current_stage }}</div>
+    <div class="stat__hint">Current escalation lifecycle position</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">Current Destination</div>
+    <div class="stat__value stat__value--navy">{{ endpoint.current_destination }}</div>
+    <div class="stat__hint">Current escalation owning queue</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">Next Milestone</div>
+    <div class="stat__value stat__value--success">{{ endpoint.next_stage }}</div>
+    <div class="stat__hint">Immediate next escalation handoff</div>
+  </div>
+</div>
+
+<div class="grid-2 grid-2--case" style="align-items: stretch;">
+  <div>
+    <div class="card" style="height: 100%;">
+      <div class="card__header">
+        <h3 class="card__title">Lifecycle Events</h3>
+      </div>
+      <ul class="timeline">
+        {% for e in timeline %}
+        <li class="timeline__item">
+          <span class="timeline__dot timeline__dot--{{ e.kind }}"></span>
+          <div class="timeline__row">
+            <span class="timeline__title">{{ e.title }}</span>
+            <span class="timeline__time">{{ e.time }}</span>
+          </div>
+          <div class="timeline__desc">{{ e.desc }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="height: 100%;">
+      <div class="card__header"><h3 class="card__title">Routing Path</h3></div>
+      <ul class="esteps">
+        {% for step in route_path %}
+        <li class="esteps__item">
+          <span class="esteps__left">
+            <span class="esteps__mark esteps__mark--{{ step.kind }}">{{ '✓' if step.kind == 'done' else ('●' if step.kind == 'current' else '') }}</span>
+            <span class="esteps__label">{{ step.label }}<br><span class="cell-muted" style="font-size: var(--font-size-xs);">Destination: {{ step.destination }}</span></span>
+          </span>
+          <span class="esteps__time">{{ step.status }}</span>
+        </li>
+        <li style="padding: 0 var(--space-4) var(--space-3); list-style: none;">
+          <div class="cell-muted" style="font-size: var(--font-size-sm);">{{ step.outcome }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2 grid-2--case" style="margin-top: var(--space-5);">
+  <div>
+    <div class="card" style="height: 100%;">
+      <div class="card__header"><h3 class="card__title">Escalation End Point</h3></div>
+      <div style="padding: var(--space-4);">
+        <p class="cell-muted" style="margin: 0;">{{ endpoint.end_state }}</p>
+      </div>
+      <div class="card__footer" style="justify-content: flex-start;">
+        <a class="link-strong" href="/portal/case?escalation={{ case.id }}&stage={{ case.stage }}{% if case.impact %}&impact={{ case.impact }}{% endif %}">Back to Escalation Details</a>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="height: 100%;">
+      <div class="card__header"><h3 class="card__title">Escalation Snapshot</h3></div>
+      <ul class="quickinfo">
+        <li><span class="quickinfo__key">Escalation ID</span><span class="quickinfo__val">{{ case.id }}</span></li>
+        <li><span class="quickinfo__key">Severity</span><span class="quickinfo__val">{{ case.severity }}</span></li>
+        <li><span class="quickinfo__key">Priority</span><span class="quickinfo__val">{{ case.priority }}</span></li>
+        <li><span class="quickinfo__key">Owner</span><span class="quickinfo__val">{{ case.owner }}</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
